@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import CardShop from './components/CardShop'
 import Chat from './components/Chat'
 import Home from './pages/Home'
 import Lobby from './pages/Lobby'
 import { useRoomStore } from './store/roomStore'
 
 export default function App() {
-  const { room, init } = useRoomStore()
+  const { userId, room, init } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
 
@@ -23,6 +24,7 @@ export default function App() {
   return (
     <div className="p-4 max-w-md mx-auto space-y-4">
       <p className="text-xl font-bold">게임이 시작되었습니다!</p>
+      {room.gm_id !== userId && <CardShop />}
       <Chat />
     </div>
   )

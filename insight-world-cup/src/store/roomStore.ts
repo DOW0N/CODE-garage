@@ -1,6 +1,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
+import type { Grade, MyCard } from '../types/card'
 import type { Message } from '../types/chat'
 import type { Player, Room } from '../types/player'
 
@@ -9,25 +10,39 @@ interface RoomState {
   room: Room | null
   players: Player[]
   messages: Message[] // 전체 채팅 + 내 귓속말 (서버가 걸러서 준다)
+  myCards: MyCard[] // 내가 가진 정보 카드 (서버가 내 것만 준다)
+  stock: Record<Grade, number> // 등급별 남은 카드 수
   init: () => Promise<void> // 앱 시작 시 익명 로그인
   createRoom: () => Promise<string | null> // 실패하면 오류 메시지
   joinRoom: (code: string, nickname: string) => Promise<string | null>
   leaveRoom: () => Promise<void>
   startGame: () => Promise<string | null>
   sendMessage: (body: string, toId: string | null) => Promise<string | null> // toId 가 있으면 귓속말
+  buyCard: (grade: Grade) => Promise<string | null>
 }
 
 let channel: RealtimeChannel | null = null
 let signIn: Promise<string> | null = null // 로그인을 한 번만 하도록 기억해 둔다
 
 export const useRoomStore = create<RoomState>((set, get) => {
-  // 서버에서 방과 플레이어 목록을 다시 읽는다
+  // 서버에서 방, 플레이어 목록, 내 카드, 남은 카드 수를 다시 읽는다
+  // (누가 카드를 사면 칩이 바뀌어 플레이어 목록 변경 알림이 오므로, 그때 남은 카드 수도 함께 갱신된다)
   const refresh = async (roomId: string) => {
-    const [{ data: room }, { data: players }] = await Promise.all([
+    const [{ data: room }, { data: players }, { data: cards }, { data: stock }] = await Promise.all([
       supabase.from('rooms').select('id, code, gm_id, phase').eq('id', roomId).single(),
       supabase.from('room_players').select('user_id, nickname, chips').eq('room_id', roomId).order('joined_at'),
+      supabase.from('room_cards').select('card_id, cards(grade, title, body)').eq('room_id', roomId).order('acquired_at'),
+      supabase.rpc('card_stock', { p_room: roomId }),
     ])
-    set({ room: room as Room | null, players: (players ?? []) as Player[] })
+    set({
+      room: room as Room | null,
+      players: (players ?? []) as Player[],
+      myCards: ((cards ?? []) as unknown as { card_id: string; cards: Omit<MyCard, 'card_id'> }[]).map((c) => ({
+        card_id: c.card_id,
+        ...c.cards,
+      })),
+      stock: Object.fromEntries(((stock ?? []) as { grade: Grade; remaining: number }[]).map((s) => [s.grade, s.remaining])) as Record<Grade, number>,
+    })
   }
 
   // 방에 들어가면 실시간 구독: 누가 들어오거나 게임이 시작되면 모든 휴대폰이 다시 읽는다
@@ -62,6 +77,8 @@ export const useRoomStore = create<RoomState>((set, get) => {
     room: null,
     players: [],
     messages: [],
+    myCards: [],
+    stock: { S: 0, A: 0, B: 0 },
 
     init: async () => {
       signIn ??= (async () => {
@@ -92,7 +109,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
       await supabase.rpc('leave_room', { p_room: room.id })
       if (channel) await supabase.removeChannel(channel)
       channel = null
-      set({ room: null, players: [], messages: [] })
+      set({ room: null, players: [], messages: [], myCards: [] })
     },
 
     startGame: async () => {
@@ -107,6 +124,15 @@ export const useRoomStore = create<RoomState>((set, get) => {
       if (!room) return null
       const { error } = await supabase.rpc('send_message', { p_room: room.id, p_body: body, p_to: toId })
       return error ? error.message : null
+    },
+
+    buyCard: async (grade) => {
+      const room = get().room
+      if (!room) return null
+      const { error } = await supabase.rpc('buy_card', { p_room: room.id, p_grade: grade })
+      if (error) return error.message
+      await refresh(room.id)
+      return null
     },
   }
 })
