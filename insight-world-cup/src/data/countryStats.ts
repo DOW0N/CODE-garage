@@ -22,18 +22,18 @@ export const countries: Country[] = [
   { code: 'USA', name: '미국', power: 85 },
   { code: 'SUI', name: '스위스', power: 85 },
   { code: 'DEN', name: '덴마크', power: 85 },
+  { code: 'SWE', name: '스웨덴', power: 85 },
   { code: 'KOR', name: '대한민국', power: 84 },
-  { code: 'NGA', name: '나이지리아', power: 84 },
   { code: 'POL', name: '폴란드', power: 83 },
   { code: 'SRB', name: '세르비아', power: 83 },
-  { code: 'ECU', name: '에콰도르', power: 82 },
+  { code: 'UKR', name: '우크라이나', power: 82 },
   { code: 'AUS', name: '호주', power: 81 },
   { code: 'IRN', name: '이란', power: 81 },
   { code: 'CAN', name: '캐나다', power: 80 },
-  { code: 'EGY', name: '이집트', power: 80 },
   { code: 'KSA', name: '사우디아라비아', power: 78 },
   { code: 'GHA', name: '가나', power: 78 },
-  { code: 'CRC', name: '코스타리카', power: 76 },
+  { code: 'TUN', name: '튀니지', power: 79 },
+  { code: 'QAT', name: '카타르', power: 77 },
 ]
 
 export const getCountry = (code: string): Country => {
