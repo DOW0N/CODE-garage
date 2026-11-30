@@ -5,7 +5,6 @@ export const MAX_PLAYERS = 10
 export interface Player {
   user_id: string
   nickname: string
-  chips: number
 }
 
 export interface Room {

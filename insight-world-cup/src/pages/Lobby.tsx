@@ -5,7 +5,7 @@ import { MAX_PLAYERS, MIN_PLAYERS } from '../types/player'
 
 // 대기실: 방 코드 공유, 참가자 목록, 게임마스터의 게임 시작 버튼
 export default function Lobby() {
-  const { userId, room, players, leaveRoom, startGame } = useRoomStore()
+  const { userId, room, players, myChips, leaveRoom, startGame } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   if (!room) return null
   const isGm = room.gm_id === userId
@@ -28,7 +28,7 @@ export default function Lobby() {
               {p.nickname}
               {p.user_id === userId && ' (나)'}
             </span>
-            <span>칩 {p.chips}</span>
+            {p.user_id === userId && <span>내 칩 {myChips}</span>}
           </li>
         ))}
       </ul>

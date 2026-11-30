@@ -10,6 +10,7 @@ interface RoomState {
   room: Room | null
   players: Player[]
   messages: Message[] // 전체 채팅 + 내 귓속말 (서버가 걸러서 준다)
+  myChips: number // 내 칩 (서버가 내 것만 준다. 다른 사람 칩은 볼 수 없다)
   myCards: MyCard[] // 내가 가진 정보 카드 (서버가 내 것만 준다)
   stock: Record<Grade, number> // 등급별 남은 카드 수
   init: () => Promise<void> // 앱 시작 시 익명 로그인
@@ -26,17 +27,19 @@ let signIn: Promise<string> | null = null // 로그인을 한 번만 하도록 �
 
 export const useRoomStore = create<RoomState>((set, get) => {
   // 서버에서 방, 플레이어 목록, 내 카드, 남은 카드 수를 다시 읽는다
-  // (누가 카드를 사면 칩이 바뀌어 플레이어 목록 변경 알림이 오므로, 그때 남은 카드 수도 함께 갱신된다)
+  // (누가 카드를 사면 방 정보 변경 알림이 오므로, 그때 남은 카드 수도 함께 갱신된다)
   const refresh = async (roomId: string) => {
-    const [{ data: room }, { data: players }, { data: cards }, { data: stock }] = await Promise.all([
+    const [{ data: room }, { data: players }, { data: chips }, { data: cards }, { data: stock }] = await Promise.all([
       supabase.from('rooms').select('id, code, gm_id, phase').eq('id', roomId).single(),
-      supabase.from('room_players').select('user_id, nickname, chips').eq('room_id', roomId).order('joined_at'),
+      supabase.from('room_players').select('user_id, nickname').eq('room_id', roomId).order('joined_at'),
+      supabase.from('player_chips').select('chips').eq('room_id', roomId).maybeSingle(),
       supabase.from('room_cards').select('card_id, cards(grade, title, body)').eq('room_id', roomId).order('acquired_at'),
       supabase.rpc('card_stock', { p_room: roomId }),
     ])
     set({
       room: room as Room | null,
       players: (players ?? []) as Player[],
+      myChips: chips?.chips ?? 0,
       myCards: ((cards ?? []) as unknown as { card_id: string; cards: Omit<MyCard, 'card_id'> }[]).map((c) => ({
         card_id: c.card_id,
         ...c.cards,
@@ -77,6 +80,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
     room: null,
     players: [],
     messages: [],
+    myChips: 0,
     myCards: [],
     stock: { S: 0, A: 0, B: 0 },
 

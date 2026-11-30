@@ -4,10 +4,9 @@ import { CARD_PRICES, GRADES, type Grade } from '../types/card'
 
 // 정보 카드: 내 칩, 등급별 구매 버튼(남은 장수, 매진), 내 카드 목록
 export default function CardShop() {
-  const { userId, players, myCards, stock, buyCard } = useRoomStore()
+  const { myChips, myCards, stock, buyCard } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const myChips = players.find((p) => p.user_id === userId)?.chips ?? 0
 
   const buy = async (grade: Grade) => {
     setBusy(true)
