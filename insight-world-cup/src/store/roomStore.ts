@@ -24,11 +24,14 @@ interface RoomState {
 
 let channel: RealtimeChannel | null = null
 let signIn: Promise<string> | null = null // 로그인을 한 번만 하도록 기억해 둔다
+let refreshSeq = 0
 
 export const useRoomStore = create<RoomState>((set, get) => {
   // 서버에서 방, 플레이어 목록, 내 카드, 남은 카드 수를 다시 읽는다
   // (누가 카드를 사면 방 정보 변경 알림이 오므로, 그때 남은 카드 수도 함께 갱신된다)
   const refresh = async (roomId: string) => {
+    // 여러 번 겹쳐 읽을 때, 늦게 도착한 옛날 결과가 최신 결과를 덮어쓰지 않도록 마지막 요청만 반영한다
+    const seq = ++refreshSeq
     const [{ data: room }, { data: players }, { data: chips }, { data: cards }, { data: stock }] = await Promise.all([
       supabase.from('rooms').select('id, code, gm_id, phase').eq('id', roomId).single(),
       supabase.from('room_players').select('user_id, nickname').eq('room_id', roomId).order('joined_at'),
@@ -36,6 +39,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
       supabase.from('room_cards').select('card_id, cards(grade, title, body)').eq('room_id', roomId).order('acquired_at'),
       supabase.rpc('card_stock', { p_room: roomId }),
     ])
+    if (seq !== refreshSeq) return
     set({
       room: room as Room | null,
       players: (players ?? []) as Player[],
