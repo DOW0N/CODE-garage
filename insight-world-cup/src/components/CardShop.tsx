@@ -4,7 +4,8 @@ import { CARD_PRICES, GRADES, type Grade } from '../types/card'
 
 // 정보 카드: 내 칩, 등급별 구매 버튼(남은 장수, 매진), 내 카드 목록
 export default function CardShop() {
-  const { myChips, myCards, stock, buyCard } = useRoomStore()
+  const { room, myChips, myCards, stock, buyCard } = useRoomStore()
+  const betting = room?.stage === 'pre' || room?.stage === 'half' // 카드는 배팅 시간에만 살 수 있다
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -27,7 +28,7 @@ export default function CardShop() {
           return (
             <button
               key={g}
-              disabled={busy || soldOut || myChips < CARD_PRICES[g]}
+              disabled={busy || !betting || soldOut || myChips < CARD_PRICES[g]}
               onClick={() => buy(g)}
               className="bg-amber-600 text-white rounded p-2 text-sm disabled:opacity-40"
             >
@@ -38,6 +39,7 @@ export default function CardShop() {
           )
         })}
       </div>
+      {!betting && <p className="text-sm text-gray-500">카드는 배팅 시간에만 살 수 있습니다.</p>}
       {error && <p className="text-red-600 text-sm">{error}</p>}
 
       <h3 className="font-bold text-sm">내 카드 {myCards.length}장 (나만 볼 수 있음)</h3>

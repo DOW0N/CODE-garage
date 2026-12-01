@@ -52,22 +52,17 @@ export default function MatchBoard() {
   }, [])
 
   const left = room?.deadline ? Math.max(0, Math.ceil((Date.parse(room.deadline) - now) / 1000)) : 0
-  const betting = room?.stage === 'pre' || room?.stage === 'half'
+  const timed = room?.stage === 'pre' || room?.stage === 'half' || room?.stage === 'result'
 
-  // 배팅 시간이 끝나면 아무 휴대폰이나 서버에 "진행"을 요청한다. 서버가 시계를 확인하고 한 번만 진행한다.
+  // 시간이 끝나면 아무 휴대폰이나 서버에 "진행"을 요청한다. 서버가 시계를 확인하고 한 번만 진행한다.
   useEffect(() => {
-    if (betting && left === 0 && now % 3000 < 1000) advance()
-  }, [betting, left, now, advance])
+    if (timed && left === 0 && now % 3000 < 1000) advance()
+  }, [timed, left, now, advance])
 
   if (!room) return null
   const isGm = room.gm_id === userId
   const current = matches.filter((m) => m.game_round === room.round)
-  // 후반이 끝나면 바로 다음 라운드가 시작되므로, 다음 라운드 전반 전 배팅 시간 동안 직전 라운드 최종 결과를 펼쳐 보여준다
-  const showLast = room.stage === 'pre' && room.round > 1
-  const last = showLast ? matches.filter((m) => m.game_round === room.round - 1) : []
-  const past = matches
-    .filter((m) => room.stage === 'done' || m.game_round < room.round - (showLast ? 1 : 0))
-    .reverse()
+  const past = matches.filter((m) => room.stage === 'done' || m.game_round < room.round).reverse()
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
 
@@ -81,16 +76,6 @@ export default function MatchBoard() {
         </div>
       ) : (
         <>
-          {last.length > 0 && (
-            <div className="space-y-2 pb-2 border-b">
-              <h3 className="font-bold">{room.round - 1}라운드 최종 결과</h3>
-              <ul className="space-y-2">
-                {last.map((m) => (
-                  <MatchRow key={m.stage + m.slot} m={m} />
-                ))}
-              </ul>
-            </div>
-          )}
           <div className="flex justify-between items-baseline">
             <h2 className="text-xl font-bold">
               {room.round}라운드 · {current[0] && STAGE_NAMES[current[0].stage]}
@@ -104,8 +89,10 @@ export default function MatchBoard() {
               ? room.round === LAST_ROUND
                 ? '결승 시작 전 배팅 시간 (결승은 하프타임 배팅이 없습니다)'
                 : '전반전 시작 전 배팅 시간'
-              : '하프타임 배팅 시간'}
-            {left === 0 && ' · 경기 진행 중...'}
+              : room.stage === 'half'
+                ? '하프타임 배팅 시간'
+                : '최종 결과 확인 시간 · 끝나면 다음 라운드 배팅이 시작됩니다'}
+            {left === 0 && (room.stage === 'result' ? ' · 다음 라운드 준비 중...' : ' · 경기 진행 중...')}
           </p>
           <ul className="space-y-2">
             {current.map((m) => (
