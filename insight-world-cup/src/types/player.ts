@@ -12,4 +12,7 @@ export interface Room {
   code: string // 참가용 6자리 숫자
   gm_id: string // 게임마스터
   phase: 'lobby' | 'playing'
+  round: number // 1~10
+  stage: 'lobby' | 'pre' | 'half' | 'done' // pre: 전반 전 배팅 시간 / half: 하프타임 배팅 시간 / done: 대회 종료
+  deadline: string | null // 배팅 시간이 끝나는 시각 (서버 시계)
 }

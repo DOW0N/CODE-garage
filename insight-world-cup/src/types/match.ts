@@ -1,6 +1,6 @@
-export type Round = 'R32' | 'R16' | 'QF' | 'SF' | '3P' | 'F'
+export type Stage = 'R32' | 'R16' | 'QF' | 'SF' | '3P' | 'F'
 
-export const ROUND_NAMES: Record<Round, string> = {
+export const STAGE_NAMES: Record<Stage, string> = {
   R32: '32강',
   R16: '16강',
   QF: '8강',
@@ -9,13 +9,19 @@ export const ROUND_NAMES: Record<Round, string> = {
   F: '결승',
 }
 
-// 3위전은 결승과 같은 단계에서 함께 진행하므로 순서 목록에는 넣지 않는다.
-export const ROUND_ORDER: Round[] = ['R32', 'R16', 'QF', 'SF', 'F']
+export const LAST_ROUND = 10
 
+// 서버(supabase/006_rounds.sql)의 matches 표와 같은 모양
 export interface Match {
-  id: string // 예: "R32-1"
-  round: Round
+  stage: Stage
+  slot: number // 그 단계 안에서의 경기 번호
+  game_round: number // 1~10 라운드
   home: string // 국가 코드
-  away: string // 국가 코드
-  winner: string | null // 경기 전에는 null
+  away: string
+  h1_home: number | null // 전반전 스코어 (전반 전에는 null)
+  h1_away: number | null
+  ft_home: number | null // 최종 스코어 (후반 전에는 null)
+  ft_away: number | null
+  late_goal: boolean // 후반 추가시간 결승골로 끝났는지
+  winner: string | null
 }
