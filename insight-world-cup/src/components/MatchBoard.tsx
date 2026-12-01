@@ -62,7 +62,12 @@ export default function MatchBoard() {
   if (!room) return null
   const isGm = room.gm_id === userId
   const current = matches.filter((m) => m.game_round === room.round)
-  const past = matches.filter((m) => m.game_round < room.round || room.stage === 'done').reverse()
+  // 후반이 끝나면 바로 다음 라운드가 시작되므로, 다음 라운드 전반 전 배팅 시간 동안 직전 라운드 최종 결과를 펼쳐 보여준다
+  const showLast = room.stage === 'pre' && room.round > 1
+  const last = showLast ? matches.filter((m) => m.game_round === room.round - 1) : []
+  const past = matches
+    .filter((m) => room.stage === 'done' || m.game_round < room.round - (showLast ? 1 : 0))
+    .reverse()
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
 
@@ -76,6 +81,16 @@ export default function MatchBoard() {
         </div>
       ) : (
         <>
+          {last.length > 0 && (
+            <div className="space-y-2 pb-2 border-b">
+              <h3 className="font-bold">{room.round - 1}라운드 최종 결과</h3>
+              <ul className="space-y-2">
+                {last.map((m) => (
+                  <MatchRow key={m.stage + m.slot} m={m} />
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="flex justify-between items-baseline">
             <h2 className="text-xl font-bold">
               {room.round}라운드 · {current[0] && STAGE_NAMES[current[0].stage]}
