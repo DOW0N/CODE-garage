@@ -1,6 +1,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
+import type { Bet } from '../types/bet'
 import type { Grade, MyCard } from '../types/card'
 import type { Message } from '../types/chat'
 import type { Match } from '../types/match'
@@ -15,6 +16,7 @@ interface RoomState {
   myCards: MyCard[] // 내가 가진 정보 카드 (서버가 내 것만 준다)
   stock: Record<Grade, number> // 등급별 남은 카드 수
   matches: Match[] // 지금까지 만들어진 모든 경기 (지난 라운드 결과 포함)
+  myBets: Bet[] // 내 배팅 (서버가 내 것만 준다)
   init: () => Promise<void> // 앱 시작 시 익명 로그인
   createRoom: () => Promise<string | null> // 실패하면 오류 메시지
   joinRoom: (code: string, nickname: string) => Promise<string | null>
@@ -22,6 +24,7 @@ interface RoomState {
   startGame: () => Promise<string | null>
   sendMessage: (body: string, toId: string | null) => Promise<string | null> // toId 가 있으면 귓속말
   buyCard: (grade: Grade) => Promise<string | null>
+  placeBet: (m: Match, pick: string, chips: number) => Promise<string | null>
   advance: (force?: boolean) => Promise<string | null> // 배팅 시간이 끝났으면 다음으로. force 는 게임마스터의 바로 진행
 }
 
@@ -35,7 +38,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
   const refresh = async (roomId: string) => {
     // 여러 번 겹쳐 읽을 때, 늦게 도착한 옛날 결과가 최신 결과를 덮어쓰지 않도록 마지막 요청만 반영한다
     const seq = ++refreshSeq
-    const [{ data: room }, { data: players }, { data: chips }, { data: cards }, { data: stock }, { data: matches }] = await Promise.all([
+    const [{ data: room }, { data: players }, { data: chips }, { data: cards }, { data: stock }, { data: matches }, { data: bets }] = await Promise.all([
       supabase.from('rooms').select('id, code, gm_id, phase, round, stage, deadline').eq('id', roomId).single(),
       supabase.from('room_players').select('user_id, nickname').eq('room_id', roomId).order('joined_at'),
       supabase.from('player_chips').select('chips').eq('room_id', roomId).maybeSingle(),
@@ -47,12 +50,18 @@ export const useRoomStore = create<RoomState>((set, get) => {
         .eq('room_id', roomId)
         .order('game_round')
         .order('slot'),
+      supabase
+        .from('bets')
+        .select('id, stage, slot, game_round, bet_window, pick, chips, payout')
+        .eq('room_id', roomId)
+        .order('id'),
     ])
     if (seq !== refreshSeq) return
     set({
       room: room as Room | null,
       players: (players ?? []) as Player[],
       matches: (matches ?? []) as Match[],
+      myBets: (bets ?? []) as Bet[],
       myChips: chips?.chips ?? 0,
       myCards: ((cards ?? []) as unknown as { card_id: string; cards: Omit<MyCard, 'card_id'> }[]).map((c) => ({
         card_id: c.card_id,
@@ -98,6 +107,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
     myCards: [],
     stock: { S: 0, A: 0, B: 0 },
     matches: [],
+    myBets: [],
 
     init: async () => {
       signIn ??= (async () => {
@@ -128,7 +138,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
       await supabase.rpc('leave_room', { p_room: room.id })
       if (channel) await supabase.removeChannel(channel)
       channel = null
-      set({ room: null, players: [], messages: [], myCards: [], matches: [] })
+      set({ room: null, players: [], messages: [], myCards: [], matches: [], myBets: [] })
     },
 
     startGame: async () => {
@@ -149,6 +159,21 @@ export const useRoomStore = create<RoomState>((set, get) => {
       const room = get().room
       if (!room) return null
       const { error } = await supabase.rpc('buy_card', { p_room: room.id, p_grade: grade })
+      if (error) return error.message
+      await refresh(room.id)
+      return null
+    },
+
+    placeBet: async (m, pick, chips) => {
+      const room = get().room
+      if (!room) return null
+      const { error } = await supabase.rpc('place_bet', {
+        p_room: room.id,
+        p_stage: m.stage,
+        p_slot: m.slot,
+        p_pick: pick,
+        p_chips: chips,
+      })
       if (error) return error.message
       await refresh(room.id)
       return null

@@ -2,6 +2,7 @@ import 'flag-icons/css/flag-icons.min.css'
 import { useEffect, useState } from 'react'
 import { COUNTRIES } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
+import { MAX_BET_PER_WINDOW } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, type Match } from '../types/match'
 
 function Team({ code, bold }: { code: string; bold: boolean }) {
@@ -14,7 +15,9 @@ function Team({ code, bold }: { code: string; bold: boolean }) {
   )
 }
 
-function MatchRow({ m }: { m: Match }) {
+// onBet 이 있으면 배팅 버튼을 보여준다 (배팅 시간의 이번 라운드 경기, 플레이어만)
+function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
+  const myBets = useRoomStore((s) => s.myBets).filter((b) => b.stage === m.stage && b.slot === m.slot)
   const done = m.ft_home !== null
   const score = done ? `${m.ft_home} : ${m.ft_away}` : m.h1_home !== null ? `${m.h1_home} : ${m.h1_away}` : 'vs'
   return (
@@ -36,13 +39,34 @@ function MatchRow({ m }: { m: Match }) {
             ? '전반 종료'
             : ''}
       </div>
+      {onBet && (
+        <div className="grid grid-cols-2 gap-2 mt-1">
+          {[m.home, m.away].map((code) => (
+            <button key={code} onClick={() => onBet(code)} className="bg-green-600 text-white rounded py-1 text-sm">
+              {COUNTRIES[code].name}에 1칩 걸기
+            </button>
+          ))}
+        </div>
+      )}
+      {myBets.length > 0 && (
+        <p className="text-xs mt-1">
+          내 배팅:{' '}
+          {myBets
+            .map(
+              (b) =>
+                `${COUNTRIES[b.pick].name} ${b.chips}칩(${b.bet_window === 'pre' ? '전반 전' : '하프타임'})` +
+                (b.payout === null ? '' : b.payout > 0 ? ` → +${b.payout}칩` : ' → 0칩'),
+            )
+            .join(' · ')}
+        </p>
+      )}
     </li>
   )
 }
 
 // 경기 화면: 라운드, 배팅 남은 시간, 이번 라운드 경기, 지난 결과
 export default function MatchBoard() {
-  const { userId, room, matches, advance } = useRoomStore()
+  const { userId, room, matches, myBets, placeBet, advance } = useRoomStore()
   const [now, setNow] = useState(Date.now())
   const [error, setError] = useState<string | null>(null)
 
@@ -63,6 +87,12 @@ export default function MatchBoard() {
   const isGm = room.gm_id === userId
   const current = matches.filter((m) => m.game_round === room.round)
   const past = matches.filter((m) => room.stage === 'done' || m.game_round < room.round).reverse()
+  const betting = (room.stage === 'pre' || room.stage === 'half') && !isGm && left > 0
+  const roundBets = myBets.filter((b) => b.game_round === room.round)
+  const usedNow = roundBets.filter((b) => b.bet_window === room.stage).reduce((n, b) => n + b.chips, 0)
+  const staked = roundBets.reduce((n, b) => n + b.chips, 0)
+  const won = roundBets.reduce((n, b) => n + (b.payout ?? 0), 0)
+  const bet = async (m: Match, pick: string) => setError(await placeBet(m, pick, 1))
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
 
@@ -73,6 +103,12 @@ export default function MatchBoard() {
           <h2 className="text-xl font-bold">대회 종료</h2>
           {final && <p className="text-lg font-bold">🏆 우승: {COUNTRIES[final.winner!].name}</p>}
           {third && <p className="font-bold">🥉 3위: {COUNTRIES[third.winner!].name}</p>}
+          {!isGm && roundBets.length > 0 && (
+            <p className="font-bold">
+              결승 배팅: 건 칩 {staked} → 받은 칩 {won} ({won - staked >= 0 ? '+' : ''}
+              {won - staked})
+            </p>
+          )}
         </div>
       ) : (
         <>
@@ -94,11 +130,26 @@ export default function MatchBoard() {
                 : '최종 결과 확인 시간 · 끝나면 다음 라운드 배팅이 시작됩니다'}
             {left === 0 && (room.stage === 'result' ? ' · 다음 라운드 준비 중...' : ' · 경기 진행 중...')}
           </p>
+          {betting && (
+            <p className="text-sm font-bold">
+              이번 배팅 기회에 남은 칩: {MAX_BET_PER_WINDOW - usedNow} / {MAX_BET_PER_WINDOW} (맞히면 2배)
+            </p>
+          )}
           <ul className="space-y-2">
             {current.map((m) => (
-              <MatchRow key={m.stage + m.slot} m={m} />
+              <MatchRow
+                key={m.stage + m.slot}
+                m={m}
+                onBet={betting && usedNow < MAX_BET_PER_WINDOW ? (pick) => bet(m, pick) : undefined}
+              />
             ))}
           </ul>
+          {room.stage === 'result' && !isGm && (
+            <p className="font-bold">
+              이번 라운드 배팅: 건 칩 {staked} → 받은 칩 {won} ({won - staked >= 0 ? '+' : ''}
+              {won - staked})
+            </p>
+          )}
           {isGm && (
             <button
               onClick={async () => setError(await advance(true))}
