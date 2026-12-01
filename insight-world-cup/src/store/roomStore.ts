@@ -157,7 +157,13 @@ export const useRoomStore = create<RoomState>((set, get) => {
     advance: async (force = false) => {
       const room = get().room
       if (!room) return null
-      const { error } = await supabase.rpc('advance_game', { p_room: room.id, p_force: force })
+      // 내가 보고 있는 라운드·단계를 함께 보내서, 두 번 눌러도 서버가 한 번만 진행한다
+      const { error } = await supabase.rpc('advance_game', {
+        p_room: room.id,
+        p_round: room.round,
+        p_stage: room.stage,
+        p_force: force,
+      })
       return error ? error.message : null
     },
   }
