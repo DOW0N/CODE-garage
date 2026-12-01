@@ -2,7 +2,7 @@ import 'flag-icons/css/flag-icons.min.css'
 import { useEffect, useState } from 'react'
 import { COUNTRIES } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
-import { MAX_BET_PER_WINDOW } from '../types/bet'
+import { MAX_BET_PER_WINDOW, type Bet } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, type Match } from '../types/match'
 
 function Team({ code, bold }: { code: string; bold: boolean }) {
@@ -17,7 +17,17 @@ function Team({ code, bold }: { code: string; bold: boolean }) {
 
 // onBet 이 있으면 배팅 버튼을 보여준다 (배팅 시간의 이번 라운드 경기, 플레이어만)
 function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
-  const myBets = useRoomStore((s) => s.myBets).filter((b) => b.stage === m.stage && b.slot === m.slot)
+  // 같은 팀·같은 배팅 기회에 여러 번 누른 배팅은 합쳐서 보여준다 (예: 브라질 3칩)
+  const myBets: Bet[] = []
+  for (const b of useRoomStore((s) => s.myBets)) {
+    if (b.stage !== m.stage || b.slot !== m.slot) continue
+    const same = myBets.find((x) => x.pick === b.pick && x.bet_window === b.bet_window)
+    if (!same) myBets.push({ ...b })
+    else {
+      same.chips += b.chips
+      if (same.payout !== null) same.payout += b.payout ?? 0
+    }
+  }
   const done = m.ft_home !== null
   const score = done ? `${m.ft_home} : ${m.ft_away}` : m.h1_home !== null ? `${m.h1_home} : ${m.h1_away}` : 'vs'
   return (
