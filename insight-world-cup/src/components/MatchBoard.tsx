@@ -17,12 +17,18 @@ function Team({ code, bold }: { code: string; bold: boolean }) {
 
 // onBet 이 있으면 배팅 버튼을 보여준다 (배팅 시간의 이번 라운드 경기, 플레이어만)
 function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
-  const odds = useRoomStore((s) => s.odds[m.stage + m.slot])
+  // 최종 배당이 나오면 최종, 아니면 하프타임 배당. 전반 전에는 비공개
+  const final = m.final_home_odds !== null
+  const odds = final
+    ? { home: m.final_home_odds, away: m.final_away_odds }
+    : m.half_home_odds !== null
+      ? { home: m.half_home_odds, away: m.half_away_odds }
+      : null
   // 같은 팀·같은 배팅 기회·같은 배당에 여러 번 누른 배팅은 합쳐서 보여준다 (예: 브라질 3칩)
   const matchBets = useRoomStore((s) => s.myBets).filter((b) => b.stage === m.stage && b.slot === m.slot)
   const myBets: Bet[] = []
   for (const b of matchBets) {
-    const same = myBets.find((x) => x.pick === b.pick && x.bet_window === b.bet_window && x.odds === b.odds)
+    const same = myBets.find((x) => x.pick === b.pick && x.bet_window === b.bet_window)
     if (!same) myBets.push({ ...b })
     else same.chips += b.chips
   }
@@ -41,13 +47,17 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
           <Team code={m.away} bold={m.winner === m.away} />
         </span>
       </div>
-      {odds && (
-        <div className="flex justify-between text-sm font-bold text-amber-700">
-          <span>{odds.home}배</span>
-          <span>배당</span>
-          <span>{odds.away}배</span>
-        </div>
-      )}
+      <div className="flex justify-between text-sm font-bold text-amber-700">
+        {odds ? (
+          <>
+            <span>{Number(odds.home)}배</span>
+            <span>{final ? '최종 배당' : '하프타임 배당'}</span>
+            <span>{Number(odds.away)}배</span>
+          </>
+        ) : (
+          <span className="w-full text-center text-gray-500 font-normal">배당 비공개 (하프타임에 공개)</span>
+        )}
+      </div>
       <div className="text-xs text-gray-500 text-center">
         {done
           ? `전반 ${m.h1_home} : ${m.h1_away}${m.late_goal ? ' · 후반 추가시간 결승골!' : ''}`
@@ -59,7 +69,7 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
         <div className="grid grid-cols-2 gap-2 mt-1">
           {[m.home, m.away].map((code) => (
             <button key={code} onClick={() => onBet(code)} className="bg-green-600 text-white rounded py-1 text-sm">
-              {COUNTRIES[code].name}에 1칩 걸기{odds && ` (${code === m.home ? odds.home : odds.away}배)`}
+              {COUNTRIES[code].name}에 1칩 걸기
             </button>
           ))}
         </div>
@@ -70,7 +80,7 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
           {myBets
             .map(
               (b) =>
-                `${COUNTRIES[b.pick].name} ${b.chips}칩×${b.odds}배(${b.bet_window === 'pre' ? '전반 전' : '하프타임'})`,
+                `${COUNTRIES[b.pick].name} ${b.chips}칩(${b.bet_window === 'pre' ? '전반 전' : '하프타임'})`,
             )
             .join(' · ')}
           {settled && (
@@ -155,7 +165,7 @@ export default function MatchBoard() {
           </p>
           {betting && (
             <p className="text-sm font-bold">
-              이번 배팅 기회에 남은 칩: {MAX_BET_PER_WINDOW - usedNow} / {MAX_BET_PER_WINDOW} (배당은 건 순간에 고정)
+              이번 배팅 기회에 남은 칩: {MAX_BET_PER_WINDOW - usedNow} / {MAX_BET_PER_WINDOW} (배당은 후반 종료 후 최종 확정)
             </p>
           )}
           <ul className="space-y-2">
