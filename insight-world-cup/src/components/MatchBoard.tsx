@@ -162,7 +162,11 @@ export default function MatchBoard() {
                   <td>{r.nickname}</td>
                   <td>
                     {r.champion ? `${COUNTRIES[r.champion].name} · ${COUNTRIES[r.third!].name}` : '예측 없음'}
-                    <span className="block text-xs text-gray-500">{TIER_NAMES[r.tier]}</span>
+                    <span className="block text-xs text-gray-500">
+                      {TIER_NAMES[r.tier]}
+                      {r.early_hits > 0 && ' · 일찍 적중 ⭐'}
+                      {r.bonus > 0 && ` · 보너스 +${r.bonus}`}
+                    </span>
                   </td>
                   <td className="text-right">{r.chips}</td>
                 </tr>
