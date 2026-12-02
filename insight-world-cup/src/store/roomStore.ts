@@ -63,7 +63,11 @@ export const useRoomStore = create<RoomState>((set, get) => {
       room: room as Room | null,
       players: (players ?? []) as Player[],
       matches: (matches ?? []) as Match[],
-      myBets: ((bets ?? []) as Bet[]).map((b) => ({ ...b, odds: Number(b.odds) })),
+      myBets: ((bets ?? []) as Bet[]).map((b) => ({
+        ...b,
+        odds: Number(b.odds),
+        payout: b.payout === null ? null : Number(b.payout),
+      })),
       odds: Object.fromEntries(
         ((odds ?? []) as { stage: string; slot: number; home_odds: number; away_odds: number }[]).map((o) => [
           o.stage + o.slot,

@@ -2,7 +2,7 @@ import 'flag-icons/css/flag-icons.min.css'
 import { useEffect, useState } from 'react'
 import { COUNTRIES } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
-import { MAX_BET_PER_WINDOW, type Bet } from '../types/bet'
+import { MAX_BET_PER_WINDOW, settledChips, type Bet } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, type Match } from '../types/match'
 
 function Team({ code, bold }: { code: string; bold: boolean }) {
@@ -19,16 +19,14 @@ function Team({ code, bold }: { code: string; bold: boolean }) {
 function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
   const odds = useRoomStore((s) => s.odds[m.stage + m.slot])
   // 같은 팀·같은 배팅 기회·같은 배당에 여러 번 누른 배팅은 합쳐서 보여준다 (예: 브라질 3칩)
+  const matchBets = useRoomStore((s) => s.myBets).filter((b) => b.stage === m.stage && b.slot === m.slot)
   const myBets: Bet[] = []
-  for (const b of useRoomStore((s) => s.myBets)) {
-    if (b.stage !== m.stage || b.slot !== m.slot) continue
+  for (const b of matchBets) {
     const same = myBets.find((x) => x.pick === b.pick && x.bet_window === b.bet_window && x.odds === b.odds)
     if (!same) myBets.push({ ...b })
-    else {
-      same.chips += b.chips
-      if (same.payout !== null) same.payout += b.payout ?? 0
-    }
+    else same.chips += b.chips
   }
+  const settled = matchBets.length > 0 && matchBets[0].payout !== null
   const done = m.ft_home !== null
   const score = done ? `${m.ft_home} : ${m.ft_away}` : m.h1_home !== null ? `${m.h1_home} : ${m.h1_away}` : 'vs'
   return (
@@ -72,10 +70,15 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
           {myBets
             .map(
               (b) =>
-                `${COUNTRIES[b.pick].name} ${b.chips}칩×${b.odds}배(${b.bet_window === 'pre' ? '전반 전' : '하프타임'})` +
-                (b.payout === null ? '' : b.payout > 0 ? ` → +${b.payout}칩` : ' → 0칩'),
+                `${COUNTRIES[b.pick].name} ${b.chips}칩×${b.odds}배(${b.bet_window === 'pre' ? '전반 전' : '하프타임'})`,
             )
             .join(' · ')}
+          {settled && (
+            <span className="font-bold">
+              {' '}
+              → 받은 칩 {settledChips(matchBets)} (건 칩 {matchBets.reduce((n, b) => n + b.chips, 0)})
+            </span>
+          )}
         </p>
       )}
     </li>
@@ -109,7 +112,9 @@ export default function MatchBoard() {
   const roundBets = myBets.filter((b) => b.game_round === room.round)
   const usedNow = roundBets.filter((b) => b.bet_window === room.stage).reduce((n, b) => n + b.chips, 0)
   const staked = roundBets.reduce((n, b) => n + b.chips, 0)
-  const won = roundBets.reduce((n, b) => n + (b.payout ?? 0), 0)
+  const won = matches
+    .filter((m) => m.game_round === room.round)
+    .reduce((n, m) => n + settledChips(roundBets.filter((b) => b.stage === m.stage && b.slot === m.slot)), 0)
   const bet = async (m: Match, pick: string) => setError(await placeBet(m, pick, 1))
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
