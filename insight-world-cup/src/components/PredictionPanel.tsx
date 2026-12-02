@@ -10,9 +10,10 @@ import {
 
 // 최종 예측: 우승국 + 3위. 16강 시작 전 무료, 4강 전반 전에 변경(항목당 5칩)
 export default function PredictionPanel() {
+  // App 에서 key={라운드} 로 그려서, 라운드가 바뀌면 고른 값과 "저장했습니다" 안내가 처음부터 다시 시작된다
   const { room, matches, myPrediction, myChips, setPrediction } = useRoomStore()
-  const [champion, setChampion] = useState(myPrediction?.champion ?? '')
-  const [third, setThird] = useState(myPrediction?.third ?? '')
+  const [picked, setChampion] = useState(myPrediction?.champion ?? '')
+  const [pickedThird, setThird] = useState(myPrediction?.third ?? '')
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   if (!room) return null
@@ -24,6 +25,9 @@ export default function PredictionPanel() {
   // 아직 탈락하지 않은 나라
   const losers = new Set(matches.filter((m) => m.winner).map((m) => (m.winner === m.home ? m.away : m.home)))
   const alive = Object.keys(COUNTRIES).filter((c) => !losers.has(c))
+  // 이미 탈락한 나라는 고르지 않은 것으로 본다
+  const champion = alive.includes(picked) ? picked : ''
+  const third = alive.includes(pickedThird) ? pickedThird : ''
   const cost = changeWindow
     ? (champion !== myPrediction?.champion ? CHANGE_COST : 0) + (third !== myPrediction?.third ? CHANGE_COST : 0)
     : 0

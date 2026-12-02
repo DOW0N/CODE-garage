@@ -25,7 +25,7 @@ export default function App() {
   return (
     <div className="p-4 max-w-md mx-auto space-y-4">
       <MatchBoard />
-      {room.gm_id !== userId && room.stage !== 'done' && <PredictionPanel />}
+      {room.gm_id !== userId && room.stage !== 'done' && <PredictionPanel key={room.round} />}
       {room.gm_id !== userId && room.stage !== 'done' && <CardShop />}
       <Chat />
     </div>
