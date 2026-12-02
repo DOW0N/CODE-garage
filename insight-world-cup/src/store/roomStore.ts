@@ -17,6 +17,7 @@ interface RoomState {
   stock: Record<Grade, number> // 등급별 남은 카드 수
   matches: Match[] // 지금까지 만들어진 모든 경기 (지난 라운드 결과 포함)
   myBets: Bet[] // 내 배팅 (서버가 내 것만 준다)
+  odds: Record<string, { home: number; away: number }> // 이번 라운드 경기의 현재 배당 (키: stage + slot)
   init: () => Promise<void> // 앱 시작 시 익명 로그인
   createRoom: () => Promise<string | null> // 실패하면 오류 메시지
   joinRoom: (code: string, nickname: string) => Promise<string | null>
@@ -38,7 +39,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
   const refresh = async (roomId: string) => {
     // 여러 번 겹쳐 읽을 때, 늦게 도착한 옛날 결과가 최신 결과를 덮어쓰지 않도록 마지막 요청만 반영한다
     const seq = ++refreshSeq
-    const [{ data: room }, { data: players }, { data: chips }, { data: cards }, { data: stock }, { data: matches }, { data: bets }] = await Promise.all([
+    const [{ data: room }, { data: players }, { data: chips }, { data: cards }, { data: stock }, { data: matches }, { data: bets }, { data: odds }] = await Promise.all([
       supabase.from('rooms').select('id, code, gm_id, phase, round, stage, deadline').eq('id', roomId).single(),
       supabase.from('room_players').select('user_id, nickname').eq('room_id', roomId).order('joined_at'),
       supabase.from('player_chips').select('chips').eq('room_id', roomId).maybeSingle(),
@@ -52,16 +53,23 @@ export const useRoomStore = create<RoomState>((set, get) => {
         .order('slot'),
       supabase
         .from('bets')
-        .select('id, stage, slot, game_round, bet_window, pick, chips, payout')
+        .select('id, stage, slot, game_round, bet_window, pick, chips, odds, payout')
         .eq('room_id', roomId)
         .order('id'),
+      supabase.rpc('match_odds', { p_room: roomId }),
     ])
     if (seq !== refreshSeq) return
     set({
       room: room as Room | null,
       players: (players ?? []) as Player[],
       matches: (matches ?? []) as Match[],
-      myBets: (bets ?? []) as Bet[],
+      myBets: ((bets ?? []) as Bet[]).map((b) => ({ ...b, odds: Number(b.odds) })),
+      odds: Object.fromEntries(
+        ((odds ?? []) as { stage: string; slot: number; home_odds: number; away_odds: number }[]).map((o) => [
+          o.stage + o.slot,
+          { home: Number(o.home_odds), away: Number(o.away_odds) },
+        ]),
+      ),
       myChips: chips?.chips ?? 0,
       myCards: ((cards ?? []) as unknown as { card_id: string; cards: Omit<MyCard, 'card_id'> }[]).map((c) => ({
         card_id: c.card_id,
@@ -108,6 +116,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
     stock: { S: 0, A: 0, B: 0 },
     matches: [],
     myBets: [],
+    odds: {},
 
     init: async () => {
       signIn ??= (async () => {

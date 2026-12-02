@@ -9,5 +9,6 @@ export interface Bet {
   bet_window: 'pre' | 'half' // 전반 전 / 하프타임
   pick: string // 고른 국가 코드
   chips: number
+  odds: number // 건 순간의 배당 (고정)
   payout: number | null // 경기가 끝나면 받은 칩 (틀리면 0)
 }
