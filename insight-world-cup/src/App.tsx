@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import CardShop from './components/CardShop'
 import Chat from './components/Chat'
 import MatchBoard from './components/MatchBoard'
+import PredictionPanel from './components/PredictionPanel'
 import Home from './pages/Home'
 import Lobby from './pages/Lobby'
 import { useRoomStore } from './store/roomStore'
@@ -24,6 +25,7 @@ export default function App() {
   return (
     <div className="p-4 max-w-md mx-auto space-y-4">
       <MatchBoard />
+      {room.gm_id !== userId && room.stage !== 'done' && <PredictionPanel />}
       {room.gm_id !== userId && room.stage !== 'done' && <CardShop />}
       <Chat />
     </div>

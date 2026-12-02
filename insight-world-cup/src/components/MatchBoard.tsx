@@ -95,9 +95,11 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
   )
 }
 
-// 경기 화면: 라운드, 배팅 남은 시간, 이번 라운드 경기, 지난 결과
+const TIER_NAMES: Record<number, string> = { 1: '둘 다 적중', 2: '우승국만 적중', 3: '3위만 적중', 4: '적중 없음' }
+
+// 경기 화면: 라운드, 배팅 남은 시간, 이번 라운드 경기, 지난 결과, 대회가 끝나면 최종 순위
 export default function MatchBoard() {
-  const { userId, room, matches, myBets, placeBet, advance } = useRoomStore()
+  const { userId, room, matches, myBets, myPenalties, ranking, placeBet, advance } = useRoomStore()
   const [now, setNow] = useState(Date.now())
   const [error, setError] = useState<string | null>(null)
 
@@ -126,6 +128,7 @@ export default function MatchBoard() {
     .filter((m) => m.game_round === room.round)
     .reduce((n, m) => chip(n + settledChips(roundBets.filter((b) => b.stage === m.stage && b.slot === m.slot))), 0)
   const bet = async (m: Match, pick: string) => setError(await placeBet(m, pick, 1))
+  const roundPenalties = myPenalties.filter((p) => p.game_round === room.round)
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
 
@@ -142,6 +145,30 @@ export default function MatchBoard() {
               {chip(won - staked)})
             </p>
           )}
+          <h3 className="font-bold pt-2">최종 순위</h3>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-gray-500">
+                <th>순위</th>
+                <th>닉네임</th>
+                <th>예측 (🏆 · 🥉)</th>
+                <th className="text-right">칩</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranking.map((r) => (
+                <tr key={r.nickname} className={r.rank === 1 ? 'font-bold text-amber-700' : ''}>
+                  <td>{r.rank === 1 ? '👑 1' : r.rank}</td>
+                  <td>{r.nickname}</td>
+                  <td>
+                    {r.champion ? `${COUNTRIES[r.champion].name} · ${COUNTRIES[r.third!].name}` : '예측 없음'}
+                    <span className="block text-xs text-gray-500">{TIER_NAMES[r.tier]}</span>
+                  </td>
+                  <td className="text-right">{r.chips}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       ) : (
         <>
@@ -183,6 +210,11 @@ export default function MatchBoard() {
               {chip(won - staked)})
             </p>
           )}
+          {roundPenalties.map((p, i) => (
+            <p key={i} className="text-sm text-red-600">
+              ⚠ {p.reason} −{p.amount}칩
+            </p>
+          ))}
           {isGm && (
             <button
               onClick={async () => setError(await advance(true))}
