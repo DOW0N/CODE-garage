@@ -74,7 +74,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
           { home: Number(o.home_odds), away: Number(o.away_odds) },
         ]),
       ),
-      myChips: chips?.chips ?? 0,
+      myChips: Number(chips?.chips ?? 0),
       myCards: ((cards ?? []) as unknown as { card_id: string; cards: Omit<MyCard, 'card_id'> }[]).map((c) => ({
         card_id: c.card_id,
         ...c.cards,

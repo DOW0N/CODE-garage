@@ -2,7 +2,7 @@ import 'flag-icons/css/flag-icons.min.css'
 import { useEffect, useState } from 'react'
 import { COUNTRIES } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
-import { MAX_BET_PER_WINDOW, settledChips, type Bet } from '../types/bet'
+import { MAX_BET_PER_WINDOW, chip, settledChips, type Bet } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, type Match } from '../types/match'
 
 function Team({ code, bold }: { code: string; bold: boolean }) {
@@ -114,7 +114,7 @@ export default function MatchBoard() {
   const staked = roundBets.reduce((n, b) => n + b.chips, 0)
   const won = matches
     .filter((m) => m.game_round === room.round)
-    .reduce((n, m) => n + settledChips(roundBets.filter((b) => b.stage === m.stage && b.slot === m.slot)), 0)
+    .reduce((n, m) => chip(n + settledChips(roundBets.filter((b) => b.stage === m.stage && b.slot === m.slot))), 0)
   const bet = async (m: Match, pick: string) => setError(await placeBet(m, pick, 1))
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
@@ -129,7 +129,7 @@ export default function MatchBoard() {
           {!isGm && roundBets.length > 0 && (
             <p className="font-bold">
               결승 배팅: 건 칩 {staked} → 받은 칩 {won} ({won - staked >= 0 ? '+' : ''}
-              {won - staked})
+              {chip(won - staked)})
             </p>
           )}
         </div>
@@ -170,7 +170,7 @@ export default function MatchBoard() {
           {room.stage === 'result' && !isGm && (
             <p className="font-bold">
               이번 라운드 배팅: 건 칩 {staked} → 받은 칩 {won} ({won - staked >= 0 ? '+' : ''}
-              {won - staked})
+              {chip(won - staked)})
             </p>
           )}
           {isGm && (

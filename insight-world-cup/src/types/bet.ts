@@ -13,5 +13,8 @@ export interface Bet {
   payout: number | null // 경기가 끝나면 받을 칩, 소수 그대로 (틀리면 0)
 }
 
-// 실제로 받는 칩: 한 경기에서 받을 칩을 모두 더한 뒤 반올림한다 (서버 011_round_payout.sql 과 같은 규칙)
-export const settledChips = (bets: Bet[]) => Math.round(bets.reduce((n, b) => n + (b.payout ?? 0), 0))
+// 칩은 소수 첫째 자리까지 쓴다 (서버 011_decimal_chips.sql). 더할 때 생기는 0.30000000000000004 같은 오차를 정리한다
+export const chip = (n: number) => Math.round(n * 10) / 10
+
+// 이 배팅들로 받은 칩 합계
+export const settledChips = (bets: Bet[]) => chip(bets.reduce((n, b) => n + (b.payout ?? 0), 0))
