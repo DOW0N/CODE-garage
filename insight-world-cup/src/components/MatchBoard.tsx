@@ -216,7 +216,7 @@ export default function MatchBoard() {
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
 
-  const celebrateLeft = Math.ceil((celebrateUntil - now) / 1000)
+  const celebrateLeft = Math.min(10, Math.ceil((celebrateUntil - now) / 1000))
   const celebration =
     celebrateLeft > 0 ? (
       <GoalCelebration

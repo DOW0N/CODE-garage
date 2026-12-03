@@ -59,9 +59,9 @@ export default function GoalCelebration({
       </div>
 
       <div className="text-center anim-goal-pop drop-shadow-[0_4px_12px_rgba(232,184,74,0.6)]">
-        {final && <p className="text-6xl">🏆</p>}
-        <p className={`font-title ${upset ? 'upset' : 'gold'} ${final ? 'text-5xl' : 'text-7xl'}`}>
-          {final ? 'CHAMPION!' : upset ? '😱 UPSET!' : 'GOAL!'}
+        {(final || upset) && <p className="text-6xl">{final ? '🏆' : '😱'}</p>}
+        <p className={`font-title ${upset && !final ? 'upset' : 'gold'} ${final || upset ? 'text-6xl' : 'text-7xl'}`}>
+          {final ? 'CHAMPION!' : upset ? 'UPSET!' : 'GOAL!'}
         </p>
         {upset && <p className="text-white/80 text-sm mt-1">명성 낮은 팀이 이겼습니다!</p>}
       </div>
