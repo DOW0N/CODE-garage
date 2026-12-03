@@ -5,9 +5,11 @@
 /* 색상은 메인 포스터 기준: 남색 + 금색. 배경은 경기장 잔디 (밤 / 낮 선택) */
 :root,
 :root[data-theme="night"] {
-  --grass-1: #0c2e1d;
-  --grass-2: #0f3723;
-  --vignette: rgba(7, 13, 34, 0.92);
+  --grass-1: #0c4a24;
+  --grass-2: #115d2e;
+  --vignette: rgba(5, 12, 30, 0.85);
+  --floodlight: rgba(215, 255, 220, 0.2);
+  --chalk: rgba(255, 255, 255, 0.11);
   --panel: rgba(11, 20, 44, 0.9);
   --panel-line: rgba(232, 184, 74, 0.35);
   --text: #f3efe4;
@@ -23,9 +25,11 @@
 }
 
 :root[data-theme="day"] {
-  --grass-1: #4f9e3c;
-  --grass-2: #5bab47;
-  --vignette: rgba(255, 255, 255, 0.18);
+  --grass-1: #389a33;
+  --grass-2: #48b241;
+  --vignette: rgba(8, 60, 12, 0.3);
+  --floodlight: rgba(255, 255, 225, 0.4);
+  --chalk: rgba(255, 255, 255, 0.4);
   --panel: rgba(255, 255, 255, 0.93);
   --panel-line: rgba(184, 134, 11, 0.45);
   --text: #17223d;
@@ -52,10 +56,17 @@ body {
   min-height: 100vh;
   font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
   color: var(--text);
-  /* 잔디 깎은 줄무늬 + 가장자리를 어둡게 (조명 받는 경기장) */
+  /* 경기장: 양쪽 조명 + 가장자리 그림자 + 센터서클·하프라인 + 잔디 결 + 깎은 줄무늬 */
   background:
-    radial-gradient(ellipse at 50% 30%, transparent 35%, var(--vignette) 100%),
-    repeating-linear-gradient(0deg, var(--grass-1) 0 56px, var(--grass-2) 56px 112px);
+    radial-gradient(ellipse 60% 45% at 8% -5%, var(--floodlight), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 92% -5%, var(--floodlight), transparent 70%),
+    radial-gradient(ellipse at 50% 40%, transparent 45%, var(--vignette) 100%),
+    radial-gradient(circle at 50% 50%, var(--chalk) 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 50%, transparent 0 94px, var(--chalk) 95px 98px, transparent 99px),
+    linear-gradient(to bottom, transparent calc(50% - 1.5px), var(--chalk) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.25 0 0 0 0 0.05 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, var(--grass-1) 0 64px, var(--grass-2) 64px 128px);
   background-attachment: fixed;
 }
 

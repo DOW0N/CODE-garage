@@ -2,6 +2,7 @@ import 'flag-icons/css/flag-icons.min.css'
 import { useEffect, useState } from 'react'
 import { COUNTRIES } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
+import Boot from './Boot'
 import Chip from './Chip'
 import { MAX_BET_PER_WINDOW, chip, settledChips, type Bet } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, type Match } from '../types/match'
@@ -70,7 +71,9 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
         <div className="grid grid-cols-2 gap-2 mt-1">
           {[m.home, m.away].map((code) => (
             <button key={code} onClick={() => onBet(code)} className="btn btn-bet !py-2 text-sm">
-              👟 {COUNTRIES[code].name} <Chip size={14} />1
+              <span className="inline-flex items-center gap-1.5">
+                <Boot size={22} /> {COUNTRIES[code].name} <Chip size={15} />1
+              </span>
             </button>
           ))}
         </div>
@@ -137,7 +140,7 @@ export default function MatchBoard() {
     <section className="panel space-y-3">
       {room.stage === 'done' ? (
         <div className="space-y-2">
-          <h2 className="font-title text-3xl text-center gold">FULL TIME</h2>
+          <h2 className="font-title text-3xl text-center gold">🏆 FINAL CHAMPION</h2>
           <div className="grid grid-cols-2 gap-2 text-center">
             {final && (
               <div className="rounded-xl bg-[var(--field)] p-2">
