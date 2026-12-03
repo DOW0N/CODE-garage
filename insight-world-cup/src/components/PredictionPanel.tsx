@@ -41,7 +41,7 @@ export default function PredictionPanel() {
 
   const select = (value: string, onChange: (v: string) => void) => (
     <select
-      className="border rounded p-2 w-full"
+      className="input"
       value={value}
       onChange={(e) => {
         onChange(e.target.value)
@@ -58,8 +58,8 @@ export default function PredictionPanel() {
   )
 
   return (
-    <section className="border rounded p-2 space-y-2">
-      <h2 className="font-bold">최종 예측 (우승국 · 3위)</h2>
+    <section className="panel space-y-2">
+      <h2 className="font-title text-xl">🏆 최종 예측</h2>
       <p className="text-sm">
         내 예측:{' '}
         {myPrediction
@@ -69,7 +69,7 @@ export default function PredictionPanel() {
 
       {open ? (
         <>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm muted">
             {firstWindow
               ? `16강 시작 전까지 무료로 몇 번이든 바꿀 수 있습니다. 예측하지 않으면 16강 시작 때 −${NO_PREDICTION_PENALTY}칩. 이 예측을 끝까지 유지해서 맞히면 보너스 2배 (우승국 +${EARLY_BONUS.champion}, 3위 +${EARLY_BONUS.third}).`
               : `4강 시작 전 마지막 변경 기회입니다. 바꾸는 항목당 ${CHANGE_COST}칩, 그대로 두면 무료. 바꾼 항목은 맞혀도 보너스가 절반입니다.`}
@@ -85,18 +85,18 @@ export default function PredictionPanel() {
           <button
             disabled={!champion || !third || champion === third || cost > myChips}
             onClick={save}
-            className="bg-purple-600 text-white px-4 py-2 rounded w-full disabled:opacity-50"
+            className="btn btn-gold w-full"
           >
             {myPrediction ? '예측 바꾸기' : '예측 저장'}
             {cost > 0 && ` (−${cost}칩)`}
           </button>
-          {champion && champion === third && <p className="text-sm text-red-600">우승국과 3위는 서로 달라야 합니다.</p>}
-          {saved && <p className="text-sm text-green-700">저장했습니다.</p>}
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {champion && champion === third && <p className="text-sm text-[var(--danger)]">우승국과 3위는 서로 달라야 합니다.</p>}
+          {saved && <p className="text-sm gold">저장했습니다.</p>}
+          {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
         </>
       ) : (
         room.stage !== 'done' && (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm muted">
             {room.round < CHANGE_ROUND
               ? `다음 변경 기회: ${CHANGE_ROUND}라운드(4강) 전반 전 배팅 시간`
               : '최종 예측이 확정되었습니다.'}

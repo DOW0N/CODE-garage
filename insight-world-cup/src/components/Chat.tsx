@@ -26,15 +26,15 @@ export default function Chat() {
   }
 
   return (
-    <section className="border rounded p-2 space-y-2">
-      <h2 className="font-bold">채팅</h2>
+    <section className="panel space-y-2">
+      <h2 className="font-title text-xl">💬 라커룸 채팅</h2>
 
-      <div className="h-60 overflow-y-auto space-y-1 text-sm">
+      <div className="h-56 overflow-y-auto space-y-1 text-sm rounded-xl bg-[var(--field)] p-2">
         {messages.map((m) => {
           const whisper = m.to_id !== null
           const mine = m.sender_id === userId
           return (
-            <p key={m.id} className={whisper ? 'text-purple-700' : ''}>
+            <p key={m.id} className={whisper ? 'text-[var(--whisper)]' : ''}>
               <span className="font-bold">
                 {whisper && (mine ? `[귓속말 → ${nameOf(m.to_id!)}] ` : '[귓속말] ')}
                 {m.sender_name}
@@ -47,7 +47,7 @@ export default function Chat() {
         <div ref={bottom} />
       </div>
 
-      <select className="border rounded p-2 w-full" value={toId} onChange={(e) => setToId(e.target.value)}>
+      <select className="input" value={toId} onChange={(e) => setToId(e.target.value)}>
         <option value="">전체에게</option>
         {people
           .filter((p) => p.id !== userId)
@@ -60,22 +60,22 @@ export default function Chat() {
 
       <div className="flex gap-2">
         <input
-          className="border rounded p-2 flex-1 min-w-0"
+          className="input flex-1 min-w-0"
           placeholder="메시지 입력"
           maxLength={MAX_MESSAGE_LENGTH}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && send()}
         />
-        <button onClick={send} className="bg-blue-600 text-white px-4 py-2 rounded">
+        <button onClick={send} className="btn btn-gold">
           보내기
         </button>
       </div>
-      <p className="text-xs text-gray-500 text-right">
+      <p className="text-xs muted text-right">
         {body.length}/{MAX_MESSAGE_LENGTH}
       </p>
 
-      {error && <p className="text-red-600 text-sm">{error}</p>}
+      {error && <p className="text-[var(--danger)] text-sm">{error}</p>}
     </section>
   )
 }

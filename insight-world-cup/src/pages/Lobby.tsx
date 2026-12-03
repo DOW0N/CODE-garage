@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import Chat from '../components/Chat'
+import Chip from '../components/Chip'
 import { useRoomStore } from '../store/roomStore'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../types/player'
 
-// 대기실: 방 코드 공유, 참가자 목록, 게임마스터의 게임 시작 버튼
+// 대기실: 방 코드 공유, 참가자 명패, 게임마스터의 게임 시작 버튼
 export default function Lobby() {
   const { userId, room, players, myChips, leaveRoom, startGame } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
@@ -11,43 +12,57 @@ export default function Lobby() {
   const isGm = room.gm_id === userId
 
   return (
-    <div className="p-4 max-w-md mx-auto space-y-4">
-      <div>
-        <p className="text-sm text-gray-500">방 코드</p>
-        <p className="text-4xl font-bold tracking-widest">{room.code}</p>
-        <p className="text-sm text-gray-500">{isGm ? '당신은 게임마스터입니다.' : '게임마스터가 시작할 때까지 기다려 주세요.'}</p>
-      </div>
+    <div className="p-3 pt-14 max-w-md mx-auto space-y-3">
+      <section className="panel text-center space-y-1">
+        <p className="muted text-sm">방 코드</p>
+        <p className="font-title text-5xl tracking-[0.25em] gold">{room.code}</p>
+        <p className="muted text-sm">
+          {isGm ? '🟨 당신은 게임마스터입니다. 이 코드를 플레이어에게 알려 주세요.' : '게임마스터가 시작할 때까지 기다려 주세요.'}
+        </p>
+      </section>
 
-      <h2 className="font-bold">
-        플레이어 {players.length}/{MAX_PLAYERS}
-      </h2>
-      <ul className="space-y-2">
-        {players.map((p) => (
-          <li key={p.user_id} className="border rounded p-2 flex justify-between">
-            <span>
-              {p.nickname}
-              {p.user_id === userId && ' (나)'}
-            </span>
-            {p.user_id === userId && <span>내 칩 {myChips}</span>}
-          </li>
-        ))}
-      </ul>
-
-      {isGm ? (
-        <button
-          disabled={players.length < MIN_PLAYERS}
-          onClick={async () => setError(await startGame())}
-          className="bg-green-600 text-white px-4 py-2 rounded w-full disabled:opacity-50"
-        >
-          {players.length < MIN_PLAYERS ? `${MIN_PLAYERS}명 이상 모이면 시작할 수 있습니다` : '게임 시작'}
-        </button>
-      ) : (
-        <button onClick={leaveRoom} className="bg-gray-500 text-white px-4 py-2 rounded w-full">
-          나가기
-        </button>
-      )}
-
-      {error && <p className="text-red-600">{error}</p>}
+      <section className="panel space-y-2">
+        <div className="flex justify-between items-baseline">
+          <h2 className="font-title text-xl">참가 선수</h2>
+          <span className="font-bold">
+            <span className="gold">{players.length}</span>
+            <span className="muted"> / {MAX_PLAYERS}</span>
+          </span>
+        </div>
+        <ul className="grid grid-cols-2 gap-2">
+          {players.map((p, i) => {
+            const me = p.user_id === userId
+            return (
+              <li
+                key={p.user_id}
+                className={`rounded-xl px-3 py-2 border ${me ? 'border-[var(--gold)]' : 'border-[var(--line)]'} bg-[var(--field)]`}
+              >
+                <span className="muted text-xs mr-1">{i + 1}</span>
+                <span className="font-bold">{p.nickname}</span>
+                {me && (
+                  <span className="block text-xs gold">
+                    나 · <Chip size={12} /> {myChips}
+                  </span>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        {isGm ? (
+          <button
+            disabled={players.length < MIN_PLAYERS}
+            onClick={async () => setError(await startGame())}
+            className="btn btn-gold w-full"
+          >
+            {players.length < MIN_PLAYERS ? `${MIN_PLAYERS}명 이상 모이면 시작할 수 있습니다` : '🏟️ 킥오프! 게임 시작'}
+          </button>
+        ) : (
+          <button onClick={leaveRoom} className="btn btn-ghost w-full">
+            나가기
+          </button>
+        )}
+        {error && <p className="text-[var(--danger)] text-sm">{error}</p>}
+      </section>
 
       <Chat />
     </div>

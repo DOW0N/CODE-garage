@@ -1,1 +1,167 @@
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "@fontsource/black-han-sans";
 @import "tailwindcss";
+
+/* 색상은 메인 포스터 기준: 남색 + 금색. 배경은 경기장 잔디 (밤 / 낮 선택) */
+:root,
+:root[data-theme="night"] {
+  --grass-1: #0c2e1d;
+  --grass-2: #0f3723;
+  --vignette: rgba(7, 13, 34, 0.92);
+  --panel: rgba(11, 20, 44, 0.9);
+  --panel-line: rgba(232, 184, 74, 0.35);
+  --text: #f3efe4;
+  --muted: #a3aec4;
+  --gold: #e8b84a;
+  --gold-2: #f8dc86;
+  --field: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.13);
+  --win: #f8dc86;
+  --bet: #1f8a4c;
+  --whisper: #c9a7ff;
+  --danger: #ff7a7a;
+}
+
+:root[data-theme="day"] {
+  --grass-1: #4f9e3c;
+  --grass-2: #5bab47;
+  --vignette: rgba(255, 255, 255, 0.18);
+  --panel: rgba(255, 255, 255, 0.93);
+  --panel-line: rgba(184, 134, 11, 0.45);
+  --text: #17223d;
+  --muted: #5a6680;
+  --gold: #b07d0a;
+  --gold-2: #d9a520;
+  --field: rgba(23, 34, 61, 0.06);
+  --line: rgba(23, 34, 61, 0.14);
+  --win: #9a6c00;
+  --bet: #1d7a44;
+  --whisper: #7a3fd1;
+  --danger: #d23b3b;
+}
+
+html {
+  color-scheme: dark;
+}
+:root[data-theme="day"] {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  color: var(--text);
+  /* 잔디 깎은 줄무늬 + 가장자리를 어둡게 (조명 받는 경기장) */
+  background:
+    radial-gradient(ellipse at 50% 30%, transparent 35%, var(--vignette) 100%),
+    repeating-linear-gradient(0deg, var(--grass-1) 0 56px, var(--grass-2) 56px 112px);
+  background-attachment: fixed;
+}
+
+.font-title {
+  font-family: "Black Han Sans", "Pretendard Variable", sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* 전광판 같은 반투명 판 */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+}
+
+.muted {
+  color: var(--muted);
+}
+.gold {
+  color: var(--gold);
+}
+
+.btn {
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-weight: 700;
+  transition: transform 0.08s, opacity 0.15s;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.4;
+}
+.btn-gold {
+  background: linear-gradient(180deg, var(--gold-2), var(--gold));
+  color: #1d1505;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+.btn-bet {
+  background: var(--bet);
+  color: #fff;
+}
+.btn-ghost {
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.input {
+  width: 100%;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: var(--text);
+}
+.input:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* 정보 카드: 포스터의 낡은 종이 서류 */
+.paper {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.35), transparent 40%),
+    linear-gradient(180deg, #f1e4c3, #e3d1a6);
+  color: #3a2e1c;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.stamp {
+  display: inline-block;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  padding: 0 6px;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  transform: rotate(-6deg);
+}
+.grade-S {
+  color: #b8860b;
+}
+.grade-A {
+  color: #6b7a8f;
+}
+.grade-B {
+  color: #9a5b2e;
+}
+
+/* 패널티 카드 */
+.ref-card {
+  display: inline-block;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.ref-yellow {
+  background: #ffd43b;
+}
+.ref-red {
+  background: #f03e3e;
+}

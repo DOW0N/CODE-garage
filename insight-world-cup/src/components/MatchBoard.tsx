@@ -2,14 +2,15 @@ import 'flag-icons/css/flag-icons.min.css'
 import { useEffect, useState } from 'react'
 import { COUNTRIES } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
+import Chip from './Chip'
 import { MAX_BET_PER_WINDOW, chip, settledChips, type Bet } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, type Match } from '../types/match'
 
 function Team({ code, bold }: { code: string; bold: boolean }) {
   const c = COUNTRIES[code]
   return (
-    <span className={`flex items-center gap-1 ${bold ? 'font-bold text-blue-600' : ''}`}>
-      <span className={`fi fi-${c.flag}`} aria-hidden="true" />
+    <span className={`flex items-center gap-1.5 font-semibold ${bold ? 'text-[var(--win)]' : ''}`}>
+      <span className={`fi fi-${c.flag} rounded-sm shadow`} aria-hidden="true" />
       {c.name}
     </span>
   )
@@ -36,29 +37,29 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
   const done = m.ft_home !== null
   const score = done ? `${m.ft_home} : ${m.ft_away}` : m.h1_home !== null ? `${m.h1_home} : ${m.h1_away}` : 'vs'
   return (
-    <li className="border rounded p-2">
-      <div className="text-xs text-gray-500">
+    <li className="rounded-xl border border-[var(--line)] bg-[var(--field)] p-2.5">
+      <div className="text-xs muted">
         {STAGE_NAMES[m.stage]} {m.stage === 'R32' || m.stage === 'R16' || m.stage === 'QF' || m.stage === 'SF' ? `${m.slot}경기` : ''}
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <Team code={m.home} bold={m.winner === m.home} />
-        <span className="font-bold text-center">{score}</span>
+        <span className="font-title text-xl text-center tabular-nums px-1">{score}</span>
         <span className="justify-self-end">
           <Team code={m.away} bold={m.winner === m.away} />
         </span>
       </div>
-      <div className="flex justify-between text-sm font-bold text-amber-700">
+      <div className="flex justify-between text-sm font-bold gold mt-1">
         {odds ? (
           <>
             <span>{Number(odds.home)}배</span>
-            <span>{final ? '최종 배당' : '하프타임 배당'}</span>
+            <span className="text-xs muted self-center">{final ? '최종 배당' : '하프타임 배당'}</span>
             <span>{Number(odds.away)}배</span>
           </>
         ) : (
-          <span className="w-full text-center text-gray-500 font-normal">배당 비공개 (하프타임에 공개)</span>
+          <span className="w-full text-center muted font-normal text-xs">🔒 배당 비공개 (하프타임에 공개)</span>
         )}
       </div>
-      <div className="text-xs text-gray-500 text-center">
+      <div className="text-xs muted text-center">
         {done
           ? `전반 ${m.h1_home} : ${m.h1_away}${m.late_goal ? ' · 후반 추가시간 결승골!' : ''}`
           : m.h1_home !== null
@@ -68,15 +69,15 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
       {onBet && (
         <div className="grid grid-cols-2 gap-2 mt-1">
           {[m.home, m.away].map((code) => (
-            <button key={code} onClick={() => onBet(code)} className="bg-green-600 text-white rounded py-1 text-sm">
-              {COUNTRIES[code].name}에 1칩 걸기
+            <button key={code} onClick={() => onBet(code)} className="btn btn-bet !py-2 text-sm">
+              👟 {COUNTRIES[code].name} <Chip size={14} />1
             </button>
           ))}
         </div>
       )}
       {myBets.length > 0 && (
-        <p className="text-xs mt-1">
-          내 배팅:{' '}
+        <p className="text-xs mt-1.5">
+          <span className="muted">내 배팅</span>{' '}
           {myBets
             .map(
               (b) =>
@@ -84,7 +85,7 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
             )
             .join(' · ')}
           {settled && (
-            <span className="font-bold">
+            <span className="font-bold gold">
               {' '}
               → 받은 칩 {settledChips(matchBets)} (건 칩 {matchBets.reduce((n, b) => n + b.chips, 0)})
             </span>
@@ -133,22 +134,36 @@ export default function MatchBoard() {
   const third = matches.find((m) => m.stage === '3P' && m.winner)
 
   return (
-    <section className="border rounded p-2 space-y-2">
+    <section className="panel space-y-3">
       {room.stage === 'done' ? (
-        <div className="space-y-1">
-          <h2 className="text-xl font-bold">대회 종료</h2>
-          {final && <p className="text-lg font-bold">🏆 우승: {COUNTRIES[final.winner!].name}</p>}
-          {third && <p className="font-bold">🥉 3위: {COUNTRIES[third.winner!].name}</p>}
+        <div className="space-y-2">
+          <h2 className="font-title text-3xl text-center gold">FULL TIME</h2>
+          <div className="grid grid-cols-2 gap-2 text-center">
+            {final && (
+              <div className="rounded-xl bg-[var(--field)] p-2">
+                <p className="text-3xl">🏆</p>
+                <p className="muted text-xs">우승</p>
+                <Team code={final.winner!} bold />
+              </div>
+            )}
+            {third && (
+              <div className="rounded-xl bg-[var(--field)] p-2">
+                <p className="text-3xl">🥉</p>
+                <p className="muted text-xs">3위</p>
+                <Team code={third.winner!} bold={false} />
+              </div>
+            )}
+          </div>
           {!isGm && roundBets.length > 0 && (
             <p className="font-bold">
               결승 배팅: 건 칩 {staked} → 받은 칩 {won} ({won - staked >= 0 ? '+' : ''}
               {chip(won - staked)})
             </p>
           )}
-          <h3 className="font-bold pt-2">최종 순위</h3>
-          <table className="w-full text-sm">
+          <h3 className="font-title text-xl pt-2">🏅 최종 순위</h3>
+          <table className="w-full text-sm border-separate border-spacing-y-1">
             <thead>
-              <tr className="text-left text-gray-500">
+              <tr className="text-left muted text-xs">
                 <th>순위</th>
                 <th>닉네임</th>
                 <th>예측 (🏆 · 🥉)</th>
@@ -157,18 +172,20 @@ export default function MatchBoard() {
             </thead>
             <tbody>
               {ranking.map((r) => (
-                <tr key={r.nickname} className={r.rank === 1 ? 'font-bold text-amber-700' : ''}>
-                  <td>{r.rank === 1 ? '👑 1' : r.rank}</td>
-                  <td>{r.nickname}</td>
+                <tr key={r.nickname} className={r.rank === 1 ? 'font-bold gold' : ''}>
+                  <td className="font-title text-lg">{r.rank === 1 ? '👑' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank}</td>
+                  <td className="font-bold">{r.nickname}</td>
                   <td>
                     {r.champion ? `${COUNTRIES[r.champion].name} · ${COUNTRIES[r.third!].name}` : '예측 없음'}
-                    <span className="block text-xs text-gray-500">
+                    <span className="block text-xs muted">
                       {TIER_NAMES[r.tier]}
                       {r.early_hits > 0 && ' · 일찍 적중 ⭐'}
                       {r.bonus > 0 && ` · 보너스 +${r.bonus}`}
                     </span>
                   </td>
-                  <td className="text-right">{r.chips}</td>
+                  <td className="text-right whitespace-nowrap">
+                    <Chip size={13} /> {r.chips}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -176,15 +193,15 @@ export default function MatchBoard() {
         </div>
       ) : (
         <>
-          <div className="flex justify-between items-baseline">
-            <h2 className="text-xl font-bold">
-              {room.round}라운드 · {current[0] && STAGE_NAMES[current[0].stage]}
+          <div className="flex justify-between items-center">
+            <h2 className="font-title text-2xl">
+              <span className="gold">{room.round}R</span> · {current[0] && STAGE_NAMES[current[0].stage]}
             </h2>
-            <span className="text-2xl font-bold tabular-nums">
+            <span className="font-title text-3xl tabular-nums text-[#f8dc86] rounded-lg bg-[#0b1430] px-2.5 py-0.5 shadow-inner">
               {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
             </span>
           </div>
-          <p className="text-sm">
+          <p className="text-sm muted">
             {room.stage === 'pre'
               ? room.round === LAST_ROUND
                 ? '결승 시작 전 배팅 시간 (결승은 하프타임 배팅이 없습니다)'
@@ -195,8 +212,14 @@ export default function MatchBoard() {
             {left === 0 && (room.stage === 'result' ? ' · 다음 라운드 준비 중...' : ' · 경기 진행 중...')}
           </p>
           {betting && (
-            <p className="text-sm font-bold">
-              이번 배팅 기회에 남은 칩: {MAX_BET_PER_WINDOW - usedNow} / {MAX_BET_PER_WINDOW} (배당은 후반 종료 후 최종 확정)
+            <p className="text-sm font-bold flex items-center gap-1">
+              이번 배팅 기회
+              {Array.from({ length: MAX_BET_PER_WINDOW }, (_, i) => (
+                <span key={i} className={i < MAX_BET_PER_WINDOW - usedNow ? '' : 'opacity-25'}>
+                  <Chip size={16} />
+                </span>
+              ))}
+              <span className="muted font-normal text-xs">(배당은 후반 종료 후 확정)</span>
             </p>
           )}
           <ul className="space-y-2">
@@ -209,31 +232,32 @@ export default function MatchBoard() {
             ))}
           </ul>
           {room.stage === 'result' && !isGm && (
-            <p className="font-bold">
-              이번 라운드 배팅: 건 칩 {staked} → 받은 칩 {won} ({won - staked >= 0 ? '+' : ''}
+            <p className="font-bold rounded-xl bg-[var(--field)] p-2 text-center">
+              이번 라운드 배팅: 건 칩 {staked} → 받은 칩 <span className="gold">{won}</span> ({won - staked >= 0 ? '+' : ''}
               {chip(won - staked)})
             </p>
           )}
           {roundPenalties.map((p, i) => (
-            <p key={i} className="text-sm text-red-600">
-              ⚠ {p.reason} −{p.amount}칩
+            <p key={i} className="text-sm text-[var(--danger)]">
+              <span className={`ref-card ${p.reason.startsWith('배팅 불참') ? 'ref-yellow' : 'ref-red'}`} />
+              {p.reason} −{p.amount}칩
             </p>
           ))}
           {isGm && (
             <button
               onClick={async () => setError(await advance(true))}
-              className="bg-gray-700 text-white px-4 py-2 rounded w-full"
+              className="btn btn-ghost w-full"
             >
-              바로 진행 (남은 시간 건너뛰기)
+              📣 휘슬! 바로 진행 (남은 시간 건너뛰기)
             </button>
           )}
-          {error && <p className="text-red-600 text-sm">{error}</p>}
+          {error && <p className="text-[var(--danger)] text-sm">{error}</p>}
         </>
       )}
 
       {past.length > 0 && (
         <details open={room.stage === 'done'}>
-          <summary className="font-bold cursor-pointer">지난 경기 결과 ({past.length})</summary>
+          <summary className="font-bold cursor-pointer muted">지난 경기 결과 ({past.length})</summary>
           <ul className="space-y-2 mt-2">
             {past.map((m) => (
               <MatchRow key={m.stage + m.slot} m={m} />
