@@ -1,5 +1,6 @@
 import confetti from 'canvas-confetti'
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import Chip from './Chip'
 
 // 경기 종료 연출 (10초): 골대 등장 → 공이 날아가 골망을 흔듦 → GOAL! → 폭죽. 끝나면 스코어가 보인다.
@@ -18,7 +19,8 @@ export default function GoalCelebration({ title, secondsLeft, final }: { title: 
     return () => timers.forEach(clearTimeout)
   }, [final])
 
-  return (
+  // 화면 전체를 덮도록 body 에 바로 그린다 (흐림 효과가 있는 판 안에서는 fixed 가 판 크기로 갇히기 때문)
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 overflow-hidden"
       style={{ background: 'radial-gradient(ellipse at 50% 35%, #123f26 0%, #081a12 60%, #050b16 100%)' }}
@@ -44,10 +46,12 @@ export default function GoalCelebration({ title, secondsLeft, final }: { title: 
         </div>
       </div>
 
-      <p className="font-title text-7xl gold anim-goal-pop drop-shadow-[0_4px_12px_rgba(232,184,74,0.6)]">
-        {final ? '🏆 CHAMPION!' : 'GOAL!'}
-      </p>
+      <div className="text-center anim-goal-pop drop-shadow-[0_4px_12px_rgba(232,184,74,0.6)]">
+        {final && <p className="text-6xl">🏆</p>}
+        <p className={`font-title gold ${final ? 'text-5xl' : 'text-7xl'}`}>{final ? 'CHAMPION!' : 'GOAL!'}</p>
+      </div>
       <p className="text-sm text-white/70">결과 공개까지 {secondsLeft}초</p>
-    </div>
+    </div>,
+    document.body,
   )
 }

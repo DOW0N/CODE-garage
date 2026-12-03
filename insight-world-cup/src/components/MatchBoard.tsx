@@ -1,5 +1,5 @@
 import 'flag-icons/css/flag-icons.min.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { COUNTRIES } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
 import Boot from './Boot'
@@ -118,6 +118,24 @@ export default function MatchBoard() {
   const left = room?.deadline ? Math.max(0, Math.ceil((Date.parse(room.deadline) - now) / 1000)) : 0
   const timed = room?.stage === 'pre' || room?.stage === 'half' || room?.stage === 'result'
 
+  // 경기 종료 연출 10초: 이 휴대폰이 "전반·후반·결승 종료" 소식을 받은 순간부터 10초 전체를 보여준다
+  // (소식이 몇 초 늦게 와도 연출이 잘리지 않게. 서버가 마감을 10초 늘려 두어 배팅 시간은 거의 그대로)
+  const [celebrateUntil, setCelebrateUntil] = useState(0)
+  const seen = useRef<string | null>(null)
+  useEffect(() => {
+    if (!room) return
+    const key = `${room.round}-${room.stage}`
+    const first = seen.current === null
+    if (seen.current === key) return
+    seen.current = key
+    if (room.stage !== 'half' && room.stage !== 'result' && room.stage !== 'done') return
+    if (!first) return setCelebrateUntil(Date.now() + 10_000)
+    // 연출 도중에 앱을 다시 연 경우: 서버 시계 기준으로 남은 만큼만
+    const left0 = room.deadline ? (Date.parse(room.deadline) - Date.now()) / 1000 : 0
+    const extra0 = room.stage === 'half' ? left0 - 300 : room.stage === 'result' ? left0 - 60 : left0
+    if (extra0 > 0 && extra0 <= 10) setCelebrateUntil(Date.now() + extra0 * 1000)
+  }, [room])
+
   // 시간이 끝나면 아무 휴대폰이나 서버에 "진행"을 요청한다. 서버가 시계를 확인하고 한 번만 진행한다.
   useEffect(() => {
     if (timed && left === 0 && now % 3000 < 1000) advance()
@@ -139,15 +157,12 @@ export default function MatchBoard() {
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
 
-  // 경기 종료 연출 10초: 서버가 다음 마감을 10초 늘려 두었으므로, 남은 시간이 원래 길이보다 길면 연출 중이다
-  // (모든 휴대폰이 서버 시계 기준으로 같은 순간에 연출을 보고, 새로고침해도 이어진다)
-  const CELEBRATION = 10
-  const extra = room.stage === 'half' ? left - 300 : room.stage === 'result' ? left - 60 : room.stage === 'done' ? left : 0
+  const celebrateLeft = Math.ceil((celebrateUntil - now) / 1000)
   const celebration =
-    extra > 0 && extra <= CELEBRATION ? (
+    celebrateLeft > 0 ? (
       <GoalCelebration
         title={room.stage === 'half' ? '전반 종료!' : room.stage === 'result' ? '경기 종료!' : '결승 종료!'}
-        secondsLeft={extra}
+        secondsLeft={celebrateLeft}
         final={room.stage === 'done'}
       />
     ) : null
