@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { withNames } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
 import { MAX_MESSAGE_LENGTH } from '../types/chat'
 
@@ -40,7 +41,17 @@ export default function Chat() {
                 {m.sender_name}
                 {mine && ' (나)'}:
               </span>{' '}
-              {m.body}
+              {m.card_grade ? (
+                // 공유된 카드: 서버가 보증한 진짜 정보
+                <span className="paper block mt-1 p-2 text-xs">
+                  <span className={`font-bold grade-${m.card_grade}`}>
+                    🔏 인증된 카드 · LEVEL {m.card_grade} · {m.card_title}
+                  </span>
+                  <span className="block mt-0.5 text-sm">{withNames(m.body)}</span>
+                </span>
+              ) : (
+                m.body
+              )}
             </p>
           )
         })}

@@ -4,6 +4,8 @@ import { COUNTRIES } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
 import Boot from './Boot'
 import Chip from './Chip'
+import GoalCelebration from './GoalCelebration'
+import Jersey from './Jersey'
 import { MAX_BET_PER_WINDOW, chip, settledChips, type Bet } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, type Match } from '../types/match'
 
@@ -12,6 +14,7 @@ function Team({ code, bold }: { code: string; bold: boolean }) {
   return (
     <span className={`flex items-center gap-1.5 font-semibold ${bold ? 'text-[var(--win)]' : ''}`}>
       <span className={`fi fi-${c.flag} rounded-sm shadow`} aria-hidden="true" />
+      <Jersey kit={c.kit} code={code} />
       {c.name}
     </span>
   )
@@ -136,8 +139,22 @@ export default function MatchBoard() {
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
 
+  // 경기 종료 연출 10초: 서버가 다음 마감을 10초 늘려 두었으므로, 남은 시간이 원래 길이보다 길면 연출 중이다
+  // (모든 휴대폰이 서버 시계 기준으로 같은 순간에 연출을 보고, 새로고침해도 이어진다)
+  const CELEBRATION = 10
+  const extra = room.stage === 'half' ? left - 300 : room.stage === 'result' ? left - 60 : room.stage === 'done' ? left : 0
+  const celebration =
+    extra > 0 && extra <= CELEBRATION ? (
+      <GoalCelebration
+        title={room.stage === 'half' ? '전반 종료!' : room.stage === 'result' ? '경기 종료!' : '결승 종료!'}
+        secondsLeft={extra}
+        final={room.stage === 'done'}
+      />
+    ) : null
+
   return (
     <section className="panel space-y-3">
+      {celebration}
       {room.stage === 'done' ? (
         <div className="space-y-2">
           <h2 className="font-title text-3xl text-center gold">🏆 FINAL CHAMPION</h2>

@@ -1,0 +1,53 @@
+import confetti from 'canvas-confetti'
+import { useEffect } from 'react'
+import Chip from './Chip'
+
+// 경기 종료 연출 (10초): 골대 등장 → 공이 날아가 골망을 흔듦 → GOAL! → 폭죽. 끝나면 스코어가 보인다.
+export default function GoalCelebration({ title, secondsLeft, final }: { title: string; secondsLeft: number; final: boolean }) {
+  useEffect(() => {
+    const timers: number[] = []
+    // 공이 골망에 들어가는 순간(약 4초)부터 폭죽을 여러 번 터뜨린다
+    for (let i = 0; i < (final ? 9 : 6); i++) {
+      timers.push(
+        window.setTimeout(() => {
+          confetti({ particleCount: final ? 120 : 80, spread: 90, startVelocity: 45, origin: { x: 0.15 + Math.random() * 0.7, y: 0.55 } })
+          if (final) confetti({ particleCount: 60, spread: 360, startVelocity: 30, colors: ['#f8dc86', '#e8b84a', '#ffffff'], origin: { x: 0.5, y: 0.3 } })
+        }, 4200 + i * 750),
+      )
+    }
+    return () => timers.forEach(clearTimeout)
+  }, [final])
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 overflow-hidden"
+      style={{ background: 'radial-gradient(ellipse at 50% 35%, #123f26 0%, #081a12 60%, #050b16 100%)' }}
+      role="status"
+      aria-live="polite"
+    >
+      <p className="font-title text-4xl text-white anim-fade-in">{title}</p>
+
+      <div className="relative w-[280px] h-[160px]">
+        {/* 골대와 골망 */}
+        <svg viewBox="0 0 280 160" className="absolute inset-0 anim-net-shake">
+          <defs>
+            <pattern id="net" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <path d="M0 0H12M0 0V12" stroke="rgba(255,255,255,0.35)" strokeWidth="1.2" />
+            </pattern>
+          </defs>
+          <rect x="16" y="14" width="248" height="140" fill="url(#net)" />
+          <path d="M10 158V10H270V158" fill="none" stroke="#fff" strokeWidth="8" strokeLinejoin="round" />
+        </svg>
+        {/* 날아가는 공 */}
+        <div className="absolute left-1/2 top-1/2 -ml-[22px] -mt-[22px] anim-ball-shot">
+          <Chip size={44} ring={false} />
+        </div>
+      </div>
+
+      <p className="font-title text-7xl gold anim-goal-pop drop-shadow-[0_4px_12px_rgba(232,184,74,0.6)]">
+        {final ? '🏆 CHAMPION!' : 'GOAL!'}
+      </p>
+      <p className="text-sm text-white/70">결과 공개까지 {secondsLeft}초</p>
+    </div>
+  )
+}

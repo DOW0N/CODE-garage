@@ -16,7 +16,8 @@ const SEAMS = Array.from({ length: 5 }, (_, i) => {
   return `M${(C + 4.3 * Math.sin(a)).toFixed(2)} ${(C - 4.3 * Math.cos(a)).toFixed(2)}L${(C + 6.7 * Math.sin(a)).toFixed(2)} ${(C - 6.7 * Math.cos(a)).toFixed(2)}`
 }).join('')
 
-export default function Chip({ size = 16 }: { size?: number }) {
+// ring=false 이면 금색 테두리 없는 축구공 (골 연출용)
+export default function Chip({ size = 16, ring = true }: { size?: number; ring?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-label="칩" role="img" className="inline-block shrink-0 align-[-0.18em]">
       <defs>
@@ -33,8 +34,8 @@ export default function Chip({ size = 16 }: { size?: number }) {
           <circle cx={C} cy={C} r="12" />
         </clipPath>
       </defs>
-      <circle cx={C} cy={C} r="15.5" fill="url(#chip-gold)" />
-      <circle cx={C} cy={C} r="12.6" fill="#7a5410" />
+      {ring && <circle cx={C} cy={C} r="15.5" fill="url(#chip-gold)" />}
+      {ring && <circle cx={C} cy={C} r="12.6" fill="#7a5410" />}
       <circle cx={C} cy={C} r="12" fill="url(#chip-ball)" />
       <g clipPath="url(#chip-clip)" fill="#1c1f26">
         <polygon points={CENTER} />

@@ -9,7 +9,23 @@ const STAMPS: Record<Grade, string> = { S: 'TOP SECRET', A: 'CONFIDENTIAL', B: '
 
 // 정보 카드: 내 칩, 등급별 구매 버튼(남은 장수, 매진), 내 카드 목록
 export default function CardShop() {
-  const { room, myChips, myCards, stock, buyCard } = useRoomStore()
+  const { userId, room, players, myChips, myCards, stock, buyCard, shareCard } = useRoomStore()
+  const [sharing, setSharing] = useState<string | null>(null) // 공유 창을 연 카드
+  const [shareTo, setShareTo] = useState('')
+  const [shared, setShared] = useState<string | null>(null)
+  // 공유 상대: 다른 플레이어 + 게임마스터
+  const people = room
+    ? [...players.filter((p) => p.user_id !== userId).map((p) => ({ id: p.user_id, name: p.nickname })), { id: room.gm_id, name: '게임마스터' }]
+    : []
+  const share = async (cardId: string) => {
+    const err = await shareCard(cardId, shareTo)
+    setError(err)
+    if (!err) {
+      setShared(`${people.find((p) => p.id === shareTo)?.name}에게 보냈습니다.`)
+      setSharing(null)
+      setShareTo('')
+    }
+  }
   const betting = room?.stage === 'pre' || room?.stage === 'half' // 카드는 배팅 시간에만 살 수 있다
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -54,6 +70,7 @@ export default function CardShop() {
       </div>
       {!betting && <p className="muted text-sm">카드는 배팅 시간에만 살 수 있습니다.</p>}
       {error && <p className="text-[var(--danger)] text-sm">{error}</p>}
+      {shared && <p className="gold text-sm">🔏 {shared}</p>}
 
       <h3 className="font-bold text-sm muted">내 카드 {myCards.length}장 · 나만 볼 수 있음</h3>
       <ul className="space-y-2">
@@ -63,6 +80,38 @@ export default function CardShop() {
             <p className={`font-bold text-xs grade-${c.grade}`}>LEVEL {c.grade}</p>
             <p className="font-title text-base">{c.title}</p>
             <p className="mt-1 leading-relaxed">{withNames(c.body)}</p>
+            {sharing === c.card_id ? (
+              <div className="flex gap-1.5 mt-2">
+                <select
+                  className="flex-1 min-w-0 rounded-md border border-[#3a2e1c]/30 bg-white/60 px-2 py-1.5"
+                  value={shareTo}
+                  onChange={(e) => setShareTo(e.target.value)}
+                >
+                  <option value="">누구에게 보낼까요?</option>
+                  {people.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+                <button disabled={!shareTo} onClick={() => share(c.card_id)} className="btn btn-gold !py-1.5 !px-3 text-sm">
+                  보내기
+                </button>
+                <button onClick={() => setSharing(null)} className="text-xs underline opacity-70">
+                  취소
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => {
+                  setSharing(c.card_id)
+                  setShared(null)
+                }}
+                className="mt-2 text-xs font-bold underline opacity-80"
+              >
+                🔏 이 카드 인증 공유하기 (귓속말)
+              </button>
+            )}
           </li>
         ))}
       </ul>

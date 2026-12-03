@@ -27,6 +27,7 @@ interface RoomState {
   leaveRoom: () => Promise<void>
   startGame: () => Promise<string | null>
   sendMessage: (body: string, toId: string | null) => Promise<string | null> // toId 가 있으면 귓속말
+  shareCard: (cardId: string, toId: string) => Promise<string | null> // 내 카드를 귓속말로 인증 공유
   buyCard: (grade: Grade) => Promise<string | null>
   placeBet: (m: Match, pick: string, chips: number) => Promise<string | null>
   setPrediction: (champion: string, third: string) => Promise<string | null>
@@ -100,7 +101,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
     // shortcut: 최근 100개만 불러온다, 그 이전 대화가 필요해지면 "더 보기"를 추가한다
     const { data: recent } = await supabase
       .from('messages')
-      .select('id, sender_id, sender_name, to_id, body')
+      .select('id, sender_id, sender_name, to_id, body, card_grade, card_title')
       .eq('room_id', roomId)
       .order('id', { ascending: false })
       .limit(100)
@@ -161,6 +162,13 @@ export const useRoomStore = create<RoomState>((set, get) => {
       const room = get().room
       if (!room) return null
       const { error } = await supabase.rpc('start_game', { p_room: room.id })
+      return error ? error.message : null
+    },
+
+    shareCard: async (cardId, toId) => {
+      const room = get().room
+      if (!room) return null
+      const { error } = await supabase.rpc('share_card', { p_room: room.id, p_card: cardId, p_to: toId })
       return error ? error.message : null
     },
 
