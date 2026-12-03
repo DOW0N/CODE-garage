@@ -127,6 +127,13 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
             ? '전반 종료'
             : ''}
       </div>
+      {m.half_event && m.half_event_team && (
+        <p className="mt-1 text-center text-xs font-bold text-[#e5484d]">
+          {m.half_event === 'red'
+            ? `🟥 하프타임 사건: ${COUNTRIES[m.half_event_team].name} 선수 퇴장! 후반 10명으로 싸웁니다`
+            : `🚑 하프타임 사건: ${COUNTRIES[m.half_event_team].name} 주전 선수 부상 교체 (후반 전력 하락)`}
+        </p>
+      )}
       {goalLog(m).length > 0 && (
         <p className="text-[11px] muted text-center mt-0.5">
           ⚽{' '}

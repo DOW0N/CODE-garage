@@ -34,5 +34,8 @@ export interface Match {
   half_away_chips: number | null
   final_home_chips: number | null
   final_away_chips: number | null
+  // 하프타임 사건 (모두에게 공개): red = 퇴장, injury = 부상 교체. 그 팀은 후반 전력이 떨어진다
+  half_event: 'red' | 'injury' | null
+  half_event_team: string | null
   upset: boolean // 명성이 4 이상 낮은 팀이 이겼는지 (이변)
 }
