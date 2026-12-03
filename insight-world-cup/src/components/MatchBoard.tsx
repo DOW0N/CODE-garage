@@ -1,9 +1,11 @@
 import 'flag-icons/css/flag-icons.min.css'
 import { useEffect, useRef, useState } from 'react'
 import { COUNTRIES } from '../data/countries'
+import { sounds } from '../lib/sound'
 import { useRoomStore } from '../store/roomStore'
 import Boot from './Boot'
 import Chip from './Chip'
+import RoundSplash from './RoundSplash'
 import GoalCelebration from './GoalCelebration'
 import Jersey from './Jersey'
 import { MAX_BET_PER_WINDOW, chip, settledChips, type Bet } from '../types/bet'
@@ -18,6 +20,31 @@ function Team({ code, bold }: { code: string; bold: boolean }) {
       {c.name}
     </span>
   )
+}
+
+// 문자 중계: 스코어에 맞춰 골 시간을 만든다. 경기마다 늘 같은 값이 나오도록 경기 정보로 정한 의사 난수를 쓴다
+function goalLog(m: Match) {
+  if (m.h1_home === null || m.h1_away === null) return []
+  let seed = [...`${m.stage}${m.slot}${m.home}${m.away}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 2 ** 32)
+  const goals: { min: number; extra: number; team: string }[] = []
+  const add = (n: number, team: string, lo: number, hi: number) => {
+    for (let i = 0; i < n; i++) goals.push({ min: lo + Math.floor(rnd() * (hi - lo + 1)), extra: 0, team })
+  }
+  add(m.h1_home, m.home, 1, 45)
+  add(m.h1_away, m.away, 1, 45)
+  if (m.ft_home !== null && m.ft_away !== null) {
+    let sh = m.ft_home - m.h1_home
+    let sa = m.ft_away - m.h1_away
+    if (m.late_goal && m.winner) {
+      if (m.winner === m.home) sh--
+      else sa--
+      goals.push({ min: 90, extra: 1 + Math.floor(rnd() * 5), team: m.winner })
+    }
+    add(sh, m.home, 46, 89)
+    add(sa, m.away, 46, 89)
+  }
+  return goals.sort((a, b) => a.min - b.min || a.extra - b.extra)
 }
 
 // onBet 이 있으면 배팅 버튼을 보여준다 (배팅 시간의 이번 라운드 경기, 플레이어만)
@@ -42,8 +69,11 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
   const score = done ? `${m.ft_home} : ${m.ft_away}` : m.h1_home !== null ? `${m.h1_home} : ${m.h1_away}` : 'vs'
   return (
     <li className="rounded-xl border border-[var(--line)] bg-[var(--field)] p-2.5">
-      <div className="text-xs muted">
-        {STAGE_NAMES[m.stage]} {m.stage === 'R32' || m.stage === 'R16' || m.stage === 'QF' || m.stage === 'SF' ? `${m.slot}경기` : ''}
+      <div className="text-xs muted flex justify-between">
+        <span>
+          {STAGE_NAMES[m.stage]} {m.stage === 'R32' || m.stage === 'R16' || m.stage === 'QF' || m.stage === 'SF' ? `${m.slot}경기` : ''}
+        </span>
+        {m.upset && <span className="upset font-bold">😱 이변!</span>}
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <Team code={m.home} bold={m.winner === m.home} />
@@ -70,6 +100,14 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
             ? '전반 종료'
             : ''}
       </div>
+      {goalLog(m).length > 0 && (
+        <p className="text-[11px] muted text-center mt-0.5">
+          ⚽{' '}
+          {goalLog(m)
+            .map((g) => `${g.min}${g.extra ? `+${g.extra}` : ''}' ${COUNTRIES[g.team].name}`)
+            .join(' · ')}
+        </p>
+      )}
       {onBet && (
         <div className="grid grid-cols-2 gap-2 mt-1">
           {[m.home, m.away].map((code) => (
@@ -106,7 +144,10 @@ const TIER_NAMES: Record<number, string> = { 1: '둘 다 적중', 2: '우승국�
 
 // 경기 화면: 라운드, 배팅 남은 시간, 이번 라운드 경기, 지난 결과, 대회가 끝나면 최종 순위
 export default function MatchBoard() {
-  const { userId, room, matches, myBets, myPenalties, ranking, placeBet, advance } = useRoomStore()
+  const { userId, room, matches, myBets, myPenalties, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom } =
+    useRoomStore()
+  const [noticeText, setNoticeText] = useState('')
+  const [splashUntil, setSplashUntil] = useState(0)
   const [now, setNow] = useState(Date.now())
   const [error, setError] = useState<string | null>(null)
 
@@ -115,7 +156,12 @@ export default function MatchBoard() {
     return () => clearInterval(t)
   }, [])
 
-  const left = room?.deadline ? Math.max(0, Math.ceil((Date.parse(room.deadline) - now) / 1000)) : 0
+  // 일시정지 중이면 보관해 둔 남은 시간('00:03:12.5')을 그대로 보여준다
+  const paused = !!room?.paused_left
+  const pausedLeft = room?.paused_left
+    ? Math.ceil(room.paused_left.split(':').reduce((t, x) => t * 60 + Number(x), 0))
+    : 0
+  const left = paused ? pausedLeft : room?.deadline ? Math.max(0, Math.ceil((Date.parse(room.deadline) - now) / 1000)) : 0
   const timed = room?.stage === 'pre' || room?.stage === 'half' || room?.stage === 'result'
 
   // 경기 종료 연출 10초: 이 휴대폰이 "전반·후반·결승 종료" 소식을 받은 순간부터 10초 전체를 보여준다
@@ -128,6 +174,15 @@ export default function MatchBoard() {
     const first = seen.current === null
     if (seen.current === key) return
     seen.current = key
+    if (room.stage === 'pre') {
+      // 라운드 시작 화면 2초 (처음 열었을 때는 1라운드가 막 시작된 경우만)
+      const fresh = room.deadline && Date.parse(room.deadline) - Date.now() > 290_000
+      if (!first || (room.round === 1 && fresh)) {
+        setSplashUntil(Date.now() + 2000)
+        sounds.whistle()
+      }
+      return
+    }
     if (room.stage !== 'half' && room.stage !== 'result' && room.stage !== 'done') return
     if (!first) return setCelebrateUntil(Date.now() + 10_000)
     // 연출 도중에 앱을 다시 연 경우: 서버 시계 기준으로 남은 만큼만
@@ -138,8 +193,8 @@ export default function MatchBoard() {
 
   // 시간이 끝나면 아무 휴대폰이나 서버에 "진행"을 요청한다. 서버가 시계를 확인하고 한 번만 진행한다.
   useEffect(() => {
-    if (timed && left === 0 && now % 3000 < 1000) advance()
-  }, [timed, left, now, advance])
+    if (timed && !paused && left === 0 && now % 3000 < 1000) advance()
+  }, [timed, paused, left, now, advance])
 
   if (!room) return null
   const isGm = room.gm_id === userId
@@ -152,7 +207,11 @@ export default function MatchBoard() {
   const won = matches
     .filter((m) => m.game_round === room.round)
     .reduce((n, m) => chip(n + settledChips(roundBets.filter((b) => b.stage === m.stage && b.slot === m.slot))), 0)
-  const bet = async (m: Match, pick: string) => setError(await placeBet(m, pick, 1))
+  const bet = async (m: Match, pick: string) => {
+    const err = await placeBet(m, pick, 1)
+    setError(err)
+    if (!err) sounds.chip()
+  }
   const roundPenalties = myPenalties.filter((p) => p.game_round === room.round)
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
@@ -164,14 +223,17 @@ export default function MatchBoard() {
         title={room.stage === 'half' ? '전반 종료!' : room.stage === 'result' ? '경기 종료!' : '결승 종료!'}
         secondsLeft={celebrateLeft}
         final={room.stage === 'done'}
+        upset={room.stage === 'result' && current.some((m) => m.upset)}
       />
     ) : null
 
   return (
     <section className="panel space-y-3">
       {celebration}
+      {now < splashUntil && current[0] && <RoundSplash round={room.round} stageName={STAGE_NAMES[current[0].stage]} />}
       {room.stage === 'done' ? (
         <div className="space-y-2">
+          <img src="/mascot.png" alt="" className="w-20 h-20 mx-auto rounded-full ring-4 ring-[var(--gold)] shadow-lg" />
           <h2 className="font-title text-3xl text-center gold">🏆 FINAL CHAMPION</h2>
           <div className="grid grid-cols-2 gap-2 text-center">
             {final && (
@@ -195,6 +257,54 @@ export default function MatchBoard() {
               {chip(won - staked)})
             </p>
           )}
+          {/* 시상대: 1·2·3위 */}
+          {ranking.length > 0 && (
+            <div className="grid grid-cols-3 items-end gap-1.5 pt-2 text-center">
+              {[2, 1, 3].map((place) => {
+                const r = ranking.filter((x) => x.rank === place)
+                const h = place === 1 ? 'h-24' : place === 2 ? 'h-16' : 'h-11'
+                return (
+                  <div key={place}>
+                    <p className="font-bold text-sm truncate">{r.map((x) => x.nickname).join(', ') || '-'}</p>
+                    {r[0] && (
+                      <p className="text-xs gold">
+                        <Chip size={11} /> {r[0].chips}
+                      </p>
+                    )}
+                    <div
+                      className={`${h} anim-rise rounded-t-lg mt-1 flex items-start justify-center pt-1 font-title text-2xl ${place === 1 ? 'bg-gradient-to-b from-[#f8dc86] to-[#c48a17] text-[#1d1505]' : place === 2 ? 'bg-gradient-to-b from-[#e5e8ee] to-[#9aa3b2] text-[#1d1505]' : 'bg-gradient-to-b from-[#e3a36b] to-[#9a5b2e] text-[#1d1505]'}`}
+                    >
+                      {place === 1 ? '👑' : place}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+          {/* 엔딩 칭호 */}
+          {titles.length > 0 && (
+            <div className="grid grid-cols-2 gap-1.5">
+              {titles.map((t) => (
+                <div key={t.title} className="rounded-xl bg-[var(--field)] border border-[var(--line)] p-2 text-center">
+                  <p className="font-bold text-sm gold">{t.title}</p>
+                  <p className="font-bold">{t.nickname}</p>
+                  <p className="text-xs muted">{t.detail}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          {room.next_room ? (
+            <button onClick={async () => setError(await goToRoom(room.next_room!))} className="btn btn-gold w-full">
+              🔁 같은 멤버로 새 게임 입장하기
+            </button>
+          ) : (
+            isGm && (
+              <button onClick={async () => setError(await gmRematch())} className="btn btn-gold w-full">
+                🔁 같은 멤버로 다시 하기
+              </button>
+            )
+          )}
+          {error && <p className="text-[var(--danger)] text-sm">{error}</p>}
           <h3 className="font-title text-xl pt-2">🏅 최종 순위</h3>
           <table className="w-full text-sm border-separate border-spacing-y-1">
             <thead>
@@ -233,6 +343,7 @@ export default function MatchBoard() {
               <span className="gold">{room.round}R</span> · {current[0] && STAGE_NAMES[current[0].stage]}
             </h2>
             <span className="font-title text-3xl tabular-nums text-[#f8dc86] rounded-lg bg-[#0b1430] px-2.5 py-0.5 shadow-inner">
+              {paused && '⏸ '}
               {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
             </span>
           </div>
@@ -244,7 +355,9 @@ export default function MatchBoard() {
               : room.stage === 'half'
                 ? '하프타임 배팅 시간'
                 : '최종 결과 확인 시간 · 끝나면 다음 라운드 배팅이 시작됩니다'}
-            {left === 0 && (room.stage === 'result' ? ' · 다음 라운드 준비 중...' : ' · 경기 진행 중...')}
+            {paused
+              ? ' · ⏸ 게임마스터가 일시정지했습니다'
+              : left === 0 && (room.stage === 'result' ? ' · 다음 라운드 준비 중...' : ' · 경기 진행 중...')}
           </p>
           {betting && (
             <p className="text-sm font-bold flex items-center gap-1">
@@ -279,12 +392,36 @@ export default function MatchBoard() {
             </p>
           ))}
           {isGm && (
-            <button
-              onClick={async () => setError(await advance(true))}
-              className="btn btn-ghost w-full"
-            >
-              📣 휘슬! 바로 진행 (남은 시간 건너뛰기)
-            </button>
+            <div className="rounded-xl border border-dashed border-[var(--gold)] p-2 space-y-2">
+              <p className="text-xs gold font-bold">🟨 게임마스터 도구</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={async () => setError(await advance(true))} className="btn btn-ghost text-sm">
+                  📣 바로 진행
+                </button>
+                <button onClick={async () => setError(await gmPause(!paused))} className="btn btn-ghost text-sm">
+                  {paused ? '▶ 다시 시작' : '⏸ 일시정지'}
+                </button>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  className="input !py-2 flex-1 min-w-0 text-sm"
+                  placeholder="전체 공지 (100자)"
+                  maxLength={100}
+                  value={noticeText}
+                  onChange={(e) => setNoticeText(e.target.value)}
+                />
+                <button
+                  onClick={async () => {
+                    const err = await gmNotice(noticeText)
+                    setError(err)
+                    if (!err) setNoticeText('')
+                  }}
+                  className="btn btn-gold !px-3 text-sm"
+                >
+                  {noticeText ? '공지' : '내리기'}
+                </button>
+              </div>
+            </div>
           )}
           {error && <p className="text-[var(--danger)] text-sm">{error}</p>}
         </>

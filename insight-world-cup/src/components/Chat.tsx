@@ -69,6 +69,20 @@ export default function Chat() {
           ))}
       </select>
 
+      {/* 빠른 반응: 누르면 지금 고른 상대(전체 또는 귓속말)에게 바로 보낸다 */}
+      <div className="flex gap-1.5 justify-between">
+        {['👍', '😱', '🔥', '😂', '👏', '🤫'].map((e) => (
+          <button
+            key={e}
+            onClick={async () => setError(await sendMessage(e, toId || null))}
+            className="flex-1 rounded-lg bg-[var(--field)] border border-[var(--line)] py-1 text-lg active:scale-90 transition"
+            aria-label={`${e} 보내기`}
+          >
+            {e}
+          </button>
+        ))}
+      </div>
+
       <div className="flex gap-2">
         <input
           className="input flex-1 min-w-0"

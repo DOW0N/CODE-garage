@@ -1,17 +1,38 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Bracket from './components/Bracket'
 import CardShop from './components/CardShop'
 import Chat from './components/Chat'
 import MatchBoard from './components/MatchBoard'
+import Notes from './components/Notes'
 import PredictionPanel from './components/PredictionPanel'
+import Rules from './components/Rules'
 import ThemeToggle from './components/ThemeToggle'
+import { isMuted, setMuted } from './lib/sound'
 import Home from './pages/Home'
 import Lobby from './pages/Lobby'
 import { useRoomStore } from './store/roomStore'
 
+// 하단 탭: 포스터 아래 다섯 요소 (정보 수집 · 정보 거래 · 배팅 · 심리전 · 최종 승리)
+type Tab = 'match' | 'bracket' | 'intel' | 'predict' | 'chat'
+const TABS: [Tab, string, string][] = [
+  ['match', '⚽', '경기'],
+  ['bracket', '🗺️', '대진표'],
+  ['intel', '🔍', '정보'],
+  ['predict', '🏆', '예측'],
+  ['chat', '💬', '채팅'],
+]
+
 export default function App() {
-  const { userId, room, init } = useRoomStore()
+  const { userId, room, messages, init } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
+  const [tab, setTab] = useState<Tab>('match')
+  const [showRules, setShowRules] = useState(false)
+  const [muted, setMutedState] = useState(isMuted())
+  // 채팅 탭에 안 읽은 메시지 표시
+  const readCount = useRef(0)
+  if (tab === 'chat') readCount.current = messages.length
+  const unread = Math.max(0, messages.length - readCount.current)
 
   useEffect(() => {
     init()
@@ -19,9 +40,34 @@ export default function App() {
       .catch((e) => setError(`서버 접속 실패: ${e.message}`))
   }, [init])
 
+  const playing = room && room.phase !== 'lobby'
+  const isGm = room?.gm_id === userId
+  // 게임마스터와 대회 종료 후에는 정보·예측 탭이 필요 없다
+  const tabs = TABS.filter(([t]) => !((isGm || room?.stage === 'done') && (t === 'intel' || t === 'predict')))
+  // 대회가 끝나 정보·예측 탭이 사라지면 경기 탭으로
+  const active = tabs.some(([t]) => t === tab) ? tab : 'match'
+
   return (
     <>
       <ThemeToggle />
+      {ready && room && (
+        <div className="absolute top-3 left-3 z-20 flex gap-1.5">
+          <button onClick={() => setShowRules(true)} className="btn btn-ghost !px-3 !py-1.5 text-sm" aria-label="규칙 보기">
+            📖 규칙
+          </button>
+          <button
+            onClick={() => {
+              setMuted(!muted)
+              setMutedState(!muted)
+            }}
+            className="btn btn-ghost !px-3 !py-1.5 text-sm"
+            aria-label={muted ? '소리 켜기' : '소리 끄기'}
+          >
+            {muted ? '🔇' : '🔊'}
+          </button>
+        </div>
+      )}
+      {showRules && <Rules onClose={() => setShowRules(false)} />}
       {error ? (
         <p className="panel m-4 text-[var(--danger)]">{error}</p>
       ) : !ready ? (
@@ -31,12 +77,51 @@ export default function App() {
       ) : room.phase === 'lobby' ? (
         <Lobby />
       ) : (
-        <div className="p-3 pt-14 max-w-md mx-auto space-y-3">
-          <MatchBoard />
-          {room.gm_id !== userId && room.stage !== 'done' && <PredictionPanel key={room.round} />}
-          {room.gm_id !== userId && room.stage !== 'done' && <CardShop />}
-          <Chat />
+        <div className="p-3 pt-14 pb-24 max-w-md mx-auto space-y-3">
+          {room.notice && (
+            <p className="panel !py-2 text-center font-bold border-[var(--gold)]" role="status">
+              📢 {room.notice}
+            </p>
+          )}
+          {/* 경기 화면은 늘 켜 두어 타이머·연출이 다른 탭에서도 돌아가게 한다 */}
+          <div className={active === 'match' ? '' : 'hidden'}>
+            <MatchBoard />
+          </div>
+          {active === 'bracket' && <Bracket />}
+          {active === 'intel' && (
+            <>
+              <CardShop />
+              <Notes />
+            </>
+          )}
+          {active === 'predict' && <PredictionPanel key={room.round} />}
+          {active === 'chat' && <Chat />}
         </div>
+      )}
+      {playing && (
+        <nav
+          className="fixed bottom-0 inset-x-0 z-30 border-t border-[var(--panel-line)] bg-[var(--panel)] backdrop-blur pb-[env(safe-area-inset-bottom)]"
+          aria-label="게임 메뉴"
+        >
+          <div className="max-w-md mx-auto flex">
+            {tabs.map(([t, icon, label]) => (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                className={`flex-1 py-2 flex flex-col items-center text-xs font-bold relative ${active === t ? 'gold' : 'muted'}`}
+                aria-current={active === t ? 'page' : undefined}
+              >
+                <span className="text-xl leading-none">{icon}</span>
+                {label}
+                {t === 'chat' && unread > 0 && active !== 'chat' && (
+                  <span className="absolute top-1 right-[22%] min-w-4 h-4 px-1 rounded-full bg-[var(--danger)] text-white text-[10px] leading-4">
+                    {unread}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </nav>
       )}
     </>
   )

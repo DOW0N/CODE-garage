@@ -31,6 +31,7 @@ export default function Home() {
   return (
     <div className="p-4 pt-14 max-w-md mx-auto space-y-4">
       <header className="text-center space-y-1">
+        <img src="/mascot.png" alt="Insight World Cup 마스코트" className="w-24 h-24 mx-auto rounded-full ring-4 ring-[var(--gold)] shadow-lg" />
         <p className="text-xs tracking-[0.3em] gold">★ ★ ★ ★ ★</p>
         <h1 className="font-title text-4xl leading-tight">
           <span className="gold">INSIGHT</span>

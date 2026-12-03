@@ -16,6 +16,12 @@ export interface Penalty {
   amount: number
 }
 
+export interface FinalTitle {
+  title: string // 예: '🕵️ 정보왕'
+  nickname: string
+  detail: string // 예: '7장 수집'
+}
+
 export interface RankRow {
   nickname: string
   champion: string | null

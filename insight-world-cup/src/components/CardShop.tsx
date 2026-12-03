@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { sounds } from '../lib/sound'
 import { withNames } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
 import { CARD_PRICES, GRADES, MAX_S_PER_PLAYER, type Grade } from '../types/card'
 import Chip from './Chip'
+import ChipCounter from './ChipCounter'
 
 // 등급별 도장 문구 (포스터의 서류 스타일)
 const STAMPS: Record<Grade, string> = { S: 'TOP SECRET', A: 'CONFIDENTIAL', B: 'REPORT' }
@@ -30,9 +32,19 @@ export default function CardShop() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
+  // 처음 화면을 열 때 이미 있던 카드는 그대로, 새로 산 카드만 뒤집히며 등장한다
+  const seenCards = useRef(new Set(myCards.map((c) => c.card_id)))
+  const isNew = (id: string) => {
+    if (seenCards.current.has(id)) return false
+    setTimeout(() => seenCards.current.add(id), 1200)
+    return true
+  }
+
   const buy = async (grade: Grade) => {
     setBusy(true)
-    setError(await buyCard(grade))
+    const err = await buyCard(grade)
+    setError(err)
+    if (!err) sounds.card()
     setBusy(false)
   }
 
@@ -40,8 +52,8 @@ export default function CardShop() {
     <section className="panel space-y-3">
       <div className="flex justify-between items-center">
         <h2 className="font-title text-xl">🔍 정보 카드</h2>
-        <span className="font-bold text-lg gold">
-          <Chip size={18} /> {myChips}
+        <span className="text-lg">
+          <ChipCounter value={myChips} />
         </span>
       </div>
 
@@ -75,7 +87,7 @@ export default function CardShop() {
       <h3 className="font-bold text-sm muted">내 카드 {myCards.length}장 · 나만 볼 수 있음</h3>
       <ul className="space-y-2">
         {myCards.map((c) => (
-          <li key={c.card_id} className="paper p-3 text-sm relative">
+          <li key={c.card_id} className={`paper p-3 text-sm relative ${isNew(c.card_id) ? 'anim-card-in' : ''}`}>
             <span className={`stamp grade-${c.grade} absolute top-2 right-2`}>{STAMPS[c.grade]}</span>
             <p className={`font-bold text-xs grade-${c.grade}`}>LEVEL {c.grade}</p>
             <p className="font-title text-base">{c.title}</p>

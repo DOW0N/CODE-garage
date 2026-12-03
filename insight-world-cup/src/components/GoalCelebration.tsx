@@ -1,12 +1,24 @@
 import confetti from 'canvas-confetti'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { sounds } from '../lib/sound'
 import Chip from './Chip'
 
 // 경기 종료 연출 (10초): 골대 등장 → 공이 날아가 골망을 흔듦 → GOAL! → 폭죽. 끝나면 스코어가 보인다.
-export default function GoalCelebration({ title, secondsLeft, final }: { title: string; secondsLeft: number; final: boolean }) {
+export default function GoalCelebration({
+  title,
+  secondsLeft,
+  final,
+  upset = false,
+}: {
+  title: string
+  secondsLeft: number
+  final: boolean
+  upset?: boolean // 이번 라운드에 이변이 있으면 "UPSET!"
+}) {
   useEffect(() => {
-    const timers: number[] = []
+    sounds.whistle()
+    const timers: number[] = [window.setTimeout(() => (final ? sounds.champion() : sounds.goal()), 4000)]
     // 공이 골망에 들어가는 순간(약 4초)부터 폭죽을 여러 번 터뜨린다
     for (let i = 0; i < (final ? 9 : 6); i++) {
       timers.push(
@@ -48,7 +60,10 @@ export default function GoalCelebration({ title, secondsLeft, final }: { title: 
 
       <div className="text-center anim-goal-pop drop-shadow-[0_4px_12px_rgba(232,184,74,0.6)]">
         {final && <p className="text-6xl">🏆</p>}
-        <p className={`font-title gold ${final ? 'text-5xl' : 'text-7xl'}`}>{final ? 'CHAMPION!' : 'GOAL!'}</p>
+        <p className={`font-title ${upset ? 'upset' : 'gold'} ${final ? 'text-5xl' : 'text-7xl'}`}>
+          {final ? 'CHAMPION!' : upset ? '😱 UPSET!' : 'GOAL!'}
+        </p>
+        {upset && <p className="text-white/80 text-sm mt-1">명성 낮은 팀이 이겼습니다!</p>}
       </div>
       <p className="text-sm text-white/70">결과 공개까지 {secondsLeft}초</p>
     </div>,

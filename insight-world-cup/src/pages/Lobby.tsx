@@ -1,19 +1,23 @@
 import { useState } from 'react'
 import Chat from '../components/Chat'
 import Chip from '../components/Chip'
+import Rules from '../components/Rules'
 import { useRoomStore } from '../store/roomStore'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../types/player'
 
 // 대기실: 방 코드 공유, 참가자 명패, 게임마스터의 게임 시작 버튼
 export default function Lobby() {
-  const { userId, room, players, myChips, leaveRoom, startGame } = useRoomStore()
+  const { userId, room, players, myChips, leaveRoom, startGame, gmKick } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
+  const [showRules, setShowRules] = useState(false)
   if (!room) return null
   const isGm = room.gm_id === userId
 
   return (
     <div className="p-3 pt-14 max-w-md mx-auto space-y-3">
+      {showRules && <Rules onClose={() => setShowRules(false)} />}
       <section className="panel text-center space-y-1">
+        <img src="/mascot.png" alt="" className="w-16 h-16 mx-auto rounded-full ring-2 ring-[var(--gold)]" />
         <p className="muted text-sm">방 코드</p>
         <p className="font-title text-5xl tracking-[0.25em] gold">{room.code}</p>
         <p className="muted text-sm">
@@ -39,6 +43,15 @@ export default function Lobby() {
               >
                 <span className="muted text-xs mr-1">{i + 1}</span>
                 <span className="font-bold">{p.nickname}</span>
+                {isGm && (
+                  <button
+                    onClick={async () => setError(await gmKick(p.user_id))}
+                    className="float-right text-xs muted hover:text-[var(--danger)]"
+                    aria-label={`${p.nickname} 내보내기`}
+                  >
+                    ✕
+                  </button>
+                )}
                 {me && (
                   <span className="block text-xs gold">
                     나 · <Chip size={12} /> {myChips}
@@ -62,6 +75,9 @@ export default function Lobby() {
           </button>
         )}
         {error && <p className="text-[var(--danger)] text-sm">{error}</p>}
+        <button onClick={() => setShowRules(true)} className="btn btn-ghost w-full">
+          📖 처음이라면 규칙 보기 (1분)
+        </button>
       </section>
 
       <Chat />

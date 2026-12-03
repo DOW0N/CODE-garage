@@ -1,0 +1,95 @@
+import { useState } from 'react'
+import Chip from './Chip'
+
+const SLIDES = [
+  {
+    icon: '🏆',
+    title: '목표: 우승국과 3위 맞히기',
+    lines: [
+      '32개국 월드컵의 우승국과 3위 국가를 예측해서 맞히는 게임입니다.',
+      '순위: 둘 다 적중 > 우승국만 > 3위만 > 없음. 같은 등급이면 일찍 맞힌 사람, 그다음 칩이 많은 사람이 위입니다.',
+      '승패는 숨겨진 전력과 컨디션으로 정해집니다. 정보를 잘 읽는 사람이 이깁니다.',
+    ],
+  },
+  {
+    icon: '⏱',
+    title: '진행: 10라운드 · 자동 타이머',
+    lines: [
+      '라운드마다: 전반 전 배팅 5분 → 전반전 → 하프타임 배팅 5분 → 후반전 → 결과 확인 1분',
+      'R1~R4 32강, R5~R6 16강, R7 8강, R8 4강, R9 3위전, R10 결승 (결승은 하프타임 배팅 없음)',
+      '전반·후반이 끝나면 10초 골 연출 뒤에 스코어가 공개됩니다.',
+    ],
+  },
+  {
+    icon: '👟',
+    title: '배팅과 배당',
+    lines: [
+      '배팅 기회마다 최대 3칩. 이길 것 같은 팀에 겁니다.',
+      '배당은 전반 전에는 비공개, 하프타임에 공개, 후반이 끝나면 최종 배당으로 모두 정산됩니다.',
+      '사람들이 많이 건 팀은 배당이 낮아지고 반대 팀은 높아집니다. 남들과 반대로 거는 역배팅도 전략입니다.',
+      '🟨 배팅 시간에 한 칩도 안 걸면 −1칩',
+    ],
+  },
+  {
+    icon: '🔍',
+    title: '정보 카드',
+    lines: [
+      'S 12칩 (1인 1장) · A 6칩 · B 3칩. 사는 순간 이번 게임의 숨겨진 값으로 내용이 채워집니다.',
+      '카드는 산 사람만 볼 수 있습니다. 🔏 인증 공유로 귓속말에 진짜 정보를 보낼 수 있고, 대가는 대화로 협상합니다.',
+      '카드는 배팅 시간에만 살 수 있습니다.',
+    ],
+  },
+  {
+    icon: '🥉',
+    title: '최종 예측과 보너스',
+    lines: [
+      '16강 시작 전(1~4라운드)까지 무료로 예측합니다. 🟥 안 하면 16강 시작 때 −10칩.',
+      '4강 전반 전에 한 번 더 바꿀 수 있습니다. 바꾸는 항목당 5칩.',
+      '16강 전 예측을 끝까지 유지해서 맞히면 보너스 2배: 우승국 +20, 3위 +10 (바꿔서 맞히면 +10, +5)',
+    ],
+  },
+]
+
+// 규칙 안내: 다섯 장을 넘겨 보는 창
+export default function Rules({ onClose }: { onClose: () => void }) {
+  const [i, setI] = useState(0)
+  const s = SLIDES[i]
+  return (
+    <div className="fixed inset-0 z-40 bg-black/70 flex items-end sm:items-center justify-center p-3" onClick={onClose}>
+      <div className="panel w-full max-w-md space-y-3" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="게임 규칙">
+        <div className="flex justify-between items-center">
+          <span className="muted text-sm">
+            규칙 {i + 1} / {SLIDES.length}
+          </span>
+          <button onClick={onClose} className="btn btn-ghost !px-3 !py-1 text-sm" aria-label="닫기">
+            ✕
+          </button>
+        </div>
+        <p className="text-5xl text-center">{s.icon}</p>
+        <h2 className="font-title text-2xl text-center gold">{s.title}</h2>
+        <ul className="space-y-2 text-sm leading-relaxed">
+          {s.lines.map((l) => (
+            <li key={l} className="flex gap-2">
+              <Chip size={14} />
+              <span>{l}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex gap-2">
+          <button disabled={i === 0} onClick={() => setI(i - 1)} className="btn btn-ghost flex-1">
+            이전
+          </button>
+          {i < SLIDES.length - 1 ? (
+            <button onClick={() => setI(i + 1)} className="btn btn-gold flex-1">
+              다음
+            </button>
+          ) : (
+            <button onClick={onClose} className="btn btn-gold flex-1">
+              시작하기
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
