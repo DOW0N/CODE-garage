@@ -3,7 +3,7 @@
 -- 내용 속 국가 코드(예: BRA)는 앱이 한글 이름으로 바꿔 보여준다.
 -- Supabase 대시보드 → SQL Editor → 새 쿼리(+)에 전체를 붙여 넣고 Run 한다. (014 다음, 한 번만 실행)
 
-alter table room_cards add column body text; -- 산 사람에게 보여줄 카드 내용
+alter table room_cards add column if not exists body text; -- 산 사람에게 보여줄 카드 내용
 
 -- 카드 종류 이름
 update cards set title = case
@@ -25,8 +25,8 @@ update cards set title = case
 end;
 
 -- 이번 게임의 국가별 실제 전력·컨디션·생존 여부·순위 (서버 안에서만 사용)
-create function room_strength(p_room uuid)
-returns table (code text, real int, cond int, name_value int, alive boolean, rnk int)
+create or replace function room_strength(p_room uuid)
+returns table (code text, strength int, cond int, name_value int, alive boolean, rnk int)
 language sql stable security definer set search_path = public as $$
   select cp.code, cp.power + coalesce(rc.condition, 0), coalesce(rc.condition, 0), cp.name_value,
          is_alive(p_room, cp.code),
@@ -37,12 +37,12 @@ $$;
 revoke execute on function room_strength(uuid) from public, anon, authenticated;
 
 -- 전력 차이 크기
-create function diff_label(d int) returns text language sql immutable as $$
+create or replace function diff_label(d int) returns text language sql immutable as $$
   select case when abs(d) <= 3 then '작음 (3 이하)' when abs(d) <= 8 then '보통 (4~8)' else '큼 (9 이상)' end;
 $$;
 
 -- 카드 내용 만들기
-create function card_text(p_room uuid, p_card text) returns text
+create or replace function card_text(p_room uuid, p_card text) returns text
 language plpgsql volatile security definer set search_path = public as $$
 declare
   g text := left(p_card, 1);
@@ -57,9 +57,9 @@ begin
   if g = 'B' and n <= 6 then -- 1:1 전력 비교
     select * into a from room_strength(p_room) order by (not alive), random() limit 1;
     select * into b from room_strength(p_room) where code <> a.code order by (not alive), random() limit 1;
-    if a.real = b.real then return format('%s vs %s: 두 팀의 실제 전력이 같습니다.', a.code, b.code); end if;
+    if a.strength = b.strength then return format('%s vs %s: 두 팀의 실제 전력이 같습니다.', a.code, b.code); end if;
     return format('%s vs %s: 실제 전력이 더 높은 팀은 %s입니다.', a.code, b.code,
-                  case when a.real > b.real then a.code else b.code end);
+                  case when a.strength > b.strength then a.code else b.code end);
 
   elsif g = 'B' and n <= 12 then -- 컨디션 상태
     select * into a from room_strength(p_room) order by (not alive), random() limit 1;
@@ -72,7 +72,7 @@ begin
                   case when a.rnk <= 16 then '듭니다' else '들지 못합니다' end);
 
   elsif g = 'B' and n <= 24 then -- 이번 라운드 한 경기의 전력 차이 (누가 센지는 알려주지 않음)
-    select mt.home, mt.away, h.real - w.real as d into m
+    select mt.home, mt.away, h.strength - w.strength as d into m
     from matches mt join room_strength(p_room) h on h.code = mt.home join room_strength(p_room) w on w.code = mt.away
     where mt.room_id = p_room and mt.game_round = r.round order by random() limit 1;
     return format('이번 라운드 %s vs %s: 두 팀의 실제 전력 차이는 %s입니다.', m.home, m.away, diff_label(m.d));
@@ -101,13 +101,13 @@ begin
 
   elsif g = 'A' and n <= 16 then -- 과소평가된 팀 1곳 (명성보다 실제 전력이 높음)
     select code into t from room_strength(p_room)
-    order by (not alive), (real - name_value >= 2) desc, random() limit 1;
+    order by (not alive), (strength - name_value >= 2) desc, random() limit 1;
     return format('명성보다 실제 전력이 높은 팀: %s', t);
 
   elsif g = 'A' then -- 이번 라운드 이변 후보 경기
     select mt.home, mt.away into m
     from matches mt join room_strength(p_room) h on h.code = mt.home join room_strength(p_room) w on w.code = mt.away
-    where mt.room_id = p_room and mt.game_round = r.round order by abs(h.real - w.real), random() limit 1;
+    where mt.room_id = p_room and mt.game_round = r.round order by abs(h.strength - w.strength), random() limit 1;
     return format('이번 라운드 실제 전력 차이가 가장 작은 경기: %s vs %s', m.home, m.away);
 
   -- ===== S등급: 대회 전체의 순위·우승 후보 =====
@@ -136,7 +136,7 @@ begin
 
   else -- S05: 이번 라운드 모든 경기의 전력 우위 팀과 차이
     select string_agg(format('%s vs %s → %s 우위 (차이 %s)', mt.home, mt.away,
-                             case when h.real >= w.real then mt.home else mt.away end, diff_label(h.real - w.real)),
+                             case when h.strength >= w.strength then mt.home else mt.away end, diff_label(h.strength - w.strength)),
                       ' / ' order by mt.slot) into t
     from matches mt join room_strength(p_room) h on h.code = mt.home join room_strength(p_room) w on w.code = mt.away
     where mt.room_id = p_room and mt.game_round = r.round;
