@@ -29,5 +29,10 @@ export interface Match {
   half_away_odds: number | null
   final_home_odds: number | null // 후반 종료 후 최종: 전체 배팅 누적, 이 배당으로 정산
   final_away_odds: number | null
+  // 배당을 정한 순간 팀별로 걸린 칩 (배당 옆 비율 막대용)
+  half_home_chips: number | null
+  half_away_chips: number | null
+  final_home_chips: number | null
+  final_away_chips: number | null
   upset: boolean // 명성이 4 이상 낮은 팀이 이겼는지 (이변)
 }

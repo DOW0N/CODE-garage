@@ -56,6 +56,10 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
     : m.half_home_odds !== null
       ? { home: m.half_home_odds, away: m.half_away_odds }
       : null
+  // 배당 옆 비율 막대: 그 배당을 정한 순간 팀별로 걸린 칩
+  const hc = Number((final ? m.final_home_chips : m.half_home_chips) ?? 0)
+  const ac = Number((final ? m.final_away_chips : m.half_away_chips) ?? 0)
+  const homeShare = hc + ac > 0 ? Math.round((hc / (hc + ac)) * 100) : 50
   // 같은 팀·같은 배팅 기회·같은 배당에 여러 번 누른 배팅은 합쳐서 보여준다 (예: 브라질 3칩)
   const matchBets = useRoomStore((s) => s.myBets).filter((b) => b.stage === m.stage && b.slot === m.slot)
   const myBets: Bet[] = []
@@ -93,6 +97,29 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
           <span className="w-full text-center muted font-normal text-xs">🔒 배당 비공개 (하프타임에 공개)</span>
         )}
       </div>
+      {odds && (
+        <div className="mt-1" aria-label={`걸린 칩 ${COUNTRIES[m.home].name} ${hc}칩, ${COUNTRIES[m.away].name} ${ac}칩`}>
+          {hc + ac > 0 ? (
+            <>
+              <div className="flex h-2 rounded-full overflow-hidden bg-[var(--line)]">
+                <div className="bg-[var(--gold)]" style={{ width: `${homeShare}%` }} />
+                <div className="bg-[#5b8def]" style={{ width: `${100 - homeShare}%` }} />
+              </div>
+              <div className="flex justify-between text-[11px] muted mt-0.5">
+                <span>
+                  {homeShare}% · {hc}칩
+                </span>
+                <span>걸린 칩 비율</span>
+                <span>
+                  {ac}칩 · {100 - homeShare}%
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="text-[11px] muted text-center">아직 걸린 칩이 없어 양쪽 2배</p>
+          )}
+        </div>
+      )}
       <div className="text-xs muted text-center">
         {done
           ? `전반 ${m.h1_home} : ${m.h1_away}${m.late_goal ? ' · 후반 추가시간 결승골!' : ''}`
