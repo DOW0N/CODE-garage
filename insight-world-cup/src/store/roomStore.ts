@@ -47,7 +47,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
       supabase.from('rooms').select('id, code, gm_id, phase, round, stage, deadline').eq('id', roomId).single(),
       supabase.from('room_players').select('user_id, nickname').eq('room_id', roomId).order('joined_at'),
       supabase.from('player_chips').select('chips').eq('room_id', roomId).maybeSingle(),
-      supabase.from('room_cards').select('card_id, cards(grade, title, body)').eq('room_id', roomId).order('acquired_at'),
+      supabase.from('room_cards').select('card_id, body, cards(grade, title)').eq('room_id', roomId).order('acquired_at'),
       supabase.rpc('card_stock', { p_room: roomId }),
       supabase
         .from('matches')
@@ -74,8 +74,10 @@ export const useRoomStore = create<RoomState>((set, get) => {
       myPenalties: ((penalties ?? []) as Penalty[]).map((p) => ({ ...p, amount: Number(p.amount) })),
       ranking: ((ranking ?? []) as RankRow[]).map((r) => ({ ...r, chips: Number(r.chips) })),
       myChips: Number(chips?.chips ?? 0),
-      myCards: ((cards ?? []) as unknown as { card_id: string; cards: Omit<MyCard, 'card_id'> }[]).map((c) => ({
+      // 카드 내용(body)은 산 순간 서버가 이번 게임 값으로 만들어 내 카드에 저장한 것
+      myCards: ((cards ?? []) as unknown as { card_id: string; body: string; cards: Pick<MyCard, 'grade' | 'title'> }[]).map((c) => ({
         card_id: c.card_id,
+        body: c.body,
         ...c.cards,
       })),
       stock: Object.fromEntries(((stock ?? []) as { grade: Grade; remaining: number }[]).map((s) => [s.grade, s.remaining])) as Record<Grade, number>,

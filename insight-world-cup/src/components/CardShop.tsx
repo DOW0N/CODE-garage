@@ -1,6 +1,10 @@
 import { useState } from 'react'
+import { COUNTRIES } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
-import { CARD_PRICES, GRADES, type Grade } from '../types/card'
+import { CARD_PRICES, GRADES, MAX_S_PER_PLAYER, type Grade } from '../types/card'
+
+// 카드 내용 속 국가 코드(예: BRA)를 한글 이름으로 바꾼다
+const withNames = (text: string) => text.replace(/\b[A-Z]{3}\b/g, (code) => COUNTRIES[code]?.name ?? code)
 
 // 정보 카드: 내 칩, 등급별 구매 버튼(남은 장수, 매진), 내 카드 목록
 export default function CardShop() {
@@ -25,16 +29,17 @@ export default function CardShop() {
       <div className="grid grid-cols-3 gap-2">
         {GRADES.map((g) => {
           const soldOut = stock[g] === 0
+          const limitReached = g === 'S' && myCards.filter((c) => c.grade === 'S').length >= MAX_S_PER_PLAYER
           return (
             <button
               key={g}
-              disabled={busy || !betting || soldOut || myChips < CARD_PRICES[g]}
+              disabled={busy || !betting || soldOut || limitReached || myChips < CARD_PRICES[g]}
               onClick={() => buy(g)}
               className="bg-amber-600 text-white rounded p-2 text-sm disabled:opacity-40"
             >
               <div className="font-bold">{g}등급</div>
               <div>{CARD_PRICES[g]}칩</div>
-              <div className="text-xs">{soldOut ? '매진' : `남은 ${stock[g]}장`}</div>
+              <div className="text-xs">{soldOut ? '매진' : limitReached ? '1인 1장 구매 완료' : `남은 ${stock[g]}장`}</div>
             </button>
           )
         })}
@@ -49,7 +54,7 @@ export default function CardShop() {
             <p className="font-bold">
               [{c.grade}] {c.title}
             </p>
-            <p>{c.body}</p>
+            <p>{withNames(c.body)}</p>
           </li>
         ))}
       </ul>
