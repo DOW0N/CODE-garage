@@ -33,3 +33,15 @@ export const COUNTRIES: Record<string, { name: string; flag: string }> = {
   TUN: { name: '튀니지', flag: 'tn' },
   QAT: { name: '카타르', flag: 'qa' },
 }
+
+// 카드 내용 속 국가 코드(예: BRA)를 한글 이름으로 바꾸고, 뒤의 조사를 받침에 맞춘다 (브라질은, 우크라이나는)
+const PARTICLES: Record<string, [string, string]> = {
+  은: ['은', '는'], 는: ['은', '는'], 이: ['이', '가'], 가: ['이', '가'],
+  와: ['과', '와'], 과: ['과', '와'], 을: ['을', '를'], 를: ['을', '를'],
+}
+const hasBatchim = (word: string) => (word.charCodeAt(word.length - 1) - 0xac00) % 28 !== 0
+export const withNames = (text: string) =>
+  text.replace(/\b([A-Z]{3})(?![A-Za-z])(은|는|이|가|와|과|을|를)?/g, (_, code: string, p?: string) => {
+    const name = COUNTRIES[code]?.name ?? code
+    return name + (p ? PARTICLES[p][hasBatchim(name) ? 0 : 1] : '')
+  })

@@ -1,10 +1,7 @@
 import { useState } from 'react'
-import { COUNTRIES } from '../data/countries'
+import { withNames } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
 import { CARD_PRICES, GRADES, MAX_S_PER_PLAYER, type Grade } from '../types/card'
-
-// 카드 내용 속 국가 코드(예: BRA)를 한글 이름으로 바꾼다
-const withNames = (text: string) => text.replace(/\b[A-Z]{3}\b/g, (code) => COUNTRIES[code]?.name ?? code)
 
 // 정보 카드: 내 칩, 등급별 구매 버튼(남은 장수, 매진), 내 카드 목록
 export default function CardShop() {
