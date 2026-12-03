@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { COUNTRIES } from '../data/countries'
 import { sounds } from '../lib/sound'
 import { useRoomStore } from '../store/roomStore'
+import GmIntel from './GmIntel'
 import Boot from './Boot'
 import Chip from './Chip'
 import RoundSplash from './RoundSplash'
@@ -455,6 +456,7 @@ export default function MatchBoard() {
                   {noticeText ? '공지' : '내리기'}
                 </button>
               </div>
+              <GmIntel />
             </div>
           )}
           {error && <p className="text-[var(--danger)] text-sm">{error}</p>}
