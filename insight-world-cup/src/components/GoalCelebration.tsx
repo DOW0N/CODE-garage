@@ -63,7 +63,7 @@ export default function GoalCelebration({
         <p className={`font-title ${upset && !final ? 'upset' : 'gold'} ${final || upset ? 'text-6xl' : 'text-7xl'}`}>
           {final ? 'CHAMPION!' : upset ? 'UPSET!' : 'GOAL!'}
         </p>
-        {upset && <p className="text-white/80 text-sm mt-1">명성 낮은 팀이 이겼습니다!</p>}
+        {upset && <p className="text-white/80 text-sm mt-1">언더독 팀이 이겼습니다!</p>}
       </div>
       <p className="text-sm text-white/70">결과 공개까지 {secondsLeft}초</p>
     </div>,
