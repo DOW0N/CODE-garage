@@ -1,6 +1,6 @@
 -- 1) 카드값: S 12→15, A 6→5, B 3 그대로 (점수 계산은 그대로: 카드에 쓴 칩은 최종 점수에 다시 더한다)
--- 2) B·A 정보 카드는 이번 라운드 경기에 나오는 팀들의 정보만 준다 (S 카드는 그대로 대회 전체)
--- 3) "한 팀이 더 강합니다"처럼 뻔한 문구 대신 어느 팀이 우세한지 알려 준다
+-- 2) 정보 카드 새로 쓰기: 모든 카드가 "누가 이기나(승률 %) / 누가 우승하나"로 끝난다
+--    B: 이번 라운드 경기 1개 · A: 이번 라운드 여러 경기 · S: 우승 후보 (대회 전체)
 -- Supabase 대시보드 → SQL Editor → 새 쿼리(+)에 전체를 붙여 넣고 Run 한다. (035 다음, 한 번만 실행)
 
 -- 이번 라운드 경기에 나오는 팀들의 전력 (경기가 아직 없으면 대회 전체)
@@ -17,128 +17,176 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function round_strength(uuid) from public, anon, authenticated;
 
--- 카드 내용: 031 그대로, B·A 는 round_strength(이번 라운드 팀)에서 고른다
+-- 승률 (전력 차이 d 인 경기에서 강한 팀이 이길 확률, %). 서버 경기 2,550개 실측: 차이 1 62%, 2 74%, 3 89%, 4 이상 96%+
+create or replace function win_pct(d int) returns int language sql immutable as $$
+  select case least(abs(d), 4) when 0 then 50 when 1 then 60 when 2 then 75 when 3 then 90 else 95 end;
+$$;
+
+-- 이번 라운드 경기와 전력 차이 (d > 0 이면 home 이 강함)
+create or replace function round_matches(p_room uuid)
+returns table (home text, away text, d int)
+language sql stable security definer set search_path = public as $$
+  select mt.home, mt.away, h.strength - w.strength
+  from matches mt join rooms r on r.id = mt.room_id
+  join room_strength(p_room) h on h.code = mt.home join room_strength(p_room) w on w.code = mt.away
+  where mt.room_id = p_room and mt.game_round = r.round;
+$$;
+revoke execute on function round_matches(uuid) from public, anon, authenticated;
+
+-- 한 경기 승부 예측 문장: "ESP vs COL → ESP 승리 예상 (승률 약 80%)"
+create or replace function verdict(p_home text, p_away text, p_d int) returns text language sql immutable as $$
+  select case when p_d = 0 then format('%s vs %s → 완전 박빙 (50:50)', p_home, p_away)
+              else format('%s vs %s → %s 승리 예상 (승률 약 %s%%)', p_home, p_away,
+                          case when p_d > 0 then p_home else p_away end, win_pct(p_d)) end;
+$$;
+
+-- 우승 가능성 말로 (전체 전력 순위 rnk, 팀 수 cnt)
+create or replace function champ_label(p_rnk int, p_cnt int) returns text language sql immutable as $$
+  select case when p_rnk <= 2 then '매우 높음 (우승 후보 TOP 2)' when p_rnk <= 4 then '높음 (우승 후보 TOP 4)'
+              when p_rnk <= p_cnt / 2 then '보통 (중위권)' else '낮음 (하위권)' end;
+$$;
+
+-- 카드 내용: 축구를 몰라도 바로 쓸 수 있게, 모든 카드가 "누가 이기나 / 누가 우승하나"로 끝난다
+--   B(3칩): 이번 라운드 경기 1개  ·  A(5칩): 이번 라운드 여러 경기  ·  S(15칩): 우승 후보 (대회 전체)
 create or replace function card_text(p_room uuid, p_card text) returns text
 language plpgsql volatile security definer set search_path = public as $$
 declare
   g text := left(p_card, 1);
   n int := substr(p_card, 2)::int;
   r rooms;
-  a record; b record; c record; m record;
+  a record; m record;
   t text; t2 text;
   cnt int;
+  wp int;
 begin
   select * into r from rooms where id = p_room;
-  cnt := array_length(r.teams, 1); -- 32강 32팀 / 16강 16팀
+  cnt := array_length(r.teams, 1);
+  if g in ('B', 'A') and not exists (select 1 from round_matches(p_room)) then
+    return '이번 라운드 경기가 아직 정해지지 않았습니다.';
+  end if;
 
-  -- ===== B등급: 1~2팀의 작은 사실 하나 =====
-  if g = 'B' and n <= 6 then -- 1:1 전력 비교
-    select * into a from round_strength(p_room) order by (not alive), random() limit 1;
-    select * into b from round_strength(p_room) where code <> a.code order by (not alive), random() limit 1;
-    if a.strength = b.strength then return format('%s vs %s: 두 팀의 실제 전력이 같습니다.', a.code, b.code); end if;
-    return format('%s vs %s: 실제 전력이 더 높은 팀은 %s입니다.', a.code, b.code,
-                  case when a.strength > b.strength then a.code else b.code end);
+  -- ===== B등급: 이번 라운드 경기 1개 =====
+  if g = 'B' and n <= 6 then -- 승부 예측
+    select * into m from round_matches(p_room) order by random() limit 1;
+    return '승부 예측: ' || verdict(m.home, m.away, m.d);
 
-  elsif g = 'B' and n <= 12 then -- 컨디션 상태
-    select * into a from round_strength(p_room) order by (not alive), random() limit 1;
-    return format('%s의 이번 대회 컨디션: %s', a.code,
-                  case when a.cond >= 2 then '좋음' when a.cond <= -2 then '나쁨' else '보통' end);
+  elsif g = 'B' and n <= 12 then -- 이 팀 이길까?
+    select x.me, x.opp, x.dd into a
+    from (select home as me, away as opp, d as dd from round_matches(p_room)
+          union all select away, home, -d from round_matches(p_room)) x order by random() limit 1;
+    wp := case when a.dd >= 0 then win_pct(a.dd) else 100 - win_pct(a.dd) end;
+    return format('%s는 이번 경기(상대 %s)에서 %s (승률 약 %s%%)', a.me, a.opp,
+                  case when a.dd >= 2 then '이길 가능성이 높습니다' when a.dd <= -2 then '질 가능성이 높습니다' else '반반에 가깝습니다' end, wp);
 
-  elsif g = 'B' and n <= 18 then -- 상위 16 여부
-    select * into a from round_strength(p_room) order by (not alive), random() limit 1;
-    return format('%s는 실제 전력 상위 %s개국 안에 %s.', a.code, cnt / 2,
-                  case when a.rnk <= cnt / 2 then '듭니다' else '들지 못합니다' end);
+  elsif g = 'B' and n <= 18 then -- 우승 후보일까?
+    select * into a from round_strength(p_room) order by random() limit 1;
+    return format('%s의 우승 가능성: %s', a.code, champ_label(a.rnk, cnt));
 
-  elsif g = 'B' and n <= 24 then -- 이번 라운드 한 경기: 어느 팀이 얼마나 우세한지
-    select mt.home, mt.away, h.strength - w.strength as d into m
-    from matches mt join room_strength(p_room) h on h.code = mt.home join room_strength(p_room) w on w.code = mt.away
-    where mt.room_id = p_room and mt.game_round = r.round order by random() limit 1;
-    return format('이번 라운드 %s vs %s → %s', m.home, m.away,
-                  case when m.d = 0 then '실제 전력 완전 동률'
-                       else format('%s %s', case when m.d > 0 then m.home else m.away end,
-                                   case when abs(m.d) <= 1 then '근소 우세' else diff_label(m.d) end) end);
+  elsif g = 'B' and n <= 24 then -- 가장 확실한 경기
+    select * into m from round_matches(p_room) order by abs(d) desc, random() limit 1;
+    return '이번 라운드 가장 확실한 경기: ' || verdict(m.home, m.away, m.d);
 
-  elsif g = 'B' and n >= 31 then -- 팀 소식 (부상·복귀·불화). 소식 있는 팀이 더 자주 나온다
-    select rc.code, rc.news into a from room_condition rc where rc.room_id = p_room and rc.code in (select code from round_strength(p_room))
-    order by (not is_alive(p_room, rc.code)), (rc.news is null and random() < 0.6), random() limit 1;
-    return format('%s 팀 소식: %s', a.code, coalesce(a.news, '특별한 부상·불화 소식 없음'));
+  elsif g = 'B' and n <= 30 then -- 탈락 위험
+    select x.me, x.opp, x.dd into a
+    from (select home as me, away as opp, d as dd from round_matches(p_room)
+          union all select away, home, -d from round_matches(p_room)) x order by x.dd, random() limit 1;
+    return format('이번 라운드 탈락 위험 1순위: %s (상대 %s, 이길 확률 약 %s%%)', a.me, a.opp,
+                  case when a.dd >= 0 then win_pct(a.dd) else 100 - win_pct(a.dd) end);
 
-  elsif g = 'B' then -- 컨디션 비교
-    select * into a from round_strength(p_room) order by (not alive), random() limit 1;
-    select * into b from round_strength(p_room) where code <> a.code order by (not alive), random() limit 1;
-    if a.cond = b.cond then return format('%s와 %s의 컨디션은 같습니다.', a.code, b.code); end if;
-    return format('%s와 %s 중 컨디션이 더 좋은 팀: %s', a.code, b.code,
-                  case when a.cond > b.cond then a.code else b.code end);
+  elsif g = 'B' then -- 팀 소식 + 그래서 누가 이기나 (소식 있는 팀이 더 자주 나온다)
+    select x.me, x.opp, x.dd, rc.news into a
+    from (select home as me, away as opp, d as dd from round_matches(p_room)
+          union all select away, home, -d from round_matches(p_room)) x
+    join room_condition rc on rc.room_id = p_room and rc.code = x.me
+    order by (rc.news is null and random() < 0.6), random() limit 1;
+    return format('%s 팀 소식: %s → %s', a.me, coalesce(a.news, '특별한 소식 없음'), verdict(a.me, a.opp, a.dd));
 
-  -- ===== A등급: 여러 팀 사이의 부분적인 비교 =====
-  elsif g = 'A' and n <= 4 then -- 무작위 3팀 중 최강
-    select string_agg(code, ', ' order by code), (array_agg(code order by rnk))[1] into t, t2
-    from (select * from round_strength(p_room) order by (not alive), random() limit 3) x;
-    return format('%s 중 실제 전력이 가장 높은 팀: %s', t, t2);
+  -- ===== A등급: 이번 라운드 여러 경기 =====
+  elsif g = 'A' and n <= 4 then -- 승부 예측 2경기
+    select string_agg(verdict(home, away, d), ' / ') into t from (select * from round_matches(p_room) order by random() limit 2) x;
+    return '승부 예측: ' || t;
 
-  elsif g = 'A' and n <= 8 then -- 순위 구간 (4구간: 32강 8칸, 16강 4칸)
-    select * into a from round_strength(p_room) order by (not alive), random() limit 1;
-    return format('%s의 실제 전력 순위: %s~%s위 (%s개국 중)', a.code, (a.rnk - 1) / (cnt / 4) * (cnt / 4) + 1,
-                  (a.rnk - 1) / (cnt / 4) * (cnt / 4) + cnt / 4, cnt);
+  elsif g = 'A' and n <= 8 then -- 우승 후보 체크 2팀
+    select string_agg(format('%s %s', code, champ_label(rnk, cnt)), ' / ') into t
+    from (select * from round_strength(p_room) order by random() limit 2) x;
+    return '우승 가능성: ' || t;
 
-  elsif g = 'A' and n <= 12 then -- 컨디션 좋은 팀 1 · 나쁜 팀 1
-    select code into t from round_strength(p_room) where cond >= 2 order by (not alive), random() limit 1;
-    select code into t2 from round_strength(p_room) where cond <= -2 order by (not alive), random() limit 1;
-    return format('컨디션 좋은 팀: %s / 컨디션 나쁜 팀: %s', coalesce(t, '없음'), coalesce(t2, '없음'));
+  elsif g = 'A' and n <= 12 then -- 이변 주의 (가장 박빙인 경기)
+    select * into m from round_matches(p_room) order by abs(d), random() limit 1;
+    return '이변 주의! 가장 박빙인 경기: ' || verdict(m.home, m.away, m.d);
 
-  elsif g = 'A' and n <= 16 then -- 과소평가된 팀 1곳 (명성보다 실제 전력이 높음)
-    select code into t from round_strength(p_room)
-    order by (not alive), strength - name_value desc, random() limit 1; -- 몇 팀 안에서도 늘 참이 되게 "가장"
-    return format('이번 라운드 팀 중 명성에 비해 실제 전력이 가장 높은 팀: %s', t);
+  elsif g = 'A' and n <= 16 then -- 숨은 강자 (이름값보다 강한 팀) + 그 팀 경기
+    select x.me, x.opp, x.dd into a
+    from (select home as me, away as opp, d as dd from round_matches(p_room)
+          union all select away, home, -d from round_matches(p_room)) x
+    join room_strength(p_room) s on s.code = x.me order by s.strength - s.name_value desc, random() limit 1;
+    return format('숨은 강자: %s (이름값보다 실제로 강함) → %s', a.me, verdict(a.me, a.opp, a.dd));
 
-  elsif g = 'A' and n >= 21 then -- 부상·복귀·불화 소식 2팀
-    select string_agg(format('%s (%s)', x.code, x.news), ' / ') into t
-    from (select rc.code, rc.news from room_condition rc where rc.room_id = p_room and rc.news is not null
-            and rc.code in (select code from round_strength(p_room))
-          order by (not is_alive(p_room, rc.code)), random() limit 2) x;
-    return format('부상·불화 소식: %s', coalesce(t, '없음'));
+  elsif g = 'A' and n <= 20 then -- 승리 예상 팀 3곳 (확실한 순서)
+    select string_agg(format('%s (약 %s%%)', case when d >= 0 then home else away end, win_pct(d)), ', ' order by abs(d) desc) into t
+    from (select * from round_matches(p_room) order by abs(d) desc, random() limit 3) x;
+    return '이번 라운드 승리 예상: ' || t;
 
-  elsif g = 'A' then -- 이번 라운드 이변 후보 경기
-    select mt.home, mt.away, h.strength - w.strength as d into m
-    from matches mt join room_strength(p_room) h on h.code = mt.home join room_strength(p_room) w on w.code = mt.away
-    where mt.room_id = p_room and mt.game_round = r.round order by abs(h.strength - w.strength), random() limit 1;
-    return format('이번 라운드 가장 접전인 경기: %s vs %s → %s', m.home, m.away,
-                  case when m.d = 0 then '실제 전력 완전 동률'
-                       else format('%s %s', case when m.d > 0 then m.home else m.away end,
-                                   case when abs(m.d) <= 1 then '근소 우세' else diff_label(m.d) end) end);
+  elsif g = 'A' then -- 부상·불화 소식 2팀 + 그래서 누가 이기나
+    select string_agg(format('%s %s → %s', x.me, rc.news, verdict(x.me, x.opp, x.dd)), ' / ') into t
+    from (select x.* from (select home as me, away as opp, d as dd from round_matches(p_room)
+                           union all select away, home, -d from round_matches(p_room)) x
+          join room_condition rc on rc.room_id = p_room and rc.code = x.me and rc.news is not null
+          order by random() limit 2) x
+    join room_condition rc on rc.room_id = p_room and rc.code = x.me;
+    if t is null then
+      select verdict(home, away, d) into t2 from round_matches(p_room) order by random() limit 1;
+      return '이번 라운드 팀들은 부상·불화 소식이 없습니다. 대신 승부 예측: ' || t2;
+    end if;
+    return '팀 소식: ' || t;
 
-  -- ===== S등급: 대회 전체의 순위·우승 후보 =====
+  -- ===== S등급: 우승 후보 (대회 전체) =====
   elsif p_card = 'S01' then
     select * into a from room_strength(p_room) where rnk = 1;
-    return format('이번 대회 실제 전력 1위: %s%s', a.code, case when a.alive then '' else ' (이미 탈락)' end);
+    return format('우승 후보 1순위: %s%s', a.code, case when a.alive then '' else ' (이미 탈락)' end);
 
   elsif p_card = 'S02' then
     select string_agg(format('%s위 %s%s', rnk, code, case when alive then '' else '(탈락)' end), ', ' order by rnk) into t
     from room_strength(p_room) where rnk <= 4;
-    return format('실제 전력 상위 4개국: %s', t);
+    return format('우승 후보 TOP 4: %s', t);
 
-  elsif p_card = 'S03' then -- 블록별 최강팀 (왼쪽 = 대진표 앞쪽 절반, 오른쪽 = 뒤쪽 절반)
+  elsif p_card = 'S03' then -- 대진표 왼쪽 절반·오른쪽 절반의 최강팀 = 결승 예상
     select s.code into t from room_strength(p_room) s where s.code = any (r.teams[1:cnt / 2]) order by s.rnk limit 1;
     select s.code into t2 from room_strength(p_room) s where s.code = any (r.teams[cnt / 2 + 1:cnt]) order by s.rnk limit 1;
-    return format('왼쪽 블록 실제 전력 1위: %s / 오른쪽 블록 실제 전력 1위: %s', t, t2);
+    return format('결승 예상 대진: %s vs %s (대진표 왼쪽·오른쪽에서 가장 강한 팀)', t, t2);
 
   elsif p_card = 'S04' then
     select string_agg(format('%s위 %s', k, code), ', ' order by k) into t
     from (select code, row_number() over (order by rnk) as k from room_strength(p_room) where alive) x where k <= 3;
-    return format('지금 남은 팀 중 실제 전력 상위 3팀: %s', t);
+    return format('남은 팀 중 우승 후보 TOP 3: %s', t);
 
-  else -- S05: 이번 라운드 모든 경기의 전력 우위 팀과 차이
-    select string_agg(case when h.strength = w.strength then format('%s vs %s → 동률', mt.home, mt.away)
-                                  else format('%s vs %s → %s %s', mt.home, mt.away,
-                                       case when h.strength > w.strength then mt.home else mt.away end,
-                                       case when abs(h.strength - w.strength) <= 1 then '근소 우세' else diff_label(h.strength - w.strength) end) end,
-                      ' / ' order by mt.slot) into t
-    from matches mt join room_strength(p_room) h on h.code = mt.home join room_strength(p_room) w on w.code = mt.away
-    where mt.room_id = p_room and mt.game_round = r.round;
-    return format('이번 라운드 전력 우위: %s', t);
+  else -- S05: 이번 라운드 전 경기 승부 예측
+    select string_agg(verdict(home, away, d), ' / ') into t from round_matches(p_room);
+    return format('이번 라운드 전 경기 승부 예측: %s', coalesce(t, '경기가 아직 정해지지 않았습니다'));
   end if;
 end $$;
 
+-- 카드 이름 (상점·내 카드에 보이는 제목)
+update cards set title = case
+  when id = 'S01' then '우승 후보 1순위'
+  when id = 'S02' then '우승 후보 TOP 4'
+  when id = 'S03' then '결승 예상 대진'
+  when id = 'S04' then '남은 팀 우승 후보 TOP 3'
+  when id = 'S05' then '이번 라운드 전 경기 승부 예측'
+  when card_kind(id) = 'B0' then '승부 예측 (1경기)'
+  when card_kind(id) = 'B1' then '이 팀 이길까?'
+  when card_kind(id) = 'B2' then '우승 후보일까?'
+  when card_kind(id) = 'B3' then '가장 확실한 경기'
+  when card_kind(id) = 'B4' then '탈락 위험 팀'
+  when card_kind(id) in ('B5', 'B6') then '팀 소식과 승부'
+  when card_kind(id) = 'A0' then '승부 예측 (2경기)'
+  when card_kind(id) = 'A1' then '우승 가능성 (2팀)'
+  when card_kind(id) = 'A2' then '이변 주의 경기'
+  when card_kind(id) = 'A3' then '숨은 강자'
+  when card_kind(id) = 'A4' then '승리 예상 팀 3곳'
+  when card_kind(id) = 'A5' then '부상·불화 소식과 승부'
+  else title end
+where true;
 
 -- 카드 사기: 025 그대로, 값만 S 15 · A 5 · B 3
 create or replace function buy_card(p_room uuid, p_grade text) returns void
