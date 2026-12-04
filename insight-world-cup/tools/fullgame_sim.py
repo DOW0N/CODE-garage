@@ -9,6 +9,7 @@ NV=dict(P); NV['ENG']+=2; NV['GER']+=2; NV['ITA']+=3
 PRICE=dict(S=12,A=6,B=3)
 import os
 CAP=int(os.environ.get('CAP','3')); PS=float(os.environ.get('PS','1')); REFUND=float(os.environ.get('REFUND','0'))
+MP=float(os.environ.get('MP','2')); CH=float(os.environ.get('CH','50')); TH=float(os.environ.get('TH','25'))
 PRICE={k:max(1,round(v*PS)) for k,v in PRICE.items()}
 def pois(l):
     L=math.exp(-l);k=0;p=1
@@ -81,6 +82,7 @@ def play(npl=6):
     def play_round(matches,r):
         pools=[{} for _ in matches]; bets=[]
         window(matches,r,'pre',pools,bets)
+        guess={id(p):[a if E(p,a)>=E(p,b) else b for a,b in matches] for p in pl}  # 경기마다 무료 승패 예측
         res=[]; h1=[]; evs=[]
         for a,b in matches:
             ga,gb=pois(lam(S[a]-S[b])),pois(lam(S[b]-S[a])); h1.append((ga,gb))
@@ -98,7 +100,9 @@ def play(npl=6):
             winners.append(w)
         for p,i,pk,c in bets:
             if pk==winners[i]: pay=c*odds(pools[i],pk); p['chips']+=pay; p['betout']+=pay
-        for p in pl: p['minc']=min(p['minc'],p['chips'])
+        for p in pl:
+            p['minc']=min(p['minc'],p['chips'])
+            p['picks']=p.get('picks',0)+sum(g==w for g,w in zip(guess[id(p)],winners))
         return winners
     def predict(p,cost=0):
         # 대진을 '더 강하다고 아는 팀이 이긴다'로 따라가서 우승국·3위 고르기
@@ -152,6 +156,8 @@ def play(npl=6):
         bonus=(20 if p['early'][0] else 10)*ch+(10 if p['early'][1] else 5)*th
         pts=(4 if p['early'][0] else 1)*ch+(2 if p['early'][1] else 0.5)*th
         p['early_hits']=early; p['late']=(ch and not p['early'][0])+(th and not p['early'][1])
+        if MODE=='pick':  # 승패 예측 MP점씩 + 우승 CH점 + 3위 TH점 + 남은 칩
+            rows.append((0,0,-(p['chips']+MP*p['picks']+CH*ch+TH*th),p)); continue
         rows.append((0,0,-(p['chips']+bonus*float(os.environ.get('K','1'))),p) if MODE=='score' else (tier,-early,-(p['chips']+bonus),p) if MODE=='tier' else (-early,tier,-(p['chips']+bonus),p) if MODE=='early' else (-pts,0,-(p['chips']+bonus),p))
     for r_ in rows: r_[3]['score']=-r_[2]+REFUND*r_[3]['spentc']
     rows=[(a,b,-p['score'],p) for a,b,c,p in rows]
@@ -169,7 +175,7 @@ for _ in range(N):
     win[rows[0][3]['t']]+=1
     for rank,(tier,e,sc,p) in enumerate(rows):
         s=stat[p['t']]; s['final'].append(p['chips']); s['min'].append(p['minc']); s['tier'].append(tier)
-        s['cards'].append(sum(p['cards'].values())); s['spent'].append(p['spentc']); s['net'].append(p['betout']-p['betin']); s['pen'].append(p['pen']); s['rank'].append(rank+1); s['eh'].append(p['early_hits']); s['lh'].append(p['late'])
+        s['cards'].append(sum(p['cards'].values())); s['spent'].append(p['spentc']); s['net'].append(p['betout']-p['betin']); s['pen'].append(p['pen']); s['rank'].append(rank+1); s['eh'].append(p['early_hits']); s['lh'].append(p['late']); s['picks'].append(p.get('picks',0))
 cnt=Counter(LINEUP)
 import statistics as st2
 for t in TYPES:
@@ -181,5 +187,6 @@ print(f"{'성향':<5}{'인원':>3}{'1등 확률(1인)':>12}{'평균순위':>8}{'
 for t in TYPES:
     s=stat[t]; n=len(s['final'])
     print(f"{t:<5}{cnt[t]:>3}{win[t]/N/cnt[t]:>12.0%}{st.mean(s['rank']):>8.1f}{sum(x==1 for x in s['tier'])/n:>8.0%}{sum(x==2 for x in s['tier'])/n:>7.0%}{st.mean(s['final']):>7.1f}{sum(x<5 for x in s['min'])/n:>8.0%}{sum(x<1 for x in s['min'])/n:>6.0%}{st.mean(s['cards']):>6.1f}{st.mean(s['spent']):>8.1f}{st.mean(s['net']):>+8.1f}{st.mean(s['pen']):>6.1f}")
+print('  승패 예측 적중(32경기 중):',{t:round(st.mean(stat[t]['picks']),1) for t in TYPES})
 print('판당 평균 판매:',{g:round(soldsum[g]/N,1) for g in 'SAB'},'(6명 최대 S5 A12 B18)')
 print('입고분 매진 비율:',{f"{g}-R{r}":f"{so[(g,r)]/N:.0%}" for g in 'SAB' for r in (1,2,3,4,5,6,7,8) if so[(g,r)]})
