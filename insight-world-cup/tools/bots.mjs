@@ -25,23 +25,22 @@ const FAME = { BRA: 95, ARG: 94, FRA: 94, ENG: 94, ESP: 92, GER: 93, POR: 91, UR
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const rand = (a, b) => a + Math.random() * (b - a)
 
-// 카드 문장에서 국가 코드를 찾아 강함(+)·약함(−) 점수로 바꾼다 (대충 읽는 사람처럼)
+// 카드 문장을 읽어 팀별 보정 점수로 바꾼다 (카드 문구는 supabase/020_events.sql의 card_text)
 function readCard(body, know) {
-  const bump = (c, d) => (know[c] = (know[c] ?? 0) + d)
-  const codes = (s) => s.match(/\b[A-Z]{3}\b/g) ?? []
-  const m1 = body.match(/더 높은 팀은 ([A-Z]{3})|가장 높은 팀: ([A-Z]{3})|더 좋은 팀: ([A-Z]{3})|1위: ([A-Z]{3})/)
-  if (m1) bump(m1.slice(1).find(Boolean), 3)
-  for (const [i, c] of codes(body.split('상위')[1] ?? '').entries()) if (/상위/.test(body)) bump(c, 4 - Math.min(i, 3))
-  const good = body.match(/좋은 팀: ([A-Z]{3})/), bad = body.match(/나쁜 팀: ([A-Z]{3})/)
-  if (good) bump(good[1], 3)
-  if (bad) bump(bad[1], -3)
-  for (const part of body.split('/')) {
-    const c = codes(part)[0]
-    if (!c) continue
-    if (/이탈|불화|나쁨|들지 못합니다/.test(part)) bump(c, -3)
-    if (/복귀|좋음|듭니다/.test(part) && !/들지 못/.test(part)) bump(c, 3)
-    if (/확실히 우세/.test(part)) bump(codes(part).at(-1), 2)
-  }
+  const bump = (c, d) => c && (know[c] = (know[c] ?? 0) + d)
+  let m
+  if ((m = body.match(/전력 1위: ([A-Z]{3})/g))) for (const x of m) bump(x.slice(-3), 10) // S01·S03
+  for (const x of body.matchAll(/(\d)위 ([A-Z]{3})/g)) bump(x[2], [0, 10, 7, 5, 3][x[1]] ?? 0) // S02·S04
+  if ((m = body.match(/더 높은 팀은 ([A-Z]{3})/))) bump(m[1], 2)
+  if ((m = body.match(/가장 높은 팀: ([A-Z]{3})/))) bump(m[1], 3)
+  if ((m = body.match(/명성보다 실제 전력이 높은 팀: ([A-Z]{3})/))) bump(m[1], 4)
+  if ((m = body.match(/([A-Z]{3})의 실제 전력 순위: (\d+)~/))) bump(m[1], [6, 2, -2, -6][(m[2] - 1) / 8])
+  if ((m = body.match(/([A-Z]{3})는 실제 전력 상위 16개국 안에 (듭니다|들지)/))) bump(m[1], m[2] === '듭니다' ? 2 : -3)
+  if ((m = body.match(/([A-Z]{3})의 이번 대회 컨디션: (좋음|나쁨)/))) bump(m[1], m[2] === '좋음' ? 3 : -3)
+  if ((m = body.match(/(?:좋은 팀|더 좋은 팀): ([A-Z]{3})/))) bump(m[1], 3)
+  if ((m = body.match(/나쁜 팀: ([A-Z]{3})/))) bump(m[1], -3)
+  for (const x of body.matchAll(/([A-Z]{3})[^A-Z/]*?(부상 이탈|부상 복귀|불화)/g)) bump(x[1], x[2] === '부상 복귀' ? 3 : x[2] === '부상 이탈' ? -3 : -2)
+  for (const x of body.matchAll(/→ ([A-Z]{3}) (조금|확실히) 우세/g)) bump(x[1], x[2] === '확실히' ? 6 : 3) // S05
 }
 
 async function makeBot(i) {
@@ -53,10 +52,12 @@ async function makeBot(i) {
   const { data: roomId, error: e2 } = await sb.rpc('join_room', { p_code: code, p_nickname: nick })
   if (e2) throw new Error(`${nick} 참가 실패: ${e2.message}`)
   console.log(`✅ ${nick} 참가`)
-  return { sb, nick, type, roomId, done: new Set(), know: {} }
+  // 사람마다 팀을 보는 눈이 조금씩 다르다 (±3)
+  const bias = Object.fromEntries(Object.keys(FAME).map((c) => [c, rand(-3, 3)]))
+  return { sb, nick, type, roomId, bias, done: new Set(), know: {} }
 }
 
-const est = (bot, c) => FAME[c] + (bot.know[c] ?? 0)
+const est = (bot, c) => FAME[c] + bot.bias[c] + (bot.know[c] ?? 0)
 const say = (bot, msg) => console.log(`  ${bot.nick}: ${msg}`)
 
 async function act(bot, room) {
