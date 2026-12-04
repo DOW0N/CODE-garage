@@ -3,6 +3,9 @@
 월드컵 토너먼트를 기반으로 한 정보 분석 및 배팅 게임.
 플레이어는 정보 카드로 국가를 분석하고 칩을 배팅하며, **우승국과 3위 국가를 예측해 맞히는 것**이 목표다.
 
+> **서버 SQL 실행:** Supabase SQL Editor (새 쿼리) https://supabase.com/dashboard/project/jxwrxmmsnzhpxixqjbkv/sql/new
+> 에 supabase/ 폴더의 새 파일 전체를 붙여 넣고 Run → "Success. No rows returned" 확인 → 그다음 `git pull`.
+
 ## 기본 규칙
 
 - 32개국, 32강 → 16강 → 8강 → 4강 → 3위전 · 결승
