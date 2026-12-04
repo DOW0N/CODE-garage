@@ -94,6 +94,11 @@ begin
     select s.* into m from round_strength(p_room) s where s.code <> a.code
     order by exists (select 1 from round_matches(p_room) x where (x.home, x.away) in ((a.code, s.code), (s.code, a.code))), random() limit 1;
     if m.code is null or a.strength = m.strength then return format('%s와 %s의 실력은 비슷합니다.', a.code, coalesce(m.code, a.code)); end if;
+    if exists (select 1 from round_matches(p_room) x where (x.home, x.away) in ((a.code, m.code), (m.code, a.code))) then
+      -- 결승처럼 맞붙는 두 팀밖에 없으면 승자를 알려 주게 되므로, 차이만 말한다
+      return format('%s vs %s → 두 팀 실력 차이가 %s (누가 더 센지는 비밀)', a.code, m.code,
+                    case when abs(a.strength - m.strength) <= 1 then '거의 없습니다. 박빙!' when abs(a.strength - m.strength) <= 3 then '조금 있습니다' else '큽니다' end);
+    end if;
     return format('%s와 %s 중 실력이 더 높은 팀: %s', a.code, m.code, case when a.strength > m.strength then a.code else m.code end);
 
   elsif g = 'B' then -- 팀 소식 (소식 있는 팀이 더 자주 나온다)
