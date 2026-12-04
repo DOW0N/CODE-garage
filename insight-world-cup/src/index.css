@@ -422,3 +422,72 @@ body {
     animation-delay: 0s;
   }
 }
+
+/* ===== 게임마스터 상황실: 검은 화면의 CCTV 통제실 ===== */
+.cctv {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid #1d3b27;
+  background: radial-gradient(ellipse at center, #07140b 0%, #020503 75%);
+  color: #7dffa8;
+  font-family: ui-monospace, "D2Coding", "SFMono-Regular", Menlo, Consolas, monospace;
+  text-shadow: 0 0 6px rgba(80, 255, 140, 0.45);
+  padding: 0.75rem;
+  animation: cctv-flicker 6s infinite;
+}
+/* 주사선 + 가장자리 어둡게 */
+.cctv::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.28) 2px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+.cctv-dim { color: #3f9a62; text-shadow: none; }
+.cctv-red { color: #ff4d4d; text-shadow: 0 0 6px rgba(255, 60, 60, 0.6); }
+.cctv-amber { color: #ffc24d; text-shadow: 0 0 6px rgba(255, 190, 60, 0.45); }
+.cctv-btn {
+  border: 1px solid #2f6b44;
+  border-radius: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  color: #7dffa8;
+  background: #04110a;
+}
+.cctv-btn:focus-visible { outline: 2px solid #7dffa8; outline-offset: 2px; }
+/* 플레이어 한 명 = 카메라 화면 하나 (네 모서리 표시) */
+.cctv-cam {
+  position: relative;
+  border: 1px solid #16301f;
+  background: rgba(10, 40, 20, 0.25);
+  padding: 0.5rem 0.6rem;
+}
+.cctv-cam::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  background:
+    linear-gradient(#7dffa8, #7dffa8) top left / 10px 1px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) top left / 1px 10px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) top right / 10px 1px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) top right / 1px 10px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) bottom left / 10px 1px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) bottom left / 1px 10px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) bottom right / 10px 1px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) bottom right / 1px 10px no-repeat;
+  opacity: 0.6;
+}
+.cctv-rec { animation: cctv-blink 1.2s steps(2, start) infinite; }
+@keyframes cctv-blink { to { visibility: hidden; } }
+@keyframes cctv-flicker {
+  0%, 96%, 100% { opacity: 1; }
+  97% { opacity: 0.86; }
+  98% { opacity: 1; }
+  99% { opacity: 0.92; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cctv, .cctv-rec { animation: none; }
+}
