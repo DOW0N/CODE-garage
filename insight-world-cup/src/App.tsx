@@ -12,6 +12,7 @@ import GmIntel from './components/GmIntel'
 import Rules from './components/Rules'
 import ThemeToggle from './components/ThemeToggle'
 import { isMuted, setMuted } from './lib/sound'
+import { useBack } from './lib/useBack'
 import DevPanel from './components/DevPanel'
 import Home from './pages/Home'
 import Lobby from './pages/Lobby'
@@ -29,7 +30,7 @@ const TABS: [Tab, string, string][] = [
 ]
 
 export default function App() {
-  const { userId, room, players, messages, init, viewAsPlayer, leaveRoom } = useRoomStore()
+  const { userId, room, players, messages, chatToast, init, viewAsPlayer, leaveRoom } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>('match')
@@ -59,6 +60,17 @@ export default function App() {
   )
   // 대회가 끝나 정보·예측 탭이 사라지면 경기 탭으로
   const active = tabs.some(([t]) => t === tab) ? tab : 'match'
+  const askLeave = () => !!room && confirm(`처음 화면으로 갈까요?\n방 코드 ${room.code}로 다시 들어올 수 있습니다.`)
+  // 뒤로가기: 다른 탭이면 경기 탭으로, 경기 탭·대기실이면 처음 화면으로 갈지 묻는다
+  useBack(ready && !!room, () => {
+    if (playing && active !== 'match') {
+      setTab('match')
+      return true
+    }
+    if (!askLeave()) return true
+    void leaveRoom()
+    return false
+  })
 
   return (
     <>
@@ -68,7 +80,7 @@ export default function App() {
         <div className="absolute top-3 left-3 z-20 flex gap-1.5">
           {/* 처음 화면으로: 방은 그대로 남고, 방 코드로 다시 들어올 수 있다 (대기실 플레이어는 명단에서 빠진다) */}
           <button
-            onClick={() => confirm(`처음 화면으로 갈까요?\n방 코드 ${room.code}로 다시 들어올 수 있습니다.`) && leaveRoom()}
+            onClick={() => askLeave() && leaveRoom()}
             className="btn btn-ghost !px-3 !py-1.5 text-sm"
             aria-label="처음 화면으로"
           >
@@ -141,6 +153,20 @@ export default function App() {
           )}
           {active === 'chat' && <Chat />}
         </div>
+      )}
+      {/* 새 채팅 미리 보기: 누르면 채팅 탭으로 */}
+      {chatToast && playing && active !== 'chat' && (
+        <button
+          onClick={() => {
+            setTab('chat')
+            useRoomStore.setState({ chatToast: null })
+          }}
+          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-sm anim-fade-in panel !py-2 text-left text-sm shadow-lg border-[var(--gold)] truncate"
+          aria-live="polite"
+        >
+          💬 <b>{chatToast.to_id ? `🤫 ${chatToast.sender_name}` : chatToast.sender_name}</b>{' '}
+          {chatToast.card_title ? `🃏 ${chatToast.card_title}` : chatToast.body}
+        </button>
       )}
       {playing && (
         <nav

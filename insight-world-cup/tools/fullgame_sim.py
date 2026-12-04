@@ -6,11 +6,13 @@ from collections import Counter, defaultdict
 ORDER="BRA KOR JPN NED ARG AUS FRA POL ENG SEN POR URU CRO USA MAR BEL GER DEN ESP SUI MEX IRN ITA SRB COL KSA SWE UKR CAN GHA TUN QAT".split()
 P=dict(BRA=95,ARG=94,FRA=94,ENG=92,ESP=92,GER=91,POR=91,URU=91,NED=90,MAR=90,BEL=89,CRO=89,ITA=89,COL=88,SEN=87,JPN=86,MEX=86,USA=85,SUI=85,DEN=85,SWE=85,KOR=84,POL=83,SRB=83,UKR=82,AUS=81,IRN=81,CAN=80,TUN=79,KSA=78,GHA=78,QAT=77)
 NV=dict(P); NV['ENG']+=2; NV['GER']+=2; NV['ITA']+=3
-PRICE=dict(S=12,A=6,B=3)
+PRICE=dict(S=15,A=5,B=3)
 import os
 CAP=int(os.environ.get('CAP','3')); PS=float(os.environ.get('PS','1')); REFUND=float(os.environ.get('REFUND','0'))
 MP=float(os.environ.get('MP','2')); SIZE=int(os.environ.get('SIZE','32')); CH=float(os.environ.get('CH','50')); TH=float(os.environ.get('TH','25'))
 PRICE={k:max(1,round(v*PS)) for k,v in PRICE.items()}
+PRICE.update({k:int(os.environ[k+'P']) for k in 'SAB' if k+'P' in os.environ})  # SP=15 AP=5 BP=3 처럼 카드값 직접 지정
+POOL=os.environ.get('POOL')=='1'  # 1: 우승·3위 상금을 맞힌 사람끼리 나눠 갖기
 def pois(l):
     L=math.exp(-l);k=0;p=1
     while True:
@@ -167,8 +169,9 @@ def play(npl=6):
         bonus=(20 if p['early'][0] else 10)*ch+(10 if p['early'][1] else 5)*th
         pts=(4 if p['early'][0] else 1)*ch+(2 if p['early'][1] else 0.5)*th
         p['early_hits']=early; p['late']=(ch and not p['early'][0])+(th and not p['early'][1])
-        if MODE=='pick':  # 승패 예측 MP점씩 + 우승 CH점 + 3위 TH점 + 남은 칩
-            rows.append((0,0,-(p['chips']+MP*p['picks']+CH*ch+TH*th),p)); continue
+        if MODE=='pick':  # 승패 예측 MP점씩 + 우승 CH점 + 3위 TH점 + 남은 칩 (POOL 이면 맞힌 사람 수로 나눔)
+            nch=sum(q['pred'][0]==champ for q in pl) if POOL else 1; nth=sum(q['pred'][1]==third for q in pl) if POOL else 1
+            rows.append((0,0,-(p['chips']+MP*p['picks']+CH*ch/max(1,nch)+TH*th/max(1,nth)),p)); continue
         rows.append((0,0,-(p['chips']+bonus*float(os.environ.get('K','1'))),p) if MODE=='score' else (tier,-early,-(p['chips']+bonus),p) if MODE=='tier' else (-early,tier,-(p['chips']+bonus),p) if MODE=='early' else (-pts,0,-(p['chips']+bonus),p))
     for r_ in rows: r_[3]['score']=-r_[2]+REFUND*r_[3]['spentc']
     rows=[(a,b,-p['score'],p) for a,b,c,p in rows]

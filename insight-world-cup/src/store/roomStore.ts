@@ -1,6 +1,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
+import { sounds } from '../lib/sound'
 import type { Bet } from '../types/bet'
 import type { Grade, MyCard } from '../types/card'
 import type { Message } from '../types/chat'
@@ -13,6 +14,7 @@ interface RoomState {
   room: Room | null
   players: Player[]
   messages: Message[] // 전체 채팅 + 내 귓속말 (서버가 걸러서 준다)
+  chatToast: Message | null // 방금 온 남의 채팅 (화면 아래 3초 미리 보기)
   myChips: number // 내 칩 (서버가 내 것만 준다. 다른 사람 칩은 볼 수 없다)
   myCards: MyCard[] // 내가 가진 정보 카드 (서버가 내 것만 준다)
   stock: Record<Grade, number> // 등급별 남은 카드 수
@@ -46,6 +48,7 @@ interface RoomState {
 let channel: RealtimeChannel | null = null
 let signIn: Promise<string> | null = null // 로그인을 한 번만 하도록 기억해 둔다
 let refreshSeq = 0
+let currentRoom: string | null = null // 지금 들어가 있는 방 (나간 방의 늦은 응답·알림은 버린다)
 // 마지막으로 들어간 방: 앱이 꺼지거나 새로고침돼도 다시 열면 그 방으로 돌아간다
 // (개발 중에는 탭마다 다른 플레이어라 탭별 저장소, 배포판은 기기에 저장)
 const roomMemory = import.meta.env.DEV ? sessionStorage : localStorage
@@ -81,7 +84,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
       supabase.rpc('final_titles', { p_room: roomId }),
       supabase.rpc('my_score', { p_room: roomId }),
     ])
-    if (seq !== refreshSeq) return
+    if (seq !== refreshSeq || roomId !== currentRoom) return
     set({
       room: room as Room | null,
       players: (players ?? []) as Player[],
@@ -114,7 +117,8 @@ export const useRoomStore = create<RoomState>((set, get) => {
 
   // 방에 들어가면 실시간 구독: 누가 들어오거나 게임이 시작되면 모든 휴대폰이 다시 읽는다
   const enter = async (roomId: string) => {
-    if (channel) await supabase.removeChannel(channel)
+    if (channel) void supabase.removeChannel(channel) // 기다리지 않는다: 연결이 끊긴 휴대폰에서는 10초쯤 걸린다
+    currentRoom = roomId
     set({ messages: [] })
     channel = supabase
       .channel(`room-${roomId}`)
@@ -122,7 +126,13 @@ export const useRoomStore = create<RoomState>((set, get) => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'room_players', filter: `room_id=eq.${roomId}` }, () => refresh(roomId))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, ({ new: m }) => {
         const msg = m as Message
-        if (!get().messages.some((x) => x.id === msg.id)) set({ messages: [...get().messages, msg] })
+        if (roomId !== currentRoom) return
+        if (get().messages.some((x) => x.id === msg.id)) return
+        set({ messages: [...get().messages, msg] })
+        if (msg.sender_id === get().userId) return
+        sounds.message() // 새 채팅 알림 (앱을 보고 있을 때)
+        set({ chatToast: msg })
+        setTimeout(() => get().chatToast?.id === msg.id && set({ chatToast: null }), 3000)
       })
       .subscribe()
     // shortcut: 최근 100개만 불러온다, 그 이전 대화가 필요해지면 "더 보기"를 추가한다
@@ -155,6 +165,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
     room: null,
     players: [],
     messages: [],
+    chatToast: null,
     myChips: 0,
     myCards: [],
     stock: { S: 0, A: 0, B: 0 },
@@ -202,11 +213,13 @@ export const useRoomStore = create<RoomState>((set, get) => {
     leaveRoom: async () => {
       const room = get().room
       if (!room) return
-      await supabase.rpc('leave_room', { p_room: room.id })
+      // 화면은 바로 처음으로: 서버 정리는 기다리지 않는다 (아이폰은 앱을 다시 열면 연결이 끊겨 있어 한참 걸렸다)
+      currentRoom = null
       roomMemory.removeItem(ROOM_KEY)
-      if (channel) await supabase.removeChannel(channel)
+      supabase.rpc('leave_room', { p_room: room.id }).then(() => {}) // then 을 불러야 요청이 실제로 나간다
+      if (channel) void supabase.removeChannel(channel)
       channel = null
-      set({ viewAsPlayer: false, room: null, players: [], messages: [], myCards: [], matches: [], myBets: [], myPrediction: null, myPenalties: [], ranking: [] })
+      set({ chatToast: null,  viewAsPlayer: false, room: null, players: [], messages: [], myCards: [], matches: [], myBets: [], myPrediction: null, myPenalties: [], ranking: [] })
     },
 
     startGame: async (size) => {

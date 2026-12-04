@@ -19,7 +19,7 @@ const TYPES = [
   { name: '배팅파', cards: 0, reserve: 0, bet: 3 },
   { name: '소극파', cards: 0, reserve: 0, bet: 1 },
 ]
-const PRICE = { S: 12, A: 6, B: 3 }
+const PRICE = { S: 15, A: 5, B: 3 }
 // 사람들이 아는 대략의 명성 (카드가 없을 때 판단 기준)
 const FAME = { BRA: 95, ARG: 94, FRA: 94, ENG: 94, ESP: 92, GER: 93, POR: 91, URU: 91, NED: 90, MAR: 90, BEL: 89, CRO: 89, ITA: 92, COL: 88, SEN: 87, JPN: 86, MEX: 86, USA: 85, SUI: 85, DEN: 85, SWE: 85, KOR: 84, POL: 83, SRB: 83, UKR: 82, AUS: 81, IRN: 81, CAN: 80, TUN: 79, KSA: 78, GHA: 78, QAT: 77 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
