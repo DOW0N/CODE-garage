@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { useRoomStore } from '../store/roomStore'
+import { DEV_KEY, useRoomStore } from '../store/roomStore'
 import Intro from './Intro'
 
 // 라운드 점프 목표 (서버 라운드 번호). 0: 한 단계만, 11: 대회 종료까지
@@ -36,8 +36,13 @@ export default function DevPanel() {
   const testRoom = async () => {
     const e = await createRoom()
     if (e) return e
-    const id = useRoomStore.getState().room?.id
-    return (await supabase.rpc('dev_fill', { p_room: id })).error?.message ?? null
+    return fill(useRoomStore.getState().room?.id)
+  }
+  const fill = async (id?: string) => {
+    const { error } = await supabase.rpc('dev_fill', { p_room: id })
+    // 테스트 방에서는 나도 플레이어: 경기 화면을 플레이어로 보고(배팅·카드·예측), 진행은 🛠 점프로
+    useRoomStore.setState({ viewAsPlayer: !error })
+    return error?.message ?? null
   }
 
   // 게임마스터의 "바로 진행"을 목표 라운드의 전반 전 배팅 시간까지 반복한다
@@ -63,6 +68,7 @@ export default function DevPanel() {
   const lock = async () => {
     const { error } = await supabase.rpc('dev_lock')
     if (error) return error.message
+    sessionStorage.removeItem(DEV_KEY)
     useRoomStore.setState({ isDev: false, viewAsPlayer: false })
     return null
   }
@@ -93,13 +99,7 @@ export default function DevPanel() {
                 </button>
               )}
               {room?.phase === 'lobby' && isGm && (
-                <button
-                  disabled={busy}
-                  onClick={() =>
-                    run('6명을 채웠습니다', async () => (await supabase.rpc('dev_fill', { p_room: room.id })).error?.message ?? null)
-                  }
-                  className="cctv-btn"
-                >
+                <button disabled={busy} onClick={() => run('6명을 채웠습니다', () => fill(room.id))} className="cctv-btn">
                   🧪 가상 플레이어로 6명 채우기
                 </button>
               )}

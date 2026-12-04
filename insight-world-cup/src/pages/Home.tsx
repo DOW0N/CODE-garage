@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { useRoomStore } from '../store/roomStore'
+import { DEV_KEY, useRoomStore } from '../store/roomStore'
 
 // 시작 화면(포스터) → 참가 화면(방 코드 + 닉네임 / 게임마스터 방 만들기)
 export default function Home() {
@@ -29,6 +29,7 @@ export default function Home() {
     setDevCode('')
     if (error) return setDevMsg(error.message)
     if (!data) return setDevMsg('코드가 맞지 않습니다.')
+    sessionStorage.setItem(DEV_KEY, '1')
     useRoomStore.setState({ isDev: true })
     setDevOpen(false)
   }
