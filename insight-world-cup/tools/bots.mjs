@@ -117,7 +117,10 @@ async function act(bot, room) {
   }
   if (room.round === 8 && room.stage === 'pre' && mine && (out.has(mine.champion) || out.has(mine.third))) {
     const champ = out.has(mine.champion) ? alive.find((c) => c !== mine.third) : mine.champion
-    const third = out.has(mine.third) ? alive.find((c) => c !== champ) : mine.third
+    // 3위는 4강에서 지는 팀 중에서 나온다: 내 우승 후보와 4강에서 붙는 팀을 고른다
+    const sf = ms.find((m) => m.home === champ || m.away === champ)
+    const rival = sf ? (sf.home === champ ? sf.away : sf.home) : alive.find((c) => c !== champ)
+    const third = out.has(mine.third) ? rival : mine.third
     const { error } = await sb.rpc('set_prediction', { p_room: roomId, p_champion: champ, p_third: third })
     if (!error) say(bot, `예측 변경: 우승 ${champ}, 3위 ${third}`)
   }
