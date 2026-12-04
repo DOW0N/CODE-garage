@@ -6,21 +6,42 @@ import { supabase } from '../lib/supabase'
 import { useRoomStore } from '../store/roomStore'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../types/player'
 
+const BOT_NAMES_KEY = 'iwc-bot-names'
+
 // 대기실: 방 코드 공유, 참가자 명패, 게임마스터의 게임 시작 버튼
 export default function Lobby() {
   const { userId, room, players, myChips, leaveRoom, startGame, gmKick } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [showRules, setShowRules] = useState(false)
   const [size, setSize] = useState<16 | 32>(32) // 대회 규모 (게임마스터가 킥오프 때 고른다)
+  // 🤖 이름 (null: 입력창 닫힘). 이 기기에 기억해 두고 다음 방에서도 그대로 쓴다
+  const [botNames, setBotNames] = useState<string[] | null>(null)
   if (!room) return null
   const isGm = room.gm_id === userId // 대기실은 화면 전환과 상관없이 게임마스터가 킥오프한다
   // 🤖 부족한 인원 채우기: 게임마스터도 플레이어로 들어가고, 6명이 될 때까지만 🤖 (서버 033)
   const gmPlaying = players.some((p) => p.user_id === userId)
   const botsNeeded = MIN_PLAYERS - players.length - (gmPlaying ? 0 : 1)
+  const openNames = () => {
+    let saved: string[] = []
+    try {
+      saved = JSON.parse(localStorage.getItem(BOT_NAMES_KEY) ?? '[]')
+    } catch {
+      /* 저장된 이름이 없으면 빈칸 */
+    }
+    setBotNames(Array.from({ length: botsNeeded }, (_, i) => saved[i] ?? ''))
+  }
   const fill = async () => {
-    const { error } = await supabase.rpc('gm_fill', { p_room: room.id })
+    const names = (botNames ?? []).map((n) => n.trim())
+    const { error } = await supabase.rpc('gm_fill', { p_room: room.id, p_names: names })
     setError(error?.message ?? null)
-    if (!error) useRoomStore.setState({ viewAsPlayer: true }) // 경기 화면은 플레이어로 (👀로 게임마스터 화면 전환)
+    if (error) return
+    try {
+      localStorage.setItem(BOT_NAMES_KEY, JSON.stringify(names))
+    } catch {
+      /* 기억 못 해도 게임에는 지장 없음 */
+    }
+    setBotNames(null)
+    useRoomStore.setState({ viewAsPlayer: true }) // 경기 화면은 플레이어로 (👀로 게임마스터 화면 전환)
   }
 
   return (
@@ -92,8 +113,32 @@ export default function Lobby() {
             ))}
           </div>
         )}
-        {isGm && botsNeeded > 0 && (
-          <button onClick={fill} className="btn btn-ghost w-full">
+        {isGm && botsNeeded > 0 && botNames && (
+          <div className="space-y-1">
+            {botNames.map((n, i) => (
+              <label key={i} className="flex items-center gap-2">
+                <span className="text-sm w-12 shrink-0">🤖 {i + 1}</span>
+                <input
+                  value={n}
+                  maxLength={10}
+                  placeholder={`봇${i + 1} (비우면 자동)`}
+                  onChange={(e) => setBotNames(botNames.map((x, j) => (j === i ? e.target.value : x)))}
+                  className="input flex-1 min-w-0"
+                />
+              </label>
+            ))}
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => setBotNames(null)} className="btn btn-ghost">
+                취소
+              </button>
+              <button onClick={fill} className="btn btn-gold">
+                🤖 {botNames.length}명 채우기
+              </button>
+            </div>
+          </div>
+        )}
+        {isGm && botsNeeded > 0 && !botNames && (
+          <button onClick={openNames} className="btn btn-ghost w-full">
             🤖 부족한 인원 채우기 ({botsNeeded}명)
             <span className="block text-xs font-normal muted">게임마스터도 플레이어로 함께 합니다</span>
           </button>
