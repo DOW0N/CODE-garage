@@ -80,52 +80,57 @@ export default function DevPanel() {
         🛠
       </button>
       {open && (
-        <section className="cctv fixed bottom-32 inset-x-3 z-40 max-w-md mx-auto space-y-2 text-sm" aria-label="개발자 모드">
-          <p className="font-bold">
-            🛠 개발자 모드 <span className="cctv-dim">// 이 기기에서만</span>
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {!room && (
-              <button disabled={busy} onClick={() => run('테스트 방을 만들었습니다', testRoom)} className="cctv-btn">
-                🧪 테스트 방 만들기 (나 + 가상 5명)
-              </button>
-            )}
-            {room?.phase === 'lobby' && isGm && (
-              <button
-                disabled={busy}
-                onClick={() => run('6명을 채웠습니다', async () => (await supabase.rpc('dev_fill', { p_room: room.id })).error?.message ?? null)}
-                className="cctv-btn"
-              >
-                🧪 가상 플레이어로 6명 채우기
-              </button>
-            )}
-            {playing &&
-              isGm &&
-              JUMPS.filter(([, t]) => t === 0 || t > room.round).map(([label, t]) => (
-                <button key={label} disabled={busy} onClick={() => run(`${label}(으)로 이동`, () => jump(t))} className="cctv-btn">
-                  {t === 0 || t === 11 ? label : `⏩ ${label}`}
+        // .cctv 의 position: relative 가 fixed 를 덮어쓰므로 바깥 div 로 화면에 고정한다
+        <div className="fixed bottom-32 inset-x-3 z-40 max-w-md mx-auto">
+          <section className="cctv space-y-2 text-sm" aria-label="개발자 모드 메뉴">
+            <p className="font-bold">
+              🛠 개발자 모드 <span className="cctv-dim">// 이 기기에서만</span>
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {!room && (
+                <button disabled={busy} onClick={() => run('테스트 방을 만들었습니다', testRoom)} className="cctv-btn">
+                  🧪 테스트 방 만들기 (나 + 가상 5명)
                 </button>
-              ))}
-            {room && amPlayer && (
-              <button disabled={busy} onClick={() => run('50칩 충전', addChips)} className="cctv-btn">
-                🪙 칩 +50
+              )}
+              {room?.phase === 'lobby' && isGm && (
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    run('6명을 채웠습니다', async () => (await supabase.rpc('dev_fill', { p_room: room.id })).error?.message ?? null)
+                  }
+                  className="cctv-btn"
+                >
+                  🧪 가상 플레이어로 6명 채우기
+                </button>
+              )}
+              {playing &&
+                isGm &&
+                JUMPS.filter(([, t]) => t === 0 || t > room.round).map(([label, t]) => (
+                  <button key={label} disabled={busy} onClick={() => run(`${label}(으)로 이동`, () => jump(t))} className="cctv-btn">
+                    {t === 0 || t === 11 ? label : `⏩ ${label}`}
+                  </button>
+                ))}
+              {room && amPlayer && (
+                <button disabled={busy} onClick={() => run('50칩 충전', addChips)} className="cctv-btn">
+                  🪙 칩 +50
+                </button>
+              )}
+              {isGm && amPlayer && (
+                <button onClick={() => useRoomStore.setState({ viewAsPlayer: !viewAsPlayer })} className="cctv-btn">
+                  👀 {viewAsPlayer ? '게임마스터 화면으로' : '플레이어 화면으로'}
+                </button>
+              )}
+              <button onClick={() => setIntro(true)} className="cctv-btn">
+                🎬 인트로 다시 보기
               </button>
-            )}
-            {isGm && amPlayer && (
-              <button onClick={() => useRoomStore.setState({ viewAsPlayer: !viewAsPlayer })} className="cctv-btn">
-                👀 {viewAsPlayer ? '게임마스터 화면으로' : '플레이어 화면으로'}
+              <button disabled={busy} onClick={() => run('개발자 모드를 껐습니다', lock)} className="cctv-btn">
+                🔒 개발자 모드 끄기
               </button>
-            )}
-            <button onClick={() => setIntro(true)} className="cctv-btn">
-              🎬 인트로 다시 보기
-            </button>
-            <button disabled={busy} onClick={() => run('개발자 모드를 껐습니다', lock)} className="cctv-btn">
-              🔒 개발자 모드 끄기
-            </button>
-          </div>
-          {busy && <p className="cctv-amber">진행 중...</p>}
-          {msg && <p className={msg.startsWith('✗') ? 'cctv-red' : ''}>{msg}</p>}
-        </section>
+            </div>
+            {busy && <p className="cctv-amber">진행 중...</p>}
+            {msg && <p className={msg.startsWith('✗') ? 'cctv-red' : ''}>{msg}</p>}
+          </section>
+        </div>
       )}
     </>
   )
