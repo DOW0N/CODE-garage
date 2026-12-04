@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import confetti from 'canvas-confetti'
 import { sounds } from '../lib/sound'
 import { withNames } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
-import { CARD_PRICES, GRADES, MAX_S_PER_PLAYER, type Grade } from '../types/card'
+import { CARD_PRICES, GRADES, MAX_S_PER_PLAYER, type Grade, type MyCard } from '../types/card'
 import Chip from './Chip'
 import ChipCounter from './ChipCounter'
 
@@ -40,11 +42,28 @@ export default function CardShop() {
     return true
   }
 
+  const [reveal, setReveal] = useState<MyCard | null>(null) // S카드를 산 직후 화면 가득 공개
+  const waitingS = useRef(false) // S카드를 샀고, 새 카드가 화면 데이터에 도착하기를 기다리는 중
+  // 구매 직후의 갱신이 늦게 올 수 있으므로, 새 S카드가 목록에 나타나는 순간 공개한다
+  useEffect(() => {
+    if (!waitingS.current) return
+    const card = myCards.find((c) => c.grade === 'S' && !seenCards.current.has(c.card_id))
+    if (!card) return
+    waitingS.current = false
+    seenCards.current.add(card.card_id) // 목록에서는 다시 뒤집지 않는다
+    setReveal(card)
+    const gold = ['#f8dc86', '#e8b84a', '#d4a017', '#ffffff']
+    setTimeout(() => confetti({ particleCount: 150, spread: 360, startVelocity: 35, colors: gold, origin: { x: 0.5, y: 0.45 } }), 700)
+    setTimeout(() => confetti({ particleCount: 80, spread: 70, angle: 60, colors: gold, origin: { x: 0, y: 0.8 } }), 1000)
+    setTimeout(() => confetti({ particleCount: 80, spread: 70, angle: 120, colors: gold, origin: { x: 1, y: 0.8 } }), 1000)
+  }, [myCards])
   const buy = async (grade: Grade) => {
     setBusy(true)
+    if (grade === 'S') waitingS.current = true
     const err = await buyCard(grade)
     setError(err)
-    if (!err) sounds.card()
+    if (err) waitingS.current = false
+    else sounds.card(grade)
     setBusy(false)
   }
 
@@ -66,7 +85,7 @@ export default function CardShop() {
               key={g}
               disabled={busy || !betting || soldOut || limitReached || myChips < CARD_PRICES[g]}
               onClick={() => buy(g)}
-              className="paper p-2 text-center disabled:opacity-45 active:scale-95 transition"
+              className={`paper paper-${g} p-2 text-center disabled:opacity-45 active:scale-95 transition`}
             >
               <span className={`stamp grade-${g}`}>LEVEL {g}</span>
               <div className="font-title text-lg mt-1">{g}등급</div>
@@ -87,7 +106,10 @@ export default function CardShop() {
       <h3 className="font-bold text-sm muted">내 카드 {myCards.length}장 · 나만 볼 수 있음</h3>
       <ul className="space-y-2">
         {myCards.map((c) => (
-          <li key={c.card_id} className={`paper p-3 text-sm relative ${isNew(c.card_id) ? 'anim-card-in' : ''}`}>
+          <li
+            key={c.card_id}
+            className={`paper paper-${c.grade} p-3 text-sm relative ${c.grade !== 'B' ? 'shine' : ''} ${isNew(c.card_id) ? 'anim-card-in' : ''}`}
+          >
             <span className={`stamp grade-${c.grade} absolute top-2 right-2`}>{STAMPS[c.grade]}</span>
             <p className={`font-bold text-xs grade-${c.grade}`}>LEVEL {c.grade}</p>
             <p className="font-title text-base">{c.title}</p>
@@ -127,6 +149,26 @@ export default function CardShop() {
           </li>
         ))}
       </ul>
+      {reveal &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-label="S등급 카드 공개"
+            onClick={() => setReveal(null)}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 p-6 bg-black/80 overflow-hidden"
+          >
+            <div className="s-rays absolute w-[160vmax] h-[160vmax]" aria-hidden="true" />
+            <p className="font-title text-3xl text-[#f8dc86] drop-shadow-[0_0_12px_#e8b84a] relative">🏆 TOP SECRET 입수!</p>
+            <div className="paper paper-S shine anim-s-reveal relative w-full max-w-xs p-4 text-sm">
+              <span className="stamp grade-S absolute top-2 right-2">{STAMPS.S}</span>
+              <p className="font-bold text-xs grade-S">LEVEL S</p>
+              <p className="font-title text-lg">{reveal.title}</p>
+              <p className="mt-2 leading-relaxed text-base">{withNames(reveal.body)}</p>
+            </div>
+            <p className="text-white/70 text-sm relative">화면을 누르면 닫힙니다</p>
+          </div>,
+          document.body,
+        )}
     </section>
   )
 }

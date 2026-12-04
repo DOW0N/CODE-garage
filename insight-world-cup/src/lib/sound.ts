@@ -88,10 +88,22 @@ export const sounds = {
     tone(1800, 0, 0.08, 'triangle', 0.15)
     tone(2400, 0.06, 0.1, 'triangle', 0.12)
   },
-  card: () => {
+  // 카드 구매: B 도장 쾅 / A + 반짝 소리 / S 팡파르 + 쿵
+  card: (grade: 'S' | 'A' | 'B' = 'B') => {
     tone(300, 0, 0.12, 'sawtooth', 0.05, 120)
-    tone(180, 0.15, 0.12, 'square', 0.12) // 도장 쾅
-    vibrate(40)
+    if (grade === 'B') {
+      tone(180, 0.15, 0.12, 'square', 0.12) // 도장 쾅
+      vibrate(40)
+    } else if (grade === 'A') {
+      ;[1568, 2093].forEach((f, i) => tone(f, 0.12 + i * 0.08, 0.25, 'triangle', 0.12))
+      tone(180, 0.55, 0.12, 'square', 0.12)
+      vibrate([40, 40, 40])
+    } else {
+      tone(90, 0, 0.6, 'sine', 0.3, 50) // 쿵
+      ;[523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.2 + i * 0.12, 0.45, 'triangle', 0.18))
+      tone(180, 1.1, 0.15, 'square', 0.15) // 도장 쾅
+      vibrate([80, 60, 80, 60, 250])
+    }
   },
   champion: () => {
     crowd(0, 3.5, 0.35)

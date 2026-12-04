@@ -43,7 +43,7 @@ export default function Chat() {
               </span>{' '}
               {m.card_grade ? (
                 // 공유된 카드: 서버가 보증한 진짜 정보
-                <span className="paper block mt-1 p-2 text-xs">
+                <span className={`paper paper-${m.card_grade} block mt-1 p-2 text-xs`}>
                   <span className={`font-bold grade-${m.card_grade}`}>
                     🔏 인증된 카드 · LEVEL {m.card_grade} · {m.card_title}
                   </span>
