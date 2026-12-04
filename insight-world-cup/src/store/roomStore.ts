@@ -44,6 +44,10 @@ interface RoomState {
 let channel: RealtimeChannel | null = null
 let signIn: Promise<string> | null = null // 로그인을 한 번만 하도록 기억해 둔다
 let refreshSeq = 0
+// 마지막으로 들어간 방: 앱이 꺼지거나 새로고침돼도 다시 열면 그 방으로 돌아간다
+// (개발 중에는 탭마다 다른 플레이어라 탭별 저장소, 배포판은 기기에 저장)
+const roomMemory = import.meta.env.DEV ? sessionStorage : localStorage
+const ROOM_KEY = 'iwc-room'
 
 export const useRoomStore = create<RoomState>((set, get) => {
   // 서버에서 방, 플레이어 목록, 내 카드, 남은 카드 수를 다시 읽는다
@@ -129,7 +133,9 @@ export const useRoomStore = create<RoomState>((set, get) => {
     const loaded = ((recent ?? []) as Message[]).reverse()
     set({ messages: [...loaded, ...get().messages.filter((m) => !loaded.some((l) => l.id === m.id))] })
     await refresh(roomId)
-    return get().room ? null : '방 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
+    if (!get().room) return '방 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
+    roomMemory.setItem(ROOM_KEY, roomId)
+    return null
   }
 
   // 휴대폰 화면이 꺼진 동안에는 실시간 알림이 끊기므로, 다시 켜지거나 인터넷이 다시 연결되면 최신 상태를 읽는다
@@ -166,6 +172,9 @@ export const useRoomStore = create<RoomState>((set, get) => {
         return anon.user!.id
       })()
       set({ userId: await signIn })
+      // 들어가 있던 방이 있으면 다시 연결 (방이 지워졌거나 더 이상 멤버가 아니면 잊는다)
+      const last = roomMemory.getItem(ROOM_KEY)
+      if (last && !get().room && (await enter(last))) roomMemory.removeItem(ROOM_KEY)
     },
 
     createRoom: async () => {
@@ -184,6 +193,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
       const room = get().room
       if (!room) return
       await supabase.rpc('leave_room', { p_room: room.id })
+      roomMemory.removeItem(ROOM_KEY)
       if (channel) await supabase.removeChannel(channel)
       channel = null
       set({ room: null, players: [], messages: [], myCards: [], matches: [], myBets: [], myPrediction: null, myPenalties: [], ranking: [] })
