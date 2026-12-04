@@ -1,0 +1,493 @@
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "@fontsource/black-han-sans";
+@import "tailwindcss";
+
+/* 색상은 메인 포스터 기준: 남색 + 금색. 배경은 경기장 잔디 (밤 / 낮 선택) */
+:root,
+:root[data-theme="night"] {
+  --grass-1: #0c4a24;
+  --grass-2: #115d2e;
+  --vignette: rgba(5, 12, 30, 0.85);
+  --floodlight: rgba(215, 255, 220, 0.2);
+  --chalk: rgba(255, 255, 255, 0.11);
+  --panel: rgba(11, 20, 44, 0.9);
+  --panel-line: rgba(232, 184, 74, 0.35);
+  --text: #f3efe4;
+  --muted: #a3aec4;
+  --gold: #e8b84a;
+  --gold-2: #f8dc86;
+  --field: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.13);
+  --win: #f8dc86;
+  --bet: #1f8a4c;
+  --whisper: #c9a7ff;
+  --danger: #ff7a7a;
+}
+
+:root[data-theme="day"] {
+  --grass-1: #389a33;
+  --grass-2: #48b241;
+  --vignette: rgba(8, 60, 12, 0.3);
+  --floodlight: rgba(255, 255, 225, 0.4);
+  --chalk: rgba(255, 255, 255, 0.4);
+  --panel: rgba(255, 255, 255, 0.93);
+  --panel-line: rgba(184, 134, 11, 0.45);
+  --text: #17223d;
+  --muted: #5a6680;
+  --gold: #b07d0a;
+  --gold-2: #d9a520;
+  --field: rgba(23, 34, 61, 0.06);
+  --line: rgba(23, 34, 61, 0.14);
+  --win: #9a6c00;
+  --bet: #1d7a44;
+  --whisper: #7a3fd1;
+  --danger: #d23b3b;
+}
+
+html {
+  color-scheme: dark;
+}
+:root[data-theme="day"] {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  color: var(--text);
+  /* 경기장: 양쪽 조명 + 가장자리 그림자 + 센터서클·하프라인 + 잔디 결 + 깎은 줄무늬 */
+  background:
+    radial-gradient(ellipse 60% 45% at 8% -5%, var(--floodlight), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 92% -5%, var(--floodlight), transparent 70%),
+    radial-gradient(ellipse at 50% 40%, transparent 45%, var(--vignette) 100%),
+    radial-gradient(circle at 50% 50%, var(--chalk) 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 50%, transparent 0 94px, var(--chalk) 95px 98px, transparent 99px),
+    linear-gradient(to bottom, transparent calc(50% - 1.5px), var(--chalk) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.25 0 0 0 0 0.05 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, var(--grass-1) 0 64px, var(--grass-2) 64px 128px);
+  background-attachment: fixed;
+}
+
+.font-title {
+  font-family: "Black Han Sans", "Pretendard Variable", sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* 전광판 같은 반투명 판 */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+}
+
+.muted {
+  color: var(--muted);
+}
+.gold {
+  color: var(--gold);
+}
+
+.btn {
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-weight: 700;
+  transition: transform 0.08s, opacity 0.15s;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.4;
+}
+.btn-gold {
+  background: linear-gradient(180deg, var(--gold-2), var(--gold));
+  color: #1d1505;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+.btn-bet {
+  background: var(--bet);
+  color: #fff;
+}
+.btn-ghost {
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.input {
+  width: 100%;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: var(--text);
+}
+.input:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* 정보 카드: 포스터의 낡은 종이 서류 */
+.paper {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.35), transparent 40%),
+    linear-gradient(180deg, #f1e4c3, #e3d1a6);
+  color: #3a2e1c;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.stamp {
+  display: inline-block;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  padding: 0 6px;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  transform: rotate(-6deg);
+}
+.grade-S {
+  color: #7a5200;
+}
+.grade-A {
+  color: #3f4a58;
+}
+.grade-B {
+  color: #6b3414;
+}
+/* 등급별 메달 색: S 금 · A 은 · B 동 */
+.paper-S {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.55), transparent 40%),
+    linear-gradient(135deg, #fff1b8, #f2c94c 35%, #d4a017 65%, #f7dc6f);
+  color: #3d2a00;
+  box-shadow: 0 0 0 1px #b8860b, 0 2px 12px rgba(212, 160, 23, 0.55);
+}
+.paper-A {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.6), transparent 40%),
+    linear-gradient(135deg, #f7f9fb, #cfd6de 40%, #a9b3bf 70%, #e4e9ee);
+  color: #252c35;
+  box-shadow: 0 0 0 1px #8a95a3, 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.paper-B {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.35), transparent 40%),
+    linear-gradient(135deg, #f0c9a0, #d08c54 40%, #b06a32 70%, #dfa676);
+  color: #3a1d08;
+  box-shadow: 0 0 0 1px #8b4f22, 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+/* 금·은 카드 위로 빛이 한 번 지나간다 (S는 계속 반짝) */
+.shine {
+  overflow: hidden;
+}
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: shine 1.2s ease-in-out 0.6s both;
+  pointer-events: none;
+}
+.paper-S.shine::after {
+  animation: shine 2.4s ease-in-out 0.6s infinite;
+}
+@keyframes shine {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* 패널티 카드 */
+.ref-card {
+  display: inline-block;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.ref-yellow {
+  background: #ffd43b;
+}
+.ref-red {
+  background: #f03e3e;
+}
+
+/* 경기 종료 연출 */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-fade-in {
+  animation: fade-in 0.6s ease-out 0.2s both;
+}
+@keyframes ball-shot {
+  0% {
+    transform: translate(-150px, 260px) scale(1.6) rotate(0deg);
+  }
+  70% {
+    transform: translate(18px, 6px) scale(0.85) rotate(600deg);
+  }
+  100% {
+    transform: translate(0, 0) scale(0.75) rotate(720deg);
+  }
+}
+.anim-ball-shot {
+  animation: ball-shot 1.5s cubic-bezier(0.2, 0.75, 0.3, 1) 2.5s both;
+}
+@keyframes net-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: scale(1.06, 1.04) translateY(4px);
+  }
+  55% {
+    transform: scale(0.98);
+  }
+}
+.anim-net-shake {
+  animation: net-shake 0.7s ease-out 3.9s both;
+}
+@keyframes goal-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.anim-goal-pop {
+  animation: goal-pop 0.6s ease-out 4.1s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-in,
+  .anim-ball-shot,
+  .anim-net-shake,
+  .anim-goal-pop {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}
+
+/* 칩 증감 숫자가 떠오른다 */
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+.anim-float-up {
+  animation: float-up 1.6s ease-out both;
+}
+
+/* 새로 산 카드: 뒤집히며 등장하고 도장이 쾅 */
+@keyframes card-in {
+  0% {
+    transform: perspective(600px) rotateY(90deg);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+.anim-card-in {
+  animation: card-in 0.6s ease-out both;
+}
+@keyframes stamp-slam {
+  0% {
+    transform: scale(3) rotate(-20deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.9) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-6deg);
+  }
+}
+.anim-card-in .stamp {
+  animation: stamp-slam 0.4s ease-in 0.55s both;
+}
+
+/* S카드 공개: 금색 카드가 회전하며 다가오고 빛이 퍼진다 */
+@keyframes s-reveal {
+  0% {
+    transform: perspective(800px) rotateY(720deg) scale(0.2);
+    opacity: 0;
+  }
+  60% {
+    transform: perspective(800px) rotateY(0) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.anim-s-reveal {
+  animation: s-reveal 1.1s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+.anim-s-reveal .stamp {
+  animation: stamp-slam 0.4s ease-in 1.1s both;
+}
+@keyframes rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.s-rays {
+  background: repeating-conic-gradient(rgba(248, 220, 134, 0.35) 0 10deg, transparent 10deg 20deg);
+  animation: rays 8s linear infinite;
+  mask-image: radial-gradient(circle, #000 20%, transparent 65%);
+}
+
+/* 라운드 시작 글씨가 지나간다 */
+@keyframes splash {
+  0% {
+    opacity: 0;
+    transform: translateX(60px) scale(0.9);
+  }
+  20%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+.anim-splash {
+  animation: splash 2s ease-in-out both;
+}
+
+/* 시상대 */
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.anim-rise {
+  transform-origin: bottom;
+  animation: rise 0.8s ease-out both;
+}
+
+/* 이변 */
+.upset {
+  color: #ff5a5a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-float-up,
+  .anim-card-in,
+  .anim-card-in .stamp,
+  .anim-s-reveal,
+  .anim-s-reveal .stamp,
+  .shine::after,
+  .s-rays,
+  .anim-splash,
+  .anim-rise {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}
+
+/* ===== 게임마스터 상황실: 검은 화면의 CCTV 통제실 ===== */
+.cctv {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid #1d3b27;
+  background: radial-gradient(ellipse at center, #07140b 0%, #020503 75%);
+  color: #7dffa8;
+  font-family: ui-monospace, "D2Coding", "SFMono-Regular", Menlo, Consolas, monospace;
+  text-shadow: 0 0 6px rgba(80, 255, 140, 0.45);
+  padding: 0.75rem;
+  animation: cctv-flicker 6s infinite;
+}
+/* 주사선 + 가장자리 어둡게 */
+.cctv::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.28) 2px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+.cctv-dim { color: #3f9a62; text-shadow: none; }
+.cctv-red { color: #ff4d4d; text-shadow: 0 0 6px rgba(255, 60, 60, 0.6); }
+.cctv-amber { color: #ffc24d; text-shadow: 0 0 6px rgba(255, 190, 60, 0.45); }
+.cctv-btn {
+  border: 1px solid #2f6b44;
+  border-radius: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  color: #7dffa8;
+  background: #04110a;
+}
+.cctv-btn:focus-visible { outline: 2px solid #7dffa8; outline-offset: 2px; }
+/* 플레이어 한 명 = 카메라 화면 하나 (네 모서리 표시) */
+.cctv-cam {
+  position: relative;
+  border: 1px solid #16301f;
+  background: rgba(10, 40, 20, 0.25);
+  padding: 0.5rem 0.6rem;
+}
+.cctv-cam::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  background:
+    linear-gradient(#7dffa8, #7dffa8) top left / 10px 1px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) top left / 1px 10px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) top right / 10px 1px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) top right / 1px 10px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) bottom left / 10px 1px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) bottom left / 1px 10px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) bottom right / 10px 1px no-repeat,
+    linear-gradient(#7dffa8, #7dffa8) bottom right / 1px 10px no-repeat;
+  opacity: 0.6;
+}
+.cctv-rec { animation: cctv-blink 1.2s steps(2, start) infinite; }
+@keyframes cctv-blink { to { visibility: hidden; } }
+@keyframes cctv-flicker {
+  0%, 96%, 100% { opacity: 1; }
+  97% { opacity: 0.86; }
+  98% { opacity: 1; }
+  99% { opacity: 0.92; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cctv, .cctv-rec { animation: none; }
+}
