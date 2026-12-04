@@ -27,7 +27,7 @@ interface RoomState {
   createRoom: () => Promise<string | null> // 실패하면 오류 메시지
   joinRoom: (code: string, nickname: string) => Promise<string | null>
   leaveRoom: () => Promise<void>
-  startGame: () => Promise<string | null>
+  startGame: (size: 16 | 32) => Promise<string | null>
   sendMessage: (body: string, toId: string | null) => Promise<string | null> // toId 가 있으면 귓속말
   shareCard: (cardId: string, toId: string) => Promise<string | null> // 내 카드를 귓속말로 인증 공유
   buyCard: (grade: Grade) => Promise<string | null>
@@ -56,7 +56,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
     // 여러 번 겹쳐 읽을 때, 늦게 도착한 옛날 결과가 최신 결과를 덮어쓰지 않도록 마지막 요청만 반영한다
     const seq = ++refreshSeq
     const [{ data: room }, { data: players }, { data: chips }, { data: cards }, { data: stock }, { data: matches }, { data: bets }, { data: prediction }, { data: penalties }, { data: ranking }, { data: titles }, { data: score }] = await Promise.all([
-      supabase.from('rooms').select('id, code, gm_id, phase, round, stage, deadline, notice, paused_left, next_room').eq('id', roomId).single(),
+      supabase.from('rooms').select('id, code, gm_id, phase, round, stage, deadline, notice, paused_left, next_room, teams').eq('id', roomId).single(),
       supabase.from('room_players').select('user_id, nickname').eq('room_id', roomId).order('joined_at'),
       supabase.from('player_chips').select('chips').eq('room_id', roomId).maybeSingle(),
       supabase.from('room_cards').select('card_id, body, cards(grade, title)').eq('room_id', roomId).order('acquired_at'),
@@ -199,10 +199,10 @@ export const useRoomStore = create<RoomState>((set, get) => {
       set({ room: null, players: [], messages: [], myCards: [], matches: [], myBets: [], myPrediction: null, myPenalties: [], ranking: [] })
     },
 
-    startGame: async () => {
+    startGame: async (size) => {
       const room = get().room
       if (!room) return null
-      const { error } = await supabase.rpc('start_game', { p_room: room.id })
+      const { error } = await supabase.rpc('start_game', { p_room: room.id, p_size: size })
       return error ? error.message : null
     },
 

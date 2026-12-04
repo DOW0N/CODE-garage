@@ -1,4 +1,4 @@
-# 한 판 전체 시뮬레이션: REFUND=1 CAP=3 python3 tools/fullgame_sim.py <판 수> <예측 변경 비용> tier
+# 한 판 전체 시뮬레이션: [SIZE=16] REFUND=1 CAP=3 python3 tools/fullgame_sim.py <판 수> <예측 변경 비용> tier
 # REFUND=1 은 점수에 카드값을 포함(025 규칙). 성향별 1등 확률·칩·카드 판매량을 출력한다.
 # 서버 규칙을 흉내 낸 한 판 전체 시뮬레이션 (6명, 성향별 플레이어)
 import random, math, sys, statistics as st
@@ -9,7 +9,7 @@ NV=dict(P); NV['ENG']+=2; NV['GER']+=2; NV['ITA']+=3
 PRICE=dict(S=12,A=6,B=3)
 import os
 CAP=int(os.environ.get('CAP','3')); PS=float(os.environ.get('PS','1')); REFUND=float(os.environ.get('REFUND','0'))
-MP=float(os.environ.get('MP','2')); CH=float(os.environ.get('CH','50')); TH=float(os.environ.get('TH','25'))
+MP=float(os.environ.get('MP','2')); SIZE=int(os.environ.get('SIZE','32')); CH=float(os.environ.get('CH','50')); TH=float(os.environ.get('TH','25'))
 PRICE={k:max(1,round(v*PS)) for k,v in PRICE.items()}
 def pois(l):
     L=math.exp(-l);k=0;p=1
@@ -29,7 +29,7 @@ def play(npl=6):
     pl=[dict(t=LINEUP[i%len(LINEUP)],chips=50.0,know={},cards=Counter(),pred=None,early=[True,True],minc=50,pen=0,spentc=0,betin=0,betout=0) for i in range(npl)]
     def learn(p,teams,noise):
         for c in teams: p['know'][c]=S[c]+random.uniform(-noise,noise)
-    for p in pl: learn(p,[random.choice(ORDER)],2)  # 시작 B카드 1장
+    for p in pl: learn(p,[random.choice(ORDER)],2)  # 시작 B카드 1장 (16강이면 대회에 없는 팀일 수도 있지만 영향 작음)
     E=lambda p,c:p['know'].get(c,NV[c])
     total=dict(S=5,A=2*npl,B=3*npl); sold=Counter(); soldout=Counter()
     def released(g,r):
@@ -116,9 +116,13 @@ def play(npl=6):
             cur=n
         return cur[0], max(L,key=lambda c:E(p,c))
     cur_bracket=ORDER[:]
-    # 32강
+    # 32강 (SIZE=16 이면 건너뛰고 무작위 16팀으로 16강부터, 예측은 16강 첫 라운드 전에)
     w32=[]
-    for r in range(1,5):
+    if SIZE==16:
+        w32=random.sample(ORDER,16); alive.intersection_update(w32); cur_bracket=w32[:]
+        for p in pl:
+            if p['t']!='소극파' or random.random()<.7: p['pred']=list(predict(p)); p['first']=list(p['pred'])
+    for r in (range(1,5) if SIZE==32 else []):
         ms=[(ORDER[2*k],ORDER[2*k+1]) for k in range((r-1)*4,r*4)]
         w=play_round(ms,r); w32+=w
         for (a,b),x in zip(ms,w): alive.discard(b if x==a else a)

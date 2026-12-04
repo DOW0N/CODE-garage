@@ -9,7 +9,7 @@ import RoundSplash from './RoundSplash'
 import GoalCelebration from './GoalCelebration'
 import Jersey from './Jersey'
 import { MAX_BET_PER_WINDOW, chip, settledChips, type Bet } from '../types/bet'
-import { LAST_ROUND, STAGE_NAMES, type Match } from '../types/match'
+import { LAST_ROUND, STAGE_NAMES, roundOffset, type Match } from '../types/match'
 import { PREDICTION_POINTS } from '../types/prediction'
 
 function Team({ code, bold }: { code: string; bold: boolean }) {
@@ -218,7 +218,7 @@ export default function MatchBoard() {
     if (room.stage === 'pre') {
       // 라운드 시작 화면 2초 (처음 열었을 때는 1라운드가 막 시작된 경우만)
       const fresh = room.deadline && Date.parse(room.deadline) - Date.now() > 290_000
-      if (!first || (room.round === 1 && fresh)) {
+      if (!first || (room.round === 1 + roundOffset(room) && fresh)) {
         setSplashUntil(Date.now() + 2000)
         sounds.whistle()
       }
@@ -266,7 +266,13 @@ export default function MatchBoard() {
   return (
     <section className="panel space-y-3">
       {celebration}
-      {now < splashUntil && current[0] && <RoundSplash round={room.round} stageName={STAGE_NAMES[current[0].stage]} />}
+      {now < splashUntil && current[0] && (
+        <RoundSplash
+          round={room.round - roundOffset(room)}
+          stageName={STAGE_NAMES[current[0].stage]}
+          restock={room.round === 7 || (room.round === 5 && !roundOffset(room))}
+        />
+      )}
       {room.stage === 'done' ? (
         <div className="space-y-2">
           <img src="/mascot.png" alt="" className="w-20 h-20 mx-auto rounded-full ring-4 ring-[var(--gold)] shadow-lg" />
@@ -379,7 +385,7 @@ export default function MatchBoard() {
           <div className="flex justify-between items-center">
             <div>
               <h2 className="font-title text-2xl">
-                <span className="gold">{room.round}R</span> · {current[0] && STAGE_NAMES[current[0].stage]}
+                <span className="gold">{room.round - roundOffset(room)}R</span> · {current[0] && STAGE_NAMES[current[0].stage]}
               </h2>
               {myScore && !isGm && (
                 <p className="text-xs font-bold">

@@ -19,4 +19,5 @@ export interface Room {
   notice: string | null // 게임마스터 전체 공지
   paused_left: string | null // 일시정지 중이면 남은 시간 (예: '00:03:12')
   next_room: string | null // 같은 멤버로 다시 할 때 새 방
+  teams: string[] // 이번 대회 팀 (2팀씩 첫 경기). 32강 32팀 / 16강 16팀
 }

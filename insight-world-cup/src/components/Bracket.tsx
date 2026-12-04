@@ -14,7 +14,7 @@ const STAGES: [Stage, number][] = [
 
 // 대진표: 경기가 진행될수록 승리팀이 올라간다. 내가 예측한 우승국은 금색, 3위는 동색으로 표시
 export default function Bracket() {
-  const { matches, myPrediction } = useRoomStore()
+  const { room, matches, myPrediction } = useRoomStore()
   const mark = (code: string) =>
     code === myPrediction?.champion ? 'ring-2 ring-[var(--gold)]' : code === myPrediction?.third ? 'ring-2 ring-[#cd7f32]' : ''
 
@@ -36,7 +36,7 @@ export default function Bracket() {
           <span className="inline-block w-3 h-3 rounded-sm ring-2 ring-[#cd7f32] align-middle mx-1" />내 3위 예측
         </p>
       )}
-      {STAGES.map(([stage, count]) => {
+      {STAGES.filter(([stage]) => stage !== 'R32' || room?.teams.length !== 16).map(([stage, count]) => {
         const list = matches.filter((m) => m.stage === stage)
         return (
           <div key={stage}>

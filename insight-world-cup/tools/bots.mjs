@@ -34,8 +34,8 @@ function readCard(body, know) {
   if ((m = body.match(/더 높은 팀은 ([A-Z]{3})/))) bump(m[1], 2)
   if ((m = body.match(/가장 높은 팀: ([A-Z]{3})/))) bump(m[1], 3)
   if ((m = body.match(/명성보다 실제 전력이 높은 팀: ([A-Z]{3})/))) bump(m[1], 4)
-  if ((m = body.match(/([A-Z]{3})의 실제 전력 순위: (\d+)~/))) bump(m[1], [6, 2, -2, -6][(m[2] - 1) / 8])
-  if ((m = body.match(/([A-Z]{3})는 실제 전력 상위 16개국 안에 (듭니다|들지)/))) bump(m[1], m[2] === '듭니다' ? 2 : -3)
+  if ((m = body.match(/([A-Z]{3})의 실제 전력 순위: (\d+)~.*\((\d+)개국 중\)/))) bump(m[1], [6, 2, -2, -6][(m[2] - 1) / (m[3] / 4)])
+  if ((m = body.match(/([A-Z]{3})는 실제 전력 상위 \d+개국 안에 (듭니다|들지)/))) bump(m[1], m[2] === '듭니다' ? 2 : -3)
   if ((m = body.match(/([A-Z]{3})의 이번 대회 컨디션: (좋음|나쁨)/))) bump(m[1], m[2] === '좋음' ? 3 : -3)
   if ((m = body.match(/(?:좋은 팀|더 좋은 팀): ([A-Z]{3})/))) bump(m[1], 3)
   if ((m = body.match(/나쁜 팀: ([A-Z]{3})/))) bump(m[1], -3)
@@ -109,9 +109,9 @@ async function act(bot, room) {
   // 3) 예측: 16강 전에 한 번, 4강 전에 탈락했으면 바꾸기
   const all = (await sb.from('matches').select('home, away, winner').eq('room_id', roomId)).data ?? []
   const out = new Set(all.filter((m) => m.winner).map((m) => (m.winner === m.home ? m.away : m.home)))
-  const alive = Object.keys(FAME).filter((c) => !out.has(c)).sort((a, b) => est(bot, b) - est(bot, a))
+  const alive = room.teams.filter((c) => !out.has(c)).sort((a, b) => est(bot, b) - est(bot, a))
   const mine = (await sb.from('predictions').select('champion, third').eq('room_id', roomId).maybeSingle()).data
-  if (room.round <= 4 && !mine && (type.name !== '소극파' || Math.random() < 0.7)) {
+  if (room.round <= (room.teams.length === 16 ? 5 : 4) && !mine && (type.name !== '소극파' || Math.random() < 0.7)) {
     const { error } = await sb.rpc('set_prediction', { p_room: roomId, p_champion: alive[0], p_third: alive[1] })
     if (!error) say(bot, `예측: 우승 ${alive[0]}, 3위 ${alive[1]}`)
   }
@@ -140,7 +140,7 @@ console.log(`\n봇 ${bots.length}명 준비 완료. 앱에서 게임마스터가
 const { sb: first, roomId } = bots[0]
 let last = ''
 for (;;) {
-  const room = (await first.from('rooms').select('round, stage, phase, deadline, paused_left').eq('id', roomId).single()).data
+  const room = (await first.from('rooms').select('round, stage, phase, deadline, paused_left, teams').eq('id', roomId).single()).data
   if (!room) break
   const now = `${room.round}R ${room.stage}`
   if (room.phase === 'playing' && now !== last) console.log(`── ${now} ──`)
