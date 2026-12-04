@@ -178,7 +178,7 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
 
 // 경기 화면: 라운드, 배팅 남은 시간, 이번 라운드 경기, 지난 결과, 대회가 끝나면 최종 순위
 export default function MatchBoard() {
-  const { userId, room, matches, myBets, myPenalties, myScore, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom } =
+  const { userId, room, matches, myBets, myPenalties, myScore, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom, viewAsPlayer } =
     useRoomStore()
   const [noticeText, setNoticeText] = useState('')
   const [splashUntil, setSplashUntil] = useState(0)
@@ -233,7 +233,7 @@ export default function MatchBoard() {
   }, [timed, paused, left, now, advance])
 
   if (!room) return null
-  const isGm = room.gm_id === userId
+  const isGm = room.gm_id === userId && !viewAsPlayer
   const current = matches.filter((m) => m.game_round === room.round)
   const past = matches.filter((m) => room.stage === 'done' || m.game_round < room.round).reverse()
   const betting = (room.stage === 'pre' || room.stage === 'half') && !isGm && left > 0

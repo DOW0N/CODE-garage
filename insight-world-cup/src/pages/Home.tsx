@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { supabase } from '../lib/supabase'
 import { useRoomStore } from '../store/roomStore'
 
 // 시작 화면(포스터) → 참가 화면(방 코드 + 닉네임 / 게임마스터 방 만들기)
@@ -9,6 +10,28 @@ export default function Home() {
   const [nickname, setNickname] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // 개발자 모드: 포스터의 축구공을 빠르게 5번 누르면 마스터 코드 입력창
+  const taps = useRef<number[]>([])
+  const [devOpen, setDevOpen] = useState(false)
+  const [devCode, setDevCode] = useState('')
+  const [devMsg, setDevMsg] = useState<string | null>(null)
+  const tapBall = () => {
+    const now = Date.now()
+    taps.current = [...taps.current.filter((t) => now - t < 3000), now]
+    if (taps.current.length >= 5) {
+      taps.current = []
+      setDevMsg(null)
+      setDevOpen(true)
+    }
+  }
+  const unlock = async () => {
+    const { data, error } = await supabase.rpc('dev_unlock', { p_code: devCode })
+    setDevCode('')
+    if (error) return setDevMsg(error.message)
+    if (!data) return setDevMsg('코드가 맞지 않습니다.')
+    useRoomStore.setState({ isDev: true })
+    setDevOpen(false)
+  }
 
   const run = async (action: () => Promise<string | null>) => {
     setBusy(true)
@@ -22,7 +45,37 @@ export default function Home() {
         <div className="relative w-full max-w-md">
           <img src="/poster.jpg" alt="Insight World Cup 포스터" className="w-full" />
           <span className="poster-glint" aria-hidden="true" />
+          {/* 포스터 속 축구공 자리 (WORLD CUP 글자 아래) */}
+          <button
+            onClick={tapBall}
+            tabIndex={-1}
+            aria-label="축구공"
+            className="absolute left-[50.3%] top-[74.7%] w-[13%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full"
+          />
         </div>
+        {devOpen && (
+          <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" role="dialog" aria-label="개발자 모드">
+            <form
+              className="cctv w-full max-w-xs space-y-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                unlock()
+              }}
+            >
+              <p className="font-bold">🛠 마스터 코드</p>
+              <input type="password" autoFocus className="input" value={devCode} onChange={(e) => setDevCode(e.target.value)} />
+              {devMsg && <p className="cctv-red">{devMsg}</p>}
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setDevOpen(false)} className="cctv-btn flex-1">
+                  닫기
+                </button>
+                <button disabled={!devCode} className="cctv-btn flex-1">
+                  확인
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
         <div className="sticky bottom-0 w-full max-w-md p-4 bg-gradient-to-t from-[#0b1430] via-[#0b1430]/90 to-transparent">
           <button onClick={() => setStarted(true)} className="btn btn-gold w-full text-lg font-title">
             게임 시작하기

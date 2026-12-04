@@ -21,6 +21,8 @@ interface RoomState {
   myPrediction: Prediction | null // 내 최종 예측
   myPenalties: Penalty[] // 내 패널티 기록
   myScore: MyScore | null // 경기 중 내 점수와 순위
+  isDev: boolean // 개발자 모드 (서버에 마스터 코드로 등록된 기기)
+  viewAsPlayer: boolean // 개발자 모드: 게임마스터가 플레이어 화면으로 보기
   ranking: RankRow[] // 최종 순위 (대회가 끝난 뒤에만)
   titles: FinalTitle[] // 엔딩 칭호 (대회가 끝난 뒤에만)
   init: () => Promise<void> // 앱 시작 시 익명 로그인
@@ -160,6 +162,8 @@ export const useRoomStore = create<RoomState>((set, get) => {
     myPrediction: null,
     myPenalties: [],
     myScore: null,
+    isDev: false,
+    viewAsPlayer: false,
     ranking: [],
     titles: [],
 
@@ -172,6 +176,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
         return anon.user!.id
       })()
       set({ userId: await signIn })
+      supabase.rpc('is_dev').then(({ data }) => set({ isDev: data === true }))
       // 들어가 있던 방이 있으면 다시 연결 (방이 지워졌거나 더 이상 멤버가 아니면 잊는다)
       const last = roomMemory.getItem(ROOM_KEY)
       if (last && !get().room && (await enter(last))) roomMemory.removeItem(ROOM_KEY)
@@ -196,7 +201,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
       roomMemory.removeItem(ROOM_KEY)
       if (channel) await supabase.removeChannel(channel)
       channel = null
-      set({ room: null, players: [], messages: [], myCards: [], matches: [], myBets: [], myPrediction: null, myPenalties: [], ranking: [] })
+      set({ viewAsPlayer: false, room: null, players: [], messages: [], myCards: [], matches: [], myBets: [], myPrediction: null, myPenalties: [], ranking: [] })
     },
 
     startGame: async (size) => {
