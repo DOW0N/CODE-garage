@@ -28,7 +28,7 @@ revoke execute on function room_strength(uuid) from public, anon, authenticated;
 -- 살아 있는 팀: 이번 대회에 나왔고 아직 지지 않은 팀
 create or replace function is_alive(p_room uuid, p_code text) returns boolean
 language sql stable security definer set search_path = public as $$
-  select p_code = any ((select teams from rooms where id = p_room))
+  select exists (select 1 from rooms where id = p_room and p_code = any (teams))
      and not exists (select 1 from matches where room_id = p_room and winner is not null
                      and (home = p_code or away = p_code) and winner <> p_code);
 $$;
@@ -87,7 +87,7 @@ begin
   -- 기본 전력 흔들기(-3~+3, 판마다 새로) + 컨디션(-5~+5)
   insert into room_condition (room_id, code, condition, base_shift)
   select p_room, code, floor(random() * 11)::int - 5, floor(random() * 7)::int - 3
-  from country_power where code = any ((select teams from rooms where id = p_room)); -- 이번 대회에 나오는 팀만
+  from country_power cp where exists (select 1 from rooms where id = p_room and cp.code = any (teams)); -- 이번 대회에 나오는 팀만
 
   -- 숨겨진 팀 소식 8팀: 부상 이탈 -3, 부상 복귀 +3, 불화 -2 (카드로만 알 수 있다)
   update room_condition rc set news = n.news, news_delta = n.d
