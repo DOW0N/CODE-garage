@@ -93,7 +93,15 @@ export default function CardShop() {
                 <Chip size={14} /> {CARD_PRICES[g]}
               </div>
               <div className="text-xs opacity-70">
-                {soldOut ? '매진' : limitReached ? '1인 1장 완료' : `남은 ${stock[g]}장`}
+                {limitReached
+                  ? '1인 1장 완료'
+                  : !soldOut
+                    ? `남은 ${stock[g]}장`
+                    : (room?.round ?? 0) < 5
+                      ? '16강 때 입고'
+                      : (room?.round ?? 0) < 7 && g !== 'S'
+                        ? '8강 때 입고'
+                        : '매진'}
               </div>
             </button>
           )
