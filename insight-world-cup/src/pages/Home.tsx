@@ -1,11 +1,16 @@
 import { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { useBack } from '../lib/useBack'
 import { DEV_KEY, useRoomStore } from '../store/roomStore'
 
 // 시작 화면(포스터) → 참가 화면(방 코드 + 닉네임 / 게임마스터 방 만들기)
 export default function Home() {
   const { createRoom, joinRoom } = useRoomStore()
   const [started, setStarted] = useState(false)
+  useBack(started, () => {
+    setStarted(false) // 뒤로가기: 참가 화면 → 포스터
+    return false
+  })
   const [code, setCode] = useState('')
   const [nickname, setNickname] = useState('')
   const [error, setError] = useState<string | null>(null)

@@ -12,6 +12,7 @@ import GmIntel from './components/GmIntel'
 import Rules from './components/Rules'
 import ThemeToggle from './components/ThemeToggle'
 import { isMuted, setMuted } from './lib/sound'
+import { useBack } from './lib/useBack'
 import DevPanel from './components/DevPanel'
 import Home from './pages/Home'
 import Lobby from './pages/Lobby'
@@ -59,6 +60,17 @@ export default function App() {
   )
   // 대회가 끝나 정보·예측 탭이 사라지면 경기 탭으로
   const active = tabs.some(([t]) => t === tab) ? tab : 'match'
+  const askLeave = () => !!room && confirm(`처음 화면으로 갈까요?\n방 코드 ${room.code}로 다시 들어올 수 있습니다.`)
+  // 뒤로가기: 다른 탭이면 경기 탭으로, 경기 탭·대기실이면 처음 화면으로 갈지 묻는다
+  useBack(ready && !!room, () => {
+    if (playing && active !== 'match') {
+      setTab('match')
+      return true
+    }
+    if (!askLeave()) return true
+    void leaveRoom()
+    return false
+  })
 
   return (
     <>
@@ -68,7 +80,7 @@ export default function App() {
         <div className="absolute top-3 left-3 z-20 flex gap-1.5">
           {/* 처음 화면으로: 방은 그대로 남고, 방 코드로 다시 들어올 수 있다 (대기실 플레이어는 명단에서 빠진다) */}
           <button
-            onClick={() => confirm(`처음 화면으로 갈까요?\n방 코드 ${room.code}로 다시 들어올 수 있습니다.`) && leaveRoom()}
+            onClick={() => askLeave() && leaveRoom()}
             className="btn btn-ghost !px-3 !py-1.5 text-sm"
             aria-label="처음 화면으로"
           >
