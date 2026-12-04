@@ -11,7 +11,7 @@ import ChipCounter from './ChipCounter'
 // 등급별 도장 문구 (포스터의 서류 스타일)
 const STAMPS: Record<Grade, string> = { S: 'TOP SECRET', A: 'CONFIDENTIAL', B: 'REPORT' }
 // 등급별로 무엇을 알려 주는지 (036)
-const HINTS: Record<Grade, string> = { S: '우승 후보', A: '여러 경기 승부', B: '경기 1개 승부' }
+const HINTS: Record<Grade, string> = { S: '우승 후보', A: '여러 경기 승부', B: '이번 경기 힌트' }
 
 // 정보 카드: 내 칩, 등급별 구매 버튼(남은 장수, 매진), 내 카드 목록
 export default function CardShop() {

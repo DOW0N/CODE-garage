@@ -1,6 +1,7 @@
 -- 1) 카드값: S 12→15, A 6→5, B 3 그대로 (점수 계산은 그대로: 카드에 쓴 칩은 최종 점수에 다시 더한다)
--- 2) 정보 카드 새로 쓰기: 모든 카드가 "누가 이기나(승률 %) / 누가 우승하나"로 끝난다
---    B: 이번 라운드 경기 1개 · A: 이번 라운드 여러 경기 · S: 우승 후보 (대회 전체)
+-- 2) 정보 카드 새로 쓰기 (쉬운 말, 결론이 보이게)
+--    B: 이번 라운드 팀 힌트 (실력 차이·컨디션·소식 등, 승자는 직접 말하지 않음)
+--    A: 이번 라운드 여러 경기 승부 예측 (승률 %)  ·  S: 우승 후보 (대회 전체)
 -- Supabase 대시보드 → SQL Editor → 새 쿼리(+)에 전체를 붙여 넣고 Run 한다. (035 다음, 한 번만 실행)
 
 -- 이번 라운드 경기에 나오는 팀들의 전력 (경기가 아직 없으면 대회 전체)
@@ -46,8 +47,8 @@ create or replace function champ_label(p_rnk int, p_cnt int) returns text langua
               when p_rnk <= p_cnt / 2 then '보통 (중위권)' else '낮음 (하위권)' end;
 $$;
 
--- 카드 내용: 축구를 몰라도 바로 쓸 수 있게, 모든 카드가 "누가 이기나 / 누가 우승하나"로 끝난다
---   B(3칩): 이번 라운드 경기 1개  ·  A(5칩): 이번 라운드 여러 경기  ·  S(15칩): 우승 후보 (대회 전체)
+-- 카드 내용: 축구를 몰라도 바로 쓸 수 있게 결론을 화살표(→)로 붙인다
+--   B(3칩): 이번 라운드 팀 힌트 (승자는 직접 말하지 않음)  ·  A(5칩): 이번 라운드 여러 경기 승부 예측  ·  S(15칩): 우승 후보
 create or replace function card_text(p_room uuid, p_card text) returns text
 language plpgsql volatile security definer set search_path = public as $$
 declare
@@ -65,41 +66,44 @@ begin
     return '이번 라운드 경기가 아직 정해지지 않았습니다.';
   end if;
 
-  -- ===== B등급: 이번 라운드 경기 1개 =====
-  if g = 'B' and n <= 6 then -- 승부 예측
+  -- ===== B등급: 이번 라운드 팀 힌트 1개 (누가 이기는지는 직접 말하지 않는다. 승부 예측은 A·S) =====
+  if g = 'B' and n <= 6 then -- 실력 차이 (누가 센지는 비밀)
     select * into m from round_matches(p_room) order by random() limit 1;
-    return '승부 예측: ' || verdict(m.home, m.away, m.d);
+    return format('%s vs %s → 두 팀 실력 차이가 %s (누가 더 센지는 비밀)', m.home, m.away,
+                  case when abs(m.d) <= 1 then '거의 없습니다. 박빙!' when abs(m.d) <= 3 then '조금 있습니다' else '큽니다' end);
 
-  elsif g = 'B' and n <= 12 then -- 이 팀 이길까?
-    select x.me, x.opp, x.dd into a
-    from (select home as me, away as opp, d as dd from round_matches(p_room)
-          union all select away, home, -d from round_matches(p_room)) x order by random() limit 1;
-    wp := case when a.dd >= 0 then win_pct(a.dd) else 100 - win_pct(a.dd) end;
-    return format('%s는 이번 경기(상대 %s)에서 %s (승률 약 %s%%)', a.me, a.opp,
-                  case when a.dd >= 2 then '이길 가능성이 높습니다' when a.dd <= -2 then '질 가능성이 높습니다' else '반반에 가깝습니다' end, wp);
+  elsif g = 'B' and n <= 12 then -- 컨디션
+    select * into a from round_strength(p_room) order by random() limit 1;
+    return format('%s 컨디션: %s', a.code,
+                  case when a.cond >= 2 then '좋음 → 이번 경기 평소보다 강합니다' when a.cond <= -2 then '나쁨 → 이번 경기 평소보다 약합니다'
+                       else '보통 → 평소 실력 그대로입니다' end);
 
   elsif g = 'B' and n <= 18 then -- 우승 후보일까?
     select * into a from round_strength(p_room) order by random() limit 1;
     return format('%s의 우승 가능성: %s', a.code, champ_label(a.rnk, cnt));
 
-  elsif g = 'B' and n <= 24 then -- 가장 확실한 경기
-    select * into m from round_matches(p_room) order by abs(d) desc, random() limit 1;
-    return '이번 라운드 가장 확실한 경기: ' || verdict(m.home, m.away, m.d);
+  elsif g = 'B' and n <= 24 then -- 유명세 vs 실제 실력
+    select * into a from round_strength(p_room) order by random() limit 1;
+    return format('%s는 %s', a.code,
+                  case when a.strength - a.name_value >= 2 then '유명세보다 실제 실력이 높습니다 → 생각보다 강해요'
+                       when a.strength - a.name_value <= -2 then '유명세보다 실제 실력이 낮습니다 → 생각보다 약해요'
+                       else '유명세만큼의 실력입니다 → 알려진 그대로예요' end);
 
-  elsif g = 'B' and n <= 30 then -- 탈락 위험
-    select x.me, x.opp, x.dd into a
-    from (select home as me, away as opp, d as dd from round_matches(p_room)
-          union all select away, home, -d from round_matches(p_room)) x order by x.dd, random() limit 1;
-    return format('이번 라운드 탈락 위험 1순위: %s (상대 %s, 이길 확률 약 %s%%)', a.me, a.opp,
-                  case when a.dd >= 0 then win_pct(a.dd) else 100 - win_pct(a.dd) end);
+  elsif g = 'B' and n <= 30 then -- 실력 비교 (서로 맞붙지 않는 두 팀)
+    select * into a from round_strength(p_room) order by random() limit 1;
+    select s.* into m from round_strength(p_room) s where s.code <> a.code
+    order by exists (select 1 from round_matches(p_room) x where (x.home, x.away) in ((a.code, s.code), (s.code, a.code))), random() limit 1;
+    if m.code is null or a.strength = m.strength then return format('%s와 %s의 실력은 비슷합니다.', a.code, coalesce(m.code, a.code)); end if;
+    return format('%s와 %s 중 실력이 더 높은 팀: %s', a.code, m.code, case when a.strength > m.strength then a.code else m.code end);
 
-  elsif g = 'B' then -- 팀 소식 + 그래서 누가 이기나 (소식 있는 팀이 더 자주 나온다)
-    select x.me, x.opp, x.dd, rc.news into a
-    from (select home as me, away as opp, d as dd from round_matches(p_room)
-          union all select away, home, -d from round_matches(p_room)) x
-    join room_condition rc on rc.room_id = p_room and rc.code = x.me
+  elsif g = 'B' then -- 팀 소식 (소식 있는 팀이 더 자주 나온다)
+    select rc.code, rc.news into a from room_condition rc
+    where rc.room_id = p_room and rc.code in (select code from round_strength(p_room))
     order by (rc.news is null and random() < 0.6), random() limit 1;
-    return format('%s 팀 소식: %s → %s', a.me, coalesce(a.news, '특별한 소식 없음'), verdict(a.me, a.opp, a.dd));
+    return format('%s 팀 소식: %s', a.code,
+                  case when a.news is null then '특별한 소식 없음 → 평소 실력 그대로'
+                       when a.news like '%복귀%' then a.news || ' → 전력이 올라갑니다'
+                       else a.news || ' → 전력이 떨어집니다' end);
 
   -- ===== A등급: 이번 라운드 여러 경기 =====
   elsif g = 'A' and n <= 4 then -- 승부 예측 2경기
@@ -173,12 +177,12 @@ update cards set title = case
   when id = 'S03' then '결승 예상 대진'
   when id = 'S04' then '남은 팀 우승 후보 TOP 3'
   when id = 'S05' then '이번 라운드 전 경기 승부 예측'
-  when card_kind(id) = 'B0' then '승부 예측 (1경기)'
-  when card_kind(id) = 'B1' then '이 팀 이길까?'
+  when card_kind(id) = 'B0' then '두 팀 실력 차이'
+  when card_kind(id) = 'B1' then '컨디션'
   when card_kind(id) = 'B2' then '우승 후보일까?'
-  when card_kind(id) = 'B3' then '가장 확실한 경기'
-  when card_kind(id) = 'B4' then '탈락 위험 팀'
-  when card_kind(id) in ('B5', 'B6') then '팀 소식과 승부'
+  when card_kind(id) = 'B3' then '유명세 vs 실제 실력'
+  when card_kind(id) = 'B4' then '실력 비교'
+  when card_kind(id) in ('B5', 'B6') then '팀 소식'
   when card_kind(id) = 'A0' then '승부 예측 (2경기)'
   when card_kind(id) = 'A1' then '우승 가능성 (2팀)'
   when card_kind(id) = 'A2' then '이변 주의 경기'
