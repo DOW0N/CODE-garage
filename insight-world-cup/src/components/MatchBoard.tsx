@@ -374,7 +374,7 @@ export default function MatchBoard() {
                   <td className="text-right whitespace-nowrap">
                     <span className="font-title text-lg">{r.score}점</span>
                     <span className="block text-[11px] muted">
-                      칩 {r.chips} · 정보 {r.invested}
+                      칩 {r.chips} · 카드에 {r.invested} 씀
                     </span>
                   </td>
                 </tr>

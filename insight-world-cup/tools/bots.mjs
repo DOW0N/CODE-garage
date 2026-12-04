@@ -162,5 +162,5 @@ for (;;) {
 const rank = (await first.rpc('final_ranking', { p_room: roomId })).data ?? []
 console.log('\n🏆 최종 순위')
 for (const r of rank)
-  console.log(`  ${r.rank}위 ${r.nickname}  ${r.score}점 = 우승 ${r.champ_pts} + 3위 ${r.third_pts} + 칩 ${r.chips} + 정보 ${r.invested}  (예측 ${r.champion ?? '-'}·${r.third ?? '-'})`)
+  console.log(`  ${r.rank}위 ${r.nickname}  ${r.score}점 = 우승 ${r.champ_pts} + 3위 ${r.third_pts} + 칩 ${r.chips} (카드 ${r.invested})  (예측 ${r.champion ?? '-'}·${r.third ?? '-'})`)
 process.exit(0)
