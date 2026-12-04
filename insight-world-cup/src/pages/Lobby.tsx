@@ -66,8 +66,8 @@ export default function Lobby() {
           <div role="radiogroup" aria-label="대회 규모" className="grid grid-cols-2 gap-2">
             {(
               [
-                [32, '32강', '10라운드 · 약 1시간 50분'],
-                [16, '16강', '6라운드 · 약 1시간 · 무작위 16팀'],
+                [32, '32강', '10라운드 · 약 1시간 50분\n포스터 대진 32팀'],
+                [16, '16강', '6라운드 · 약 1시간\n무작위 16팀'],
               ] as const
             ).map(([n, title, sub]) => (
               <button
@@ -75,10 +75,10 @@ export default function Lobby() {
                 role="radio"
                 aria-checked={size === n}
                 onClick={() => setSize(n)}
-                className={`btn ${size === n ? 'btn-gold' : 'btn-ghost'} flex-col !py-2`}
+                className={`btn ${size === n ? 'btn-gold' : 'btn-ghost'} flex flex-col items-center gap-0.5 !py-2`}
               >
                 <span className="font-title text-xl leading-none">{title}</span>
-                <span className="text-xs font-normal">{sub}</span>
+                <span className="text-xs font-normal whitespace-pre-line">{sub}</span>
               </button>
             ))}
           </div>
