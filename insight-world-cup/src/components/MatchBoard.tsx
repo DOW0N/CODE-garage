@@ -180,6 +180,8 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
 export default function MatchBoard() {
   const { userId, room, matches, myBets, myPenalties, myScore, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom, viewAsPlayer } =
     useRoomStore()
+  // 시상대 1·2·3번째 자리의 순위: 공동 2위가 있으면 그다음 순위(4위)가 세 번째 자리에 선다
+  const podium = [...new Set(ranking.map((x) => x.rank))].sort((a, b) => a - b).slice(0, 3)
   const [noticeText, setNoticeText] = useState('')
   const [splashUntil, setSplashUntil] = useState(0)
   const [now, setNow] = useState(() => Date.now())
@@ -303,7 +305,7 @@ export default function MatchBoard() {
           {ranking.length > 0 && (
             <div className="grid grid-cols-3 items-end gap-1.5 pt-2 text-center">
               {[2, 1, 3].map((place) => {
-                const r = ranking.filter((x) => x.rank === place)
+                const r = ranking.filter((x) => x.rank === podium[place - 1])
                 const h = place === 1 ? 'h-24' : place === 2 ? 'h-16' : 'h-11'
                 return (
                   <div key={place}>
@@ -360,7 +362,7 @@ export default function MatchBoard() {
             <tbody>
               {ranking.map((r) => (
                 <tr key={r.nickname} className={r.rank === 1 ? 'font-bold gold' : ''}>
-                  <td className="font-title text-lg">{r.rank === 1 ? '👑' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank}</td>
+                  <td className="font-title text-lg">{['👑', '🥈', '🥉'][podium.indexOf(r.rank)] ?? r.rank}</td>
                   <td className="font-bold">{r.nickname}</td>
                   <td>
                     {r.champion ? `${COUNTRIES[r.champion].name} · ${COUNTRIES[r.third!].name}` : '예측 없음'}
