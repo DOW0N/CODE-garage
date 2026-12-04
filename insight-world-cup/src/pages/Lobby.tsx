@@ -7,6 +7,7 @@ import { useRoomStore } from '../store/roomStore'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../types/player'
 
 const BOT_NAMES_KEY = 'iwc-bot-names'
+const BOT_LEVEL_KEY = 'iwc-bot-level'
 
 // 대기실: 방 코드 공유, 참가자 명패, 게임마스터의 게임 시작 버튼
 export default function Lobby() {
@@ -16,6 +17,7 @@ export default function Lobby() {
   const [size, setSize] = useState<16 | 32>(32) // 대회 규모 (게임마스터가 킥오프 때 고른다)
   // 🤖 이름 (null: 입력창 닫힘). 이 기기에 기억해 두고 다음 방에서도 그대로 쓴다
   const [botNames, setBotNames] = useState<string[] | null>(null)
+  const [botLevel, setBotLevel] = useState(2) // 1 쉬움 · 2 보통 · 3 어려움 (서버 035)
   if (!room) return null
   const isGm = room.gm_id === userId // 대기실은 화면 전환과 상관없이 게임마스터가 킥오프한다
   // 🤖 부족한 인원 채우기: 게임마스터도 플레이어로 들어가고, 6명이 될 때까지만 🤖 (서버 033)
@@ -25,6 +27,7 @@ export default function Lobby() {
     let saved: string[] = []
     try {
       saved = JSON.parse(localStorage.getItem(BOT_NAMES_KEY) ?? '[]')
+      setBotLevel(Number(localStorage.getItem(BOT_LEVEL_KEY)) || 2)
     } catch {
       /* 저장된 이름이 없으면 빈칸 */
     }
@@ -32,11 +35,12 @@ export default function Lobby() {
   }
   const fill = async () => {
     const names = (botNames ?? []).map((n) => n.trim())
-    const { error } = await supabase.rpc('gm_fill', { p_room: room.id, p_names: names })
+    const { error } = await supabase.rpc('gm_fill', { p_room: room.id, p_names: names, p_level: botLevel })
     setError(error?.message ?? null)
     if (error) return
     try {
       localStorage.setItem(BOT_NAMES_KEY, JSON.stringify(names))
+      localStorage.setItem(BOT_LEVEL_KEY, String(botLevel))
     } catch {
       /* 기억 못 해도 게임에는 지장 없음 */
     }
@@ -115,6 +119,19 @@ export default function Lobby() {
         )}
         {isGm && botsNeeded > 0 && botNames && (
           <div className="space-y-1">
+            <div role="radiogroup" aria-label="🤖 난이도" className="grid grid-cols-3 gap-2">
+              {(['쉬움', '보통', '어려움'] as const).map((label, i) => (
+                <button
+                  key={label}
+                  role="radio"
+                  aria-checked={botLevel === i + 1}
+                  onClick={() => setBotLevel(i + 1)}
+                  className={`btn ${botLevel === i + 1 ? 'btn-gold' : 'btn-ghost'} !py-1.5 text-sm`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             {botNames.map((n, i) => (
               <label key={i} className="flex items-center gap-2">
                 <span className="text-sm w-12 shrink-0">🤖 {i + 1}</span>
