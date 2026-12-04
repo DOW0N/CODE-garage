@@ -101,7 +101,7 @@ begin
     -- 이번 배팅 시간에 이미 움직였으면 건너뛴다
     continue when exists (select 1 from bets where room_id = p_room and user_id = b.user_id
                           and game_round = r.round and bet_window = r.stage);
-    delete from bot_est;
+    delete from bot_est where true; -- Supabase는 조건 없는 delete를 막는다
 
     -- 1) 카드: 전반 전에만, A·B만 (S와 넉넉한 재고는 사람 몫). 정보파 라운드마다 1장(15칩 남김), 균형파 홀수 라운드에 1장(25칩 남김)
     want := case when b.style = '정보파' or (b.style = '균형파' and r.round % 2 = 1) then 1 else 0 end;
