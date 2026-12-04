@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import confetti from 'canvas-confetti'
 import { sounds } from '../lib/sound'
@@ -35,34 +35,31 @@ export default function CardShop() {
   const [busy, setBusy] = useState(false)
 
   // 처음 화면을 열 때 이미 있던 카드는 그대로, 새로 산 카드만 뒤집히며 등장한다
-  const seenCards = useRef(new Set(myCards.map((c) => c.card_id)))
-  const isNew = (id: string) => {
-    if (seenCards.current.has(id)) return false
-    setTimeout(() => seenCards.current.add(id), 1200)
-    return true
-  }
+  // (카드 칸은 card_id 로 한 번만 만들어지므로 등장 애니메이션도 한 번만 재생된다)
+  const [firstCards] = useState(() => new Set(myCards.map((c) => c.card_id)))
+  const isNew = (id: string) => !firstCards.has(id)
 
   const [reveal, setReveal] = useState<MyCard | null>(null) // S카드를 산 직후 화면 가득 공개
-  const waitingS = useRef(false) // S카드를 샀고, 새 카드가 화면 데이터에 도착하기를 기다리는 중
-  // 구매 직후의 갱신이 늦게 올 수 있으므로, 새 S카드가 목록에 나타나는 순간 공개한다
+  const [waitingS, setWaitingS] = useState(false) // S카드를 샀고, 새 카드가 화면 데이터에 도착하기를 기다리는 중
+  // 구매 직후의 갱신이 늦게 올 수 있으므로, 새 S카드가 목록에 나타나는 순간 공개한다 (렌더 중 상태 맞추기)
+  const newS = waitingS ? myCards.find((c) => c.grade === 'S' && isNew(c.card_id)) : undefined // S는 1인 1장
+  if (newS) {
+    setWaitingS(false)
+    setReveal(newS)
+  }
   useEffect(() => {
-    if (!waitingS.current) return
-    const card = myCards.find((c) => c.grade === 'S' && !seenCards.current.has(c.card_id))
-    if (!card) return
-    waitingS.current = false
-    seenCards.current.add(card.card_id) // 목록에서는 다시 뒤집지 않는다
-    setReveal(card)
+    if (!reveal) return
     const gold = ['#f8dc86', '#e8b84a', '#d4a017', '#ffffff']
     setTimeout(() => confetti({ particleCount: 150, spread: 360, startVelocity: 35, colors: gold, origin: { x: 0.5, y: 0.45 } }), 700)
     setTimeout(() => confetti({ particleCount: 80, spread: 70, angle: 60, colors: gold, origin: { x: 0, y: 0.8 } }), 1000)
     setTimeout(() => confetti({ particleCount: 80, spread: 70, angle: 120, colors: gold, origin: { x: 1, y: 0.8 } }), 1000)
-  }, [myCards])
+  }, [reveal])
   const buy = async (grade: Grade) => {
     setBusy(true)
-    if (grade === 'S') waitingS.current = true
+    if (grade === 'S') setWaitingS(true)
     const err = await buyCard(grade)
     setError(err)
-    if (err) waitingS.current = false
+    if (err) setWaitingS(false)
     else sounds.card(grade)
     setBusy(false)
   }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Bracket from './components/Bracket'
 import CardShop from './components/CardShop'
 import Chat from './components/Chat'
@@ -31,9 +31,9 @@ export default function App() {
   const [showRules, setShowRules] = useState(false)
   const [muted, setMutedState] = useState(isMuted())
   // 채팅 탭에 안 읽은 메시지 표시
-  const readCount = useRef(0)
-  if (tab === 'chat') readCount.current = messages.length
-  const unread = Math.max(0, messages.length - readCount.current)
+  const [readCount, setReadCount] = useState(0)
+  if (tab === 'chat' && readCount !== messages.length) setReadCount(messages.length) // 렌더 중 상태 맞추기 (React 권장 방식)
+  const unread = Math.max(0, messages.length - readCount)
 
   useEffect(() => {
     init()

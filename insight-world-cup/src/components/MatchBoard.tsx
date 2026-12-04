@@ -179,11 +179,11 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
 
 // 경기 화면: 라운드, 배팅 남은 시간, 이번 라운드 경기, 지난 결과, 대회가 끝나면 최종 순위
 export default function MatchBoard() {
-  const { userId, room, matches, myBets, myPenalties, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom } =
+  const { userId, room, matches, myBets, myPenalties, myScore, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom } =
     useRoomStore()
   const [noticeText, setNoticeText] = useState('')
   const [splashUntil, setSplashUntil] = useState(0)
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(() => Date.now())
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -201,7 +201,14 @@ export default function MatchBoard() {
 
   // 경기 종료 연출 10초: 이 휴대폰이 "전반·후반·결승 종료" 소식을 받은 순간부터 10초 전체를 보여준다
   // (소식이 몇 초 늦게 와도 연출이 잘리지 않게. 서버가 마감을 10초 늘려 두어 배팅 시간은 거의 그대로)
-  const [celebrateUntil, setCelebrateUntil] = useState(0)
+  // 연출 도중에 앱을 다시 연 경우: 서버 시계 기준으로 남은 만큼만 (화면을 처음 그릴 때 한 번 계산)
+  const [celebrateUntil, setCelebrateUntil] = useState(() => {
+    const r = useRoomStore.getState().room
+    if (!r?.deadline || (r.stage !== 'half' && r.stage !== 'result' && r.stage !== 'done')) return 0
+    const left0 = (Date.parse(r.deadline) - Date.now()) / 1000
+    const extra0 = r.stage === 'half' ? left0 - 300 : r.stage === 'result' ? left0 - 60 : left0
+    return extra0 > 0 && extra0 <= 10 ? Date.now() + extra0 * 1000 : 0
+  })
   const seen = useRef<string | null>(null)
   useEffect(() => {
     if (!room) return
@@ -218,12 +225,7 @@ export default function MatchBoard() {
       }
       return
     }
-    if (room.stage !== 'half' && room.stage !== 'result' && room.stage !== 'done') return
-    if (!first) return setCelebrateUntil(Date.now() + 10_000)
-    // 연출 도중에 앱을 다시 연 경우: 서버 시계 기준으로 남은 만큼만
-    const left0 = room.deadline ? (Date.parse(room.deadline) - Date.now()) / 1000 : 0
-    const extra0 = room.stage === 'half' ? left0 - 300 : room.stage === 'result' ? left0 - 60 : left0
-    if (extra0 > 0 && extra0 <= 10) setCelebrateUntil(Date.now() + extra0 * 1000)
+    if (!first && (room.stage === 'half' || room.stage === 'result' || room.stage === 'done')) setCelebrateUntil(Date.now() + 10_000)
   }, [room])
 
   // 시간이 끝나면 아무 휴대폰이나 서버에 "진행"을 요청한다. 서버가 시계를 확인하고 한 번만 진행한다.
@@ -375,9 +377,17 @@ export default function MatchBoard() {
       ) : (
         <>
           <div className="flex justify-between items-center">
-            <h2 className="font-title text-2xl">
-              <span className="gold">{room.round}R</span> · {current[0] && STAGE_NAMES[current[0].stage]}
-            </h2>
+            <div>
+              <h2 className="font-title text-2xl">
+                <span className="gold">{room.round}R</span> · {current[0] && STAGE_NAMES[current[0].stage]}
+              </h2>
+              {myScore && !isGm && (
+                <p className="text-xs font-bold" aria-label={`내 점수 ${myScore.score}점, ${myScore.players}명 중 ${myScore.my_rank}위`}>
+                  📊 {myScore.score}점 · <span className="gold">{myScore.my_rank}위</span>
+                  <span className="muted font-normal"> / {myScore.players}명</span>
+                </p>
+              )}
+            </div>
             <span className="font-title text-3xl tabular-nums text-[#f8dc86] rounded-lg bg-[#0b1430] px-2.5 py-0.5 shadow-inner">
               {paused && '⏸ '}
               {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}

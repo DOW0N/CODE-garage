@@ -124,7 +124,7 @@ def play(npl=6):
         for (a,b),x in zip(ms,w): alive.discard(b if x==a else a)
         if r==4:
             for p in pl:
-                if p['t']!='소극파' or random.random()<.7: p['pred']=list(predict(p))
+                if p['t']!='소극파' or random.random()<.7: p['pred']=list(predict(p)); p['first']=list(p['pred'])
                 else: p['pen']+=0
     cur_bracket=w32
     for p in pl:
@@ -148,6 +148,12 @@ def play(npl=6):
     losers=[b if x==a else a for (a,b),x in zip(ms,w4)]
     third=play_round([(losers[0],losers[1])],9)[0]
     champ=play_round([(w4[0],w4[1])],10)[0]
+    for p in pl:  # 3위 예측 분석: 16강 전 예측 기준
+        f=p.get('first')
+        if not f: continue
+        T3['n']+=1; T3['champ']+=f[0]==champ; T3['third']+=f[1]==third; T3['third_sf']+=f[1] in w8
+        T3['third_final2']+=f[1] in w4+losers and f[1]!=champ; T3['top4']+=f[1] in w8
+        T3['final_third']+=p['pred'][1]==third; T3['final_champ']+=p['pred'][0]==champ
     rows=[]
     for p in pl:
         ch=p['pred'][0]==champ; th=p['pred'][1]==third
@@ -167,6 +173,7 @@ def play(npl=6):
     return pl,rows,champ==max(S,key=S.get),sold,soldout,tier_counts(rows)
 def tier_counts(rows): return Counter(r[0] for r in rows)
 tiebreak=0
+T3=Counter()
 random.seed(11); N=int(sys.argv[1]); CC=int(sys.argv[2]); MODE=sys.argv[3]
 win=Counter(); stat=defaultdict(lambda:defaultdict(list)); top=0; soldsum=Counter(); so=Counter(); tiers=Counter()
 for _ in range(N):
@@ -190,3 +197,5 @@ for t in TYPES:
 print('  승패 예측 적중(32경기 중):',{t:round(st.mean(stat[t]['picks']),1) for t in TYPES})
 print('판당 평균 판매:',{g:round(soldsum[g]/N,1) for g in 'SAB'},'(6명 최대 S5 A12 B18)')
 print('입고분 매진 비율:',{f"{g}-R{r}":f"{so[(g,r)]/N:.0%}" for g in 'SAB' for r in (1,2,3,4,5,6,7,8) if so[(g,r)]})
+n=T3['n']
+print(f"[3위 분석] 16강 전 예측: 우승 적중 {T3['champ']/n:.0%}, 3위 적중 {T3['third']/n:.0%}, 3위로 찍은 팀이 4강 진출 {T3['third_sf']/n:.0%} / 최종(4강 전 변경 포함): 우승 {T3['final_champ']/n:.0%}, 3위 {T3['final_third']/n:.0%}")
