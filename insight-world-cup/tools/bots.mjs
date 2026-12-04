@@ -106,6 +106,9 @@ async function act(bot, room) {
     else say(bot, `${s.pick}에 ${n}칩`)
   }
 
+  // 2-1) 경기별 승패 예측 (무료, 전반 전에만)
+  if (room.stage === 'pre') for (const x of scored) await sb.rpc('set_pick', { p_room: roomId, p_stage: x.m.stage, p_slot: x.m.slot, p_pick: x.pick })
+
   // 3) 예측: 16강 전에 한 번, 4강 전에 탈락했으면 바꾸기
   const all = (await sb.from('matches').select('home, away, winner').eq('room_id', roomId)).data ?? []
   const out = new Set(all.filter((m) => m.winner).map((m) => (m.winner === m.home ? m.away : m.home)))
@@ -154,5 +157,6 @@ for (;;) {
 }
 const rank = (await first.rpc('final_ranking', { p_room: roomId })).data ?? []
 console.log('\n🏆 최종 순위')
-for (const r of rank) console.log(`  ${r.rank}위 ${r.nickname}  예측 ${r.champion ?? '-'}·${r.third ?? '-'}  등급${r.tier}  점수 ${r.chips} (정보 투자 ${r.invested})`)
+for (const r of rank)
+  console.log(`  ${r.rank}위 ${r.nickname}  ${r.score}점 = 승패 ${r.pick_hits}개×2 + 우승 ${r.champ_pts} + 3위 ${r.third_pts} + 칩 ${r.chips} + 정보 ${r.invested}  (예측 ${r.champion ?? '-'}·${r.third ?? '-'})`)
 process.exit(0)

@@ -5,6 +5,7 @@ import Chat from './components/Chat'
 import MatchBoard from './components/MatchBoard'
 import Notes from './components/Notes'
 import PredictionPanel from './components/PredictionPanel'
+import ScoreCard from './components/ScoreCard'
 import Rules from './components/Rules'
 import ThemeToggle from './components/ThemeToggle'
 import { isMuted, setMuted } from './lib/sound'
@@ -18,7 +19,7 @@ const TABS: [Tab, string, string][] = [
   ['match', '⚽', '경기'],
   ['bracket', '🗺️', '대진표'],
   ['intel', '🔍', '정보'],
-  ['predict', '🏆', '예측'],
+  ['predict', '🏆', '예측·점수'],
   ['chat', '💬', '채팅'],
 ]
 
@@ -94,7 +95,12 @@ export default function App() {
               <Notes />
             </>
           )}
-          {active === 'predict' && <PredictionPanel key={room.round} />}
+          {active === 'predict' && (
+            <>
+              <ScoreCard />
+              <PredictionPanel key={room.round} />
+            </>
+          )}
           {active === 'chat' && <Chat />}
         </div>
       )}
