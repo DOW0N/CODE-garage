@@ -29,7 +29,7 @@ const TABS: [Tab, string, string][] = [
 ]
 
 export default function App() {
-  const { userId, room, messages, init, viewAsPlayer } = useRoomStore()
+  const { userId, room, messages, init, viewAsPlayer, leaveRoom } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>('match')
@@ -64,6 +64,14 @@ export default function App() {
       <DevPanel />
       {ready && room && (
         <div className="absolute top-3 left-3 z-20 flex gap-1.5">
+          {/* 처음 화면으로: 방은 그대로 남고, 방 코드로 다시 들어올 수 있다 (대기실 플레이어는 명단에서 빠진다) */}
+          <button
+            onClick={() => confirm(`처음 화면으로 갈까요?\n방 코드 ${room.code}로 다시 들어올 수 있습니다.`) && leaveRoom()}
+            className="btn btn-ghost !px-3 !py-1.5 text-sm"
+            aria-label="처음 화면으로"
+          >
+            🏠
+          </button>
           <button onClick={() => setShowRules(true)} className="btn btn-ghost !px-3 !py-1.5 text-sm" aria-label="규칙 보기">
             📖 규칙
           </button>
