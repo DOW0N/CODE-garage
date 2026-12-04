@@ -29,6 +29,7 @@ export default function DevPanel() {
     setMsg(null)
     const e = await fn().catch((x: Error) => x.message)
     setMsg(e ? `✗ ${e}` : `✓ ${label}`)
+    if (!e) setOpen(false) // 경기 화면을 가리지 않게, 잘 되면 메뉴를 닫는다 (실패하면 오류를 보여 주려고 열어 둔다)
     setBusy(false)
   }
 
@@ -69,7 +70,7 @@ export default function DevPanel() {
     const { error } = await supabase.rpc('dev_lock')
     if (error) return error.message
     sessionStorage.removeItem(DEV_KEY)
-    useRoomStore.setState({ isDev: false, viewAsPlayer: false })
+    useRoomStore.setState({ isDev: false }) // 테스트 방에서는 플레이어 화면 그대로 (🏠로 나가면 원래대로)
     return null
   }
 
@@ -79,12 +80,13 @@ export default function DevPanel() {
       {intro && <Intro onDone={() => setIntro(false)} />}
       <button
         onClick={() => setOpen(!open)}
-        className="fixed bottom-20 left-3 z-40 rounded-full w-11 h-11 bg-black/80 text-xl shadow-lg ring-1 ring-[#3dff7a]/60"
+        className="fixed bottom-20 left-3 z-40 rounded-full w-9 h-9 bg-black/70 text-base opacity-70 shadow-lg ring-1 ring-[#3dff7a]/60"
         aria-label="개발자 모드"
         aria-expanded={open}
       >
         🛠
       </button>
+      {open && <button aria-label="개발자 메뉴 닫기" onClick={() => setOpen(false)} className="fixed inset-0 z-30 cursor-default" />}
       {open && (
         // .cctv 의 position: relative 가 fixed 를 덮어쓰므로 바깥 div 로 화면에 고정한다
         <div className="fixed bottom-32 inset-x-3 z-40 max-w-md mx-auto">
@@ -116,11 +118,23 @@ export default function DevPanel() {
                 </button>
               )}
               {isGm && amPlayer && (
-                <button onClick={() => useRoomStore.setState({ viewAsPlayer: !viewAsPlayer })} className="cctv-btn">
+                <button
+                  onClick={() => {
+                    useRoomStore.setState({ viewAsPlayer: !viewAsPlayer })
+                    setOpen(false)
+                  }}
+                  className="cctv-btn"
+                >
                   👀 {viewAsPlayer ? '게임마스터 화면으로' : '플레이어 화면으로'}
                 </button>
               )}
-              <button onClick={() => setIntro(true)} className="cctv-btn">
+              <button
+                onClick={() => {
+                  setIntro(true)
+                  setOpen(false)
+                }}
+                className="cctv-btn"
+              >
                 🎬 인트로 다시 보기
               </button>
               <button disabled={busy} onClick={() => run('개발자 모드를 껐습니다', lock)} className="cctv-btn">
