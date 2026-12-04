@@ -15,6 +15,7 @@ interface RoomState {
   players: Player[]
   messages: Message[] // 전체 채팅 + 내 귓속말 (서버가 걸러서 준다)
   chatToast: Message | null // 방금 온 남의 채팅 (화면 아래 3초 미리 보기)
+  coachLocal: Record<string, boolean> // 나라별 감독이 자국 출신인지 (공개 정보, 서버 037)
   myChips: number // 내 칩 (서버가 내 것만 준다. 다른 사람 칩은 볼 수 없다)
   myCards: MyCard[] // 내가 가진 정보 카드 (서버가 내 것만 준다)
   stock: Record<Grade, number> // 등급별 남은 카드 수
@@ -43,6 +44,7 @@ interface RoomState {
   gmRematch: () => Promise<string | null> // 같은 멤버로 새 게임
   goToRoom: (roomId: string) => Promise<string | null>
   advance: (force?: boolean) => Promise<string | null> // 배팅 시간이 끝났으면 다음으로. force 는 게임마스터의 바로 진행
+  reload: () => Promise<void> // 실시간 알림을 기다리지 않고 지금 다시 읽기
 }
 
 let channel: RealtimeChannel | null = null
@@ -115,6 +117,13 @@ export const useRoomStore = create<RoomState>((set, get) => {
     })
   }
 
+  // 알림이 몰려 오면(🤖 5명 채우기 = 알림 6개) 한 번만 다시 읽는다. 매번 읽으면 앞의 읽기가 버려져 화면이 몇 초 늦었다
+  let soonTimer = 0
+  const soon = (roomId: string) => {
+    clearTimeout(soonTimer)
+    soonTimer = window.setTimeout(() => refresh(roomId), 150)
+  }
+
   // 방에 들어가면 실시간 구독: 누가 들어오거나 게임이 시작되면 모든 휴대폰이 다시 읽는다
   const enter = async (roomId: string) => {
     if (channel) void supabase.removeChannel(channel) // 기다리지 않는다: 연결이 끊긴 휴대폰에서는 10초쯤 걸린다
@@ -122,8 +131,8 @@ export const useRoomStore = create<RoomState>((set, get) => {
     set({ messages: [] })
     channel = supabase
       .channel(`room-${roomId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` }, () => refresh(roomId))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_players', filter: `room_id=eq.${roomId}` }, () => refresh(roomId))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` }, () => soon(roomId))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_players', filter: `room_id=eq.${roomId}` }, () => soon(roomId))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, ({ new: m }) => {
         const msg = m as Message
         if (roomId !== currentRoom) return
@@ -166,6 +175,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
     players: [],
     messages: [],
     chatToast: null,
+    coachLocal: {},
     myChips: 0,
     myCards: [],
     stock: { S: 0, A: 0, B: 0 },
@@ -188,6 +198,10 @@ export const useRoomStore = create<RoomState>((set, get) => {
         return anon.user!.id
       })()
       set({ userId: await signIn })
+      supabase
+        .from('country_info')
+        .select('code, coach_local')
+        .then(({ data }) => set({ coachLocal: Object.fromEntries((data ?? []).map((c) => [c.code, c.coach_local])) }))
       // 개발자 모드는 코드를 넣은 그 실행 동안만 (새로고침은 유지, 앱을 완전히 닫으면 다시 코드 입력)
       supabase.rpc('is_dev').then(({ data }) => {
         if (data && sessionStorage.getItem(DEV_KEY)) set({ isDev: true })
@@ -306,6 +320,11 @@ export const useRoomStore = create<RoomState>((set, get) => {
     },
 
     goToRoom: (roomId) => enter(roomId),
+
+    reload: async () => {
+      const room = get().room
+      if (room) await refresh(room.id)
+    },
 
     advance: async (force = false) => {
       const room = get().room

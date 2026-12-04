@@ -1,6 +1,7 @@
 -- 정보 카드에 실제 정보 더하기
 --   1) FIFA 랭킹(2026년 11월 발표)을 승부 예측·실력 차이 카드에 함께 보여 준다: "JPN vs FRA → FRA 승리 예상 (승률 약 95% · FIFA 랭킹 3위)"
---   2) 새 A카드: 실력대로라면 4강/결승에 오를 팀 중 ○○ 국가는 몇 팀 · 그 팀들의 감독은 자국 출신/외국인
+--   2) 새 A카드: 4강/결승 진출 예상 팀 중 ○○ 국가는 몇 팀 · 그 팀들의 감독은 자국 출신/외국인
+--   3) 나라별 감독(자국 출신/외국인)은 모든 플레이어에게 공개 (경기 화면)
 -- Supabase 대시보드 → SQL Editor → 새 쿼리(+)에 전체를 붙여 넣고 Run 한다. (036 다음, 한 번만 실행)
 --   랭킹·감독이 바뀌면 아래 country_info 값만 고쳐서 이 파일을 다시 실행하면 된다
 
@@ -10,8 +11,12 @@ create table if not exists country_info (
   continent text not null check (continent in ('유럽', '남미', '아시아', '아프리카', '북중미')),
   coach_local boolean not null -- 감독이 자국 출신이면 true (2026 월드컵 당시 감독 기준)
 );
-alter table country_info enable row level security; -- 정책 없음: 카드 문장으로만 쓴다
+-- 감독 정보(자국 출신/외국인)는 모든 플레이어에게 공개: 경기 화면에 보인다
+alter table country_info enable row level security;
 revoke all on country_info from anon, authenticated;
+grant select on country_info to authenticated;
+drop policy if exists country_info_read on country_info;
+create policy country_info_read on country_info for select to authenticated using (true);
 
 insert into country_info (code, fifa_rank, continent, coach_local) values
   ('ESP', 1, '유럽', true),   ('ARG', 2, '남미', true),   ('FRA', 3, '유럽', true),   ('ENG', 4, '유럽', false),
@@ -179,14 +184,14 @@ begin
     if nk = 4 and r.round >= 8 then nk := 2; end if; -- 4강이 이미 정해졌으면 결승으로
     select continent into t from country_info order by random() limit 1;
     select count(*) into wp from unnest(projected(p_room, nk)) x join country_info ci on ci.code = x where ci.continent = t;
-    return format('실력대로라면 %s에 오를 %s팀 중 %s 국가는 %s', case nk when 2 then '결승' else '4강' end, nk, t,
+    return format('%s 진출 예상 %s팀 중 %s 국가는 %s', case nk when 2 then '결승' else '4강' end, nk, t,
                   case wp when 0 then '없습니다' else wp || '팀입니다' end);
 
   elsif g = 'A' then -- 감독: 실력대로라면 결승/4강 팀의 감독은 자국 출신인가
     nk := case when n % 2 = 0 then 2 else 4 end;
     if nk = 4 and r.round >= 8 then nk := 2; end if;
     select count(*) into wp from unnest(projected(p_room, nk)) x join country_info ci on ci.code = x where ci.coach_local;
-    return format('실력대로라면 %s에 오를 %s팀의 감독: %s', case nk when 2 then '결승' else '4강' end, nk,
+    return format('%s 진출 예상 %s팀의 감독: %s', case nk when 2 then '결승' else '4강' end, nk,
                   case when wp = nk then '모두 자국 출신' when wp = 0 then '모두 외국인' else format('자국 출신 %s팀 · 외국인 %s팀', wp, nk - wp) end);
 
   -- ===== S등급: 우승 후보 (대회 전체) =====

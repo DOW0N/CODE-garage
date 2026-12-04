@@ -45,6 +45,7 @@ export default function Lobby() {
       /* 기억 못 해도 게임에는 지장 없음 */
     }
     setBotNames(null)
+    void useRoomStore.getState().reload() // 실시간 알림이 늦거나 안 와도 명단이 바로 보이게
     useRoomStore.setState({ viewAsPlayer: true }) // 경기 화면은 플레이어로 (👀로 게임마스터 화면 전환)
   }
 
