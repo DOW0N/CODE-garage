@@ -251,3 +251,12 @@
 - 한 단계씩 구현하고 실행해서 확인한 뒤 다음 단계로
 - 수정할 파일의 정확한 경로와 전체 코드를 제공
 - 기존 코드와 타입을 확인한 다음 수정
+
+## 배포와 홈 화면 설치
+
+- **배포 (Vercel):** vercel.com → GitHub로 로그인 → Add New → Project → `CODE-garage` 선택 → **Root Directory = `insight-world-cup`** → Deploy.
+  Vite를 자동으로 알아본다 (Build `npm run build`, Output `dist`). 환경 변수는 필요 없다 (Supabase 공개 키는 코드에 있음).
+  한 번 연결하면 main에 올라갈 때마다 자동으로 다시 배포된다.
+- **홈 화면 설치 (PWA):** public/manifest.webmanifest + 아이콘(마스코트, 192·512·maskable, 아이폰용 180).
+  아이폰 Safari: 공유 → 홈 화면에 추가 / 안드로이드 Chrome: ⋮ → 앱 설치. 주소창 없이 전체 화면, 세로 화면.
+  서비스 워커(오프라인 저장)는 넣지 않았다: 실시간 게임이라 오프라인이 의미 없고, 옛 버전이 남는 문제를 피하기 위해.
