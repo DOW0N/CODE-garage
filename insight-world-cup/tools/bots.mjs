@@ -149,6 +149,13 @@ for (;;) {
   if (room.phase === 'playing' && now !== last) console.log(`── ${now} ──`)
   last = now
   if (room.stage === 'done') break
+  if (now === '5R pre' && !bots.scoreShown) {
+    bots.scoreShown = true
+    for (const b of bots) {
+      const { data, error } = await b.sb.rpc('my_score', { p_room: roomId })
+      console.log(`  📊 ${b.nick}`, error?.message ?? `${data[0].score}점 (지금 ${data[0].my_rank}위/${data[0].players}명, 승패 적중 ${data[0].pick_hits})`)
+    }
+  }
   if (room.phase === 'playing' && (room.stage === 'pre' || room.stage === 'half')) for (const b of bots) void act(b, room)
   // 시간이 다 됐으면 다음 단계로 (앱의 자동 진행과 같음, 일시정지 중에는 안 함)
   if (room.phase === 'playing' && !room.paused_left && room.deadline && Date.parse(room.deadline) < Date.now())
