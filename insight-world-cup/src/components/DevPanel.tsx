@@ -15,7 +15,7 @@ const JUMPS: [string, number][] = [
 // 개발자 모드 (엔지니어링 모드): 마스터 코드를 넣은 기기에만 보이는 🛠 버튼
 // 서버 함수(032)가 개발자인지 다시 확인하므로, 버튼이 보여도 다른 기기에서는 동작하지 않는다
 export default function DevPanel() {
-  const { isDev, room, userId, players, viewAsPlayer, createRoom } = useRoomStore()
+  const { isDev, room, userId, players, createRoom } = useRoomStore()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
@@ -40,7 +40,7 @@ export default function DevPanel() {
     return fill(useRoomStore.getState().room?.id)
   }
   const fill = async (id?: string) => {
-    const { error } = await supabase.rpc('dev_fill', { p_room: id })
+    const { error } = await supabase.rpc('gm_fill', { p_room: id })
     // 테스트 방에서는 나도 플레이어: 경기 화면을 플레이어로 보고(배팅·카드·예측), 진행은 🛠 점프로
     useRoomStore.setState({ viewAsPlayer: !error })
     return error?.message ?? null
@@ -94,12 +94,7 @@ export default function DevPanel() {
             <div className="flex flex-wrap gap-1">
               {!room && (
                 <button disabled={busy} onClick={() => run('테스트 방을 만들었습니다', testRoom)} className="cctv-btn !px-1.5">
-                  🧪 테스트 방 (나+가상 5명)
-                </button>
-              )}
-              {room?.phase === 'lobby' && isGm && (
-                <button disabled={busy} onClick={() => run('6명을 채웠습니다', () => fill(room.id))} className="cctv-btn !px-1.5">
-                  🧪 가상으로 6명 채우기
+                  🧪 테스트 방 (나+🤖 5명)
                 </button>
               )}
               {playing &&
@@ -117,17 +112,6 @@ export default function DevPanel() {
               {room && amPlayer && (
                 <button disabled={busy} onClick={() => run('50칩 충전', addChips)} className="cctv-btn !px-1.5">
                   🪙 +50칩
-                </button>
-              )}
-              {isGm && amPlayer && (
-                <button
-                  onClick={() => {
-                    useRoomStore.setState({ viewAsPlayer: !viewAsPlayer })
-                    setOpen(false)
-                  }}
-                  className="cctv-btn !px-1.5"
-                >
-                  👀 {viewAsPlayer ? 'GM 화면' : '플레이어 화면'}
                 </button>
               )}
               <button

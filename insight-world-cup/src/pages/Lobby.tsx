@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Chat from '../components/Chat'
 import Chip from '../components/Chip'
 import Rules from '../components/Rules'
+import { supabase } from '../lib/supabase'
 import { useRoomStore } from '../store/roomStore'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../types/player'
 
@@ -13,6 +14,14 @@ export default function Lobby() {
   const [size, setSize] = useState<16 | 32>(32) // 대회 규모 (게임마스터가 킥오프 때 고른다)
   if (!room) return null
   const isGm = room.gm_id === userId // 대기실은 화면 전환과 상관없이 게임마스터가 킥오프한다
+  // 🤖 부족한 인원 채우기: 게임마스터도 플레이어로 들어가고, 6명이 될 때까지만 🤖 (서버 033)
+  const gmPlaying = players.some((p) => p.user_id === userId)
+  const botsNeeded = MIN_PLAYERS - players.length - (gmPlaying ? 0 : 1)
+  const fill = async () => {
+    const { error } = await supabase.rpc('gm_fill', { p_room: room.id })
+    setError(error?.message ?? null)
+    if (!error) useRoomStore.setState({ viewAsPlayer: true }) // 경기 화면은 플레이어로 (👀로 게임마스터 화면 전환)
+  }
 
   return (
     <div className="p-3 pt-14 max-w-md mx-auto space-y-3">
@@ -82,6 +91,12 @@ export default function Lobby() {
               </button>
             ))}
           </div>
+        )}
+        {isGm && botsNeeded > 0 && (
+          <button onClick={fill} className="btn btn-ghost w-full">
+            🤖 부족한 인원 채우기 ({botsNeeded}명)
+            <span className="block text-xs font-normal muted">게임마스터도 플레이어로 함께 합니다</span>
+          </button>
         )}
         {isGm ? (
           <button
