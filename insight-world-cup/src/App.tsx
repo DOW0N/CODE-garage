@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Bracket from './components/Bracket'
 import CardShop from './components/CardShop'
 import Chat from './components/Chat'
@@ -6,6 +6,7 @@ import MatchBoard from './components/MatchBoard'
 import Notes from './components/Notes'
 import PredictionPanel from './components/PredictionPanel'
 import ScoreCard from './components/ScoreCard'
+import Intro from './components/Intro'
 import GmPlayers from './components/GmPlayers'
 import GmIntel from './components/GmIntel'
 import Rules from './components/Rules'
@@ -32,6 +33,9 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>('match')
   const [showRules, setShowRules] = useState(false)
+  // 시작 인트로: 앱을 열 때 한 번, 서버 접속을 기다리는 동안에도 보여 준다 (움직임 줄이기 설정이면 건너뜀)
+  const [intro, setIntro] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const endIntro = useCallback(() => setIntro(false), []) // 다시 그려져도 인트로 타이머가 처음부터 다시 돌지 않게
   const [muted, setMutedState] = useState(isMuted())
   // 채팅 탭에 안 읽은 메시지 표시
   const [readCount, setReadCount] = useState(0)
@@ -74,6 +78,8 @@ export default function App() {
         </div>
       )}
       {showRules && <Rules onClose={() => setShowRules(false)} />}
+      {/* 게임 중에 다시 연 경우(방이 있음)에는 인트로 없이 바로 경기로 */}
+      {intro && !(ready && room) && <Intro onDone={endIntro} />}
       {error ? (
         <p className="panel m-4 text-[var(--danger)]">{error}</p>
       ) : !ready ? (

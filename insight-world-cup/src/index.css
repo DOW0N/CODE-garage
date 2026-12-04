@@ -491,3 +491,143 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cctv, .cctv-rec { animation: none; }
 }
+
+/* ===== 시작 인트로 (약 3초) ===== */
+.intro { cursor: pointer; }
+.intro-spot {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  width: 140%;
+  height: 90%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(248, 220, 134, 0.35), transparent 65%);
+  opacity: 0;
+  animation: intro-fade 0.5s ease-out forwards;
+}
+.intro-mascot {
+  position: relative;
+  transform: translateY(-120vh);
+  animation:
+    intro-drop 0.9s 0.2s cubic-bezier(0.3, 0, 0.4, 1) forwards,
+    intro-tilt 0.6s 1.3s ease-in-out;
+}
+.intro-glint {
+  position: absolute;
+  left: 28%;
+  top: 73%;
+  width: 70px;
+  height: 70px;
+  margin: -35px 0 0 -35px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.85) 18%, transparent 60%);
+  opacity: 0;
+  animation: intro-glint 0.6s 1.65s ease-out;
+}
+.intro-glint::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background:
+    linear-gradient(90deg, transparent 47%, rgba(255, 255, 255, 0.9) 50%, transparent 53%),
+    linear-gradient(0deg, transparent 47%, rgba(255, 255, 255, 0.9) 50%, transparent 53%);
+}
+.intro-ball {
+  position: absolute;
+  right: -18px;
+  bottom: -6px;
+  font-size: 2.6rem;
+  line-height: 1;
+  transform: translateX(-80vw);
+  opacity: 0;
+  animation: intro-roll 0.6s 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.intro-shadow {
+  width: 9rem;
+  height: 0.8rem;
+  margin-top: 0.4rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  filter: blur(4px);
+  transform: scale(0.2);
+  opacity: 0;
+  animation: intro-shadow 0.9s 0.2s ease-in forwards;
+}
+.intro-title {
+  opacity: 0;
+  text-shadow: 0 4px 0 #000, 0 0 24px rgba(248, 220, 134, 0.45);
+  animation: intro-stamp 0.45s 1.85s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+}
+.intro-stars { opacity: 0; animation: intro-fade 0.4s 2.15s forwards; }
+.intro-leave { animation: intro-leave 0.5s ease-in forwards; }
+
+@keyframes intro-fade { to { opacity: 1; } }
+@keyframes intro-drop {
+  0% { transform: translateY(-120vh); }
+  55% { transform: translateY(0) scale(1, 1); }
+  63% { transform: translateY(0) scale(1.12, 0.86); }
+  78% { transform: translateY(-34px) scale(0.97, 1.04); }
+  90% { transform: translateY(0) scale(1.04, 0.96); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes intro-tilt {
+  0%, 100% { rotate: 0deg; }
+  35% { rotate: -9deg; }
+  70% { rotate: 6deg; }
+}
+@keyframes intro-glint {
+  0% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  40% { opacity: 1; transform: scale(1.1) rotate(25deg); }
+  100% { opacity: 0; transform: scale(0.6) rotate(45deg); }
+}
+@keyframes intro-roll {
+  0% { transform: translateX(-80vw) rotate(-720deg); opacity: 1; }
+  80% { transform: translateX(0) translateY(0) rotate(0deg); opacity: 1; }
+  90% { transform: translateY(-10px); opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes intro-shadow {
+  0% { transform: scale(0.2); opacity: 0; }
+  55% { transform: scale(1); opacity: 1; }
+  78% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes intro-stamp {
+  0% { opacity: 0; transform: scale(2.6); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes intro-leave {
+  to { opacity: 0; transform: scale(2.4); }
+}
+
+/* 포스터: 마스코트 돋보기 렌즈가 몇 초마다 반짝 */
+.poster-glint {
+  position: absolute;
+  left: 41.5%;
+  top: 40.5%;
+  width: 22%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.5) 12%, transparent 45%);
+  opacity: 0;
+  animation: poster-glint 4s 0.8s ease-out infinite;
+}
+.poster-glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 48.5%, rgba(255, 255, 255, 0.9) 50%, transparent 51.5%),
+    linear-gradient(0deg, transparent 48.5%, rgba(255, 255, 255, 0.9) 50%, transparent 51.5%);
+}
+@keyframes poster-glint {
+  0%, 70%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+  78% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(30deg); }
+  88% { opacity: 0; transform: translate(-50%, -50%) scale(0.7) rotate(50deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-glint { animation: none; }
+}

@@ -19,7 +19,10 @@ export default function Home() {
   if (!started)
     return (
       <div className="min-h-screen bg-[#0b1430] flex flex-col items-center">
-        <img src="/poster.jpg" alt="Insight World Cup 포스터" className="w-full max-w-md" />
+        <div className="relative w-full max-w-md">
+          <img src="/poster.jpg" alt="Insight World Cup 포스터" className="w-full" />
+          <span className="poster-glint" aria-hidden="true" />
+        </div>
         <div className="sticky bottom-0 w-full max-w-md p-4 bg-gradient-to-t from-[#0b1430] via-[#0b1430]/90 to-transparent">
           <button onClick={() => setStarted(true)} className="btn btn-gold w-full text-lg font-title">
             게임 시작하기
