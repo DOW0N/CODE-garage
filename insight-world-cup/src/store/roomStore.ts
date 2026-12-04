@@ -1,6 +1,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
+import { sounds } from '../lib/sound'
 import type { Bet } from '../types/bet'
 import type { Grade, MyCard } from '../types/card'
 import type { Message } from '../types/chat'
@@ -13,6 +14,7 @@ interface RoomState {
   room: Room | null
   players: Player[]
   messages: Message[] // 전체 채팅 + 내 귓속말 (서버가 걸러서 준다)
+  chatToast: Message | null // 방금 온 남의 채팅 (화면 아래 3초 미리 보기)
   myChips: number // 내 칩 (서버가 내 것만 준다. 다른 사람 칩은 볼 수 없다)
   myCards: MyCard[] // 내가 가진 정보 카드 (서버가 내 것만 준다)
   stock: Record<Grade, number> // 등급별 남은 카드 수
@@ -122,7 +124,12 @@ export const useRoomStore = create<RoomState>((set, get) => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'room_players', filter: `room_id=eq.${roomId}` }, () => refresh(roomId))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, ({ new: m }) => {
         const msg = m as Message
-        if (!get().messages.some((x) => x.id === msg.id)) set({ messages: [...get().messages, msg] })
+        if (get().messages.some((x) => x.id === msg.id)) return
+        set({ messages: [...get().messages, msg] })
+        if (msg.sender_id === get().userId) return
+        sounds.message() // 새 채팅 알림 (앱을 보고 있을 때)
+        set({ chatToast: msg })
+        setTimeout(() => get().chatToast?.id === msg.id && set({ chatToast: null }), 3000)
       })
       .subscribe()
     // shortcut: 최근 100개만 불러온다, 그 이전 대화가 필요해지면 "더 보기"를 추가한다
@@ -155,6 +162,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
     room: null,
     players: [],
     messages: [],
+    chatToast: null,
     myChips: 0,
     myCards: [],
     stock: { S: 0, A: 0, B: 0 },

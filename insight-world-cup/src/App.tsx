@@ -29,7 +29,7 @@ const TABS: [Tab, string, string][] = [
 ]
 
 export default function App() {
-  const { userId, room, players, messages, init, viewAsPlayer, leaveRoom } = useRoomStore()
+  const { userId, room, players, messages, chatToast, init, viewAsPlayer, leaveRoom } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>('match')
@@ -141,6 +141,20 @@ export default function App() {
           )}
           {active === 'chat' && <Chat />}
         </div>
+      )}
+      {/* 새 채팅 미리 보기: 누르면 채팅 탭으로 */}
+      {chatToast && playing && active !== 'chat' && (
+        <button
+          onClick={() => {
+            setTab('chat')
+            useRoomStore.setState({ chatToast: null })
+          }}
+          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-sm anim-fade-in panel !py-2 text-left text-sm shadow-lg border-[var(--gold)] truncate"
+          aria-live="polite"
+        >
+          💬 <b>{chatToast.to_id ? `🤫 ${chatToast.sender_name}` : chatToast.sender_name}</b>{' '}
+          {chatToast.card_title ? `🃏 ${chatToast.card_title}` : chatToast.body}
+        </button>
       )}
       {playing && (
         <nav

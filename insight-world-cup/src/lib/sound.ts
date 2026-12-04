@@ -105,6 +105,12 @@ export const sounds = {
       vibrate([80, 60, 80, 60, 250])
     }
   },
+  // 채팅 도착: 짧은 띠링
+  message: () => {
+    tone(1319, 0, 0.12, 'sine', 0.12)
+    tone(1760, 0.1, 0.18, 'sine', 0.1)
+    vibrate(30)
+  },
   champion: () => {
     crowd(0, 3.5, 0.35)
     ;[523, 659, 784, 1047].forEach((f, i) => tone(f, 0.15 + i * 0.18, 0.5, 'triangle', 0.2))
