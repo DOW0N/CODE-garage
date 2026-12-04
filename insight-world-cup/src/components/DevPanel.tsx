@@ -69,7 +69,7 @@ export default function DevPanel() {
     const { error } = await supabase.rpc('dev_lock')
     if (error) return error.message
     sessionStorage.removeItem(DEV_KEY)
-    useRoomStore.setState({ isDev: false, viewAsPlayer: false })
+    useRoomStore.setState({ isDev: false }) // 테스트 방에서는 플레이어 화면 그대로 (🏠로 나가면 원래대로)
     return null
   }
 
