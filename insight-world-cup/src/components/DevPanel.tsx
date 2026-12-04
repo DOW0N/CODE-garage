@@ -5,11 +5,11 @@ import Intro from './Intro'
 
 // 라운드 점프 목표 (서버 라운드 번호). 0: 한 단계만, 11: 대회 종료까지
 const JUMPS: [string, number][] = [
-  ['⏭ 다음 단계', 0],
+  ['⏭ 다음', 0],
   ['8강', 7],
   ['4강', 8],
   ['결승', 10],
-  ['🏁 대회 종료', 11],
+  ['🏁 종료', 11],
 ]
 
 // 개발자 모드 (엔지니어링 모드): 마스터 코드를 넣은 기기에만 보이는 🛠 버튼
@@ -80,7 +80,7 @@ export default function DevPanel() {
       {intro && <Intro onDone={() => setIntro(false)} />}
       <button
         onClick={() => setOpen(!open)}
-        className="fixed bottom-20 left-3 z-40 rounded-full w-9 h-9 bg-black/70 text-base opacity-70 shadow-lg ring-1 ring-[#3dff7a]/60"
+        className="fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] left-2 z-40 rounded-full w-8 h-8 bg-black/70 text-sm opacity-70 shadow-lg ring-1 ring-[#3dff7a]/60"
         aria-label="개발자 모드"
         aria-expanded={open}
       >
@@ -88,33 +88,35 @@ export default function DevPanel() {
       </button>
       {open && <button aria-label="개발자 메뉴 닫기" onClick={() => setOpen(false)} className="fixed inset-0 z-30 cursor-default" />}
       {open && (
-        // .cctv 의 position: relative 가 fixed 를 덮어쓰므로 바깥 div 로 화면에 고정한다
-        <div className="fixed bottom-32 inset-x-3 z-40 max-w-md mx-auto">
-          <section className="cctv space-y-2 text-sm" aria-label="개발자 모드 메뉴">
-            <p className="font-bold">
-              🛠 개발자 모드 <span className="cctv-dim">// 이 기기에서만</span>
-            </p>
-            <div className="flex flex-wrap gap-1.5">
+        // .cctv 의 position: relative 가 fixed 를 덮어쓰므로 바깥 div 로 고정한다. 🛠 오른쪽, 하단 메뉴 바로 위에 작게
+        <div className="fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] left-12 right-2 z-40 max-w-sm">
+          <section className="cctv !p-1.5 space-y-1 text-xs" aria-label="개발자 모드 메뉴">
+            <div className="flex flex-wrap gap-1">
               {!room && (
-                <button disabled={busy} onClick={() => run('테스트 방을 만들었습니다', testRoom)} className="cctv-btn">
-                  🧪 테스트 방 만들기 (나 + 가상 5명)
+                <button disabled={busy} onClick={() => run('테스트 방을 만들었습니다', testRoom)} className="cctv-btn !px-1.5">
+                  🧪 테스트 방 (나+가상 5명)
                 </button>
               )}
               {room?.phase === 'lobby' && isGm && (
-                <button disabled={busy} onClick={() => run('6명을 채웠습니다', () => fill(room.id))} className="cctv-btn">
-                  🧪 가상 플레이어로 6명 채우기
+                <button disabled={busy} onClick={() => run('6명을 채웠습니다', () => fill(room.id))} className="cctv-btn !px-1.5">
+                  🧪 가상으로 6명 채우기
                 </button>
               )}
               {playing &&
                 isGm &&
                 JUMPS.filter(([, t]) => t === 0 || t > room.round).map(([label, t]) => (
-                  <button key={label} disabled={busy} onClick={() => run(`${label}(으)로 이동`, () => jump(t))} className="cctv-btn">
+                  <button
+                    key={label}
+                    disabled={busy}
+                    onClick={() => run(`${label}(으)로 이동`, () => jump(t))}
+                    className="cctv-btn !px-1.5"
+                  >
                     {t === 0 || t === 11 ? label : `⏩ ${label}`}
                   </button>
                 ))}
               {room && amPlayer && (
-                <button disabled={busy} onClick={() => run('50칩 충전', addChips)} className="cctv-btn">
-                  🪙 칩 +50
+                <button disabled={busy} onClick={() => run('50칩 충전', addChips)} className="cctv-btn !px-1.5">
+                  🪙 +50칩
                 </button>
               )}
               {isGm && amPlayer && (
@@ -123,9 +125,9 @@ export default function DevPanel() {
                     useRoomStore.setState({ viewAsPlayer: !viewAsPlayer })
                     setOpen(false)
                   }}
-                  className="cctv-btn"
+                  className="cctv-btn !px-1.5"
                 >
-                  👀 {viewAsPlayer ? '게임마스터 화면으로' : '플레이어 화면으로'}
+                  👀 {viewAsPlayer ? 'GM 화면' : '플레이어 화면'}
                 </button>
               )}
               <button
@@ -133,12 +135,12 @@ export default function DevPanel() {
                   setIntro(true)
                   setOpen(false)
                 }}
-                className="cctv-btn"
+                className="cctv-btn !px-1.5"
               >
-                🎬 인트로 다시 보기
+                🎬 인트로
               </button>
-              <button disabled={busy} onClick={() => run('개발자 모드를 껐습니다', lock)} className="cctv-btn">
-                🔒 개발자 모드 끄기
+              <button disabled={busy} onClick={() => run('개발자 모드를 껐습니다', lock)} className="cctv-btn !px-1.5">
+                🔒 끄기
               </button>
             </div>
             {busy && <p className="cctv-amber">진행 중...</p>}
