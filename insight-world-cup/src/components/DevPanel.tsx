@@ -1,0 +1,132 @@
+import { useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { useRoomStore } from '../store/roomStore'
+import Intro from './Intro'
+
+// 라운드 점프 목표 (서버 라운드 번호). 0: 한 단계만, 11: 대회 종료까지
+const JUMPS: [string, number][] = [
+  ['⏭ 다음 단계', 0],
+  ['8강', 7],
+  ['4강', 8],
+  ['결승', 10],
+  ['🏁 대회 종료', 11],
+]
+
+// 개발자 모드 (엔지니어링 모드): 마스터 코드를 넣은 기기에만 보이는 🛠 버튼
+// 서버 함수(032)가 개발자인지 다시 확인하므로, 버튼이 보여도 다른 기기에서는 동작하지 않는다
+export default function DevPanel() {
+  const { isDev, room, userId, players, viewAsPlayer, createRoom } = useRoomStore()
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [intro, setIntro] = useState(false)
+  if (!isDev) return null
+  const isGm = room?.gm_id === userId
+  const amPlayer = players.some((p) => p.user_id === userId)
+
+  const run = async (label: string, fn: () => Promise<string | null>) => {
+    setBusy(true)
+    setMsg(null)
+    const e = await fn().catch((x: Error) => x.message)
+    setMsg(e ? `✗ ${e}` : `✓ ${label}`)
+    setBusy(false)
+  }
+
+  // 방 만들기 + 나와 가상 플레이어로 6명 채우기 → 대기실에서 32강/16강 고르고 킥오프
+  const testRoom = async () => {
+    const e = await createRoom()
+    if (e) return e
+    const id = useRoomStore.getState().room?.id
+    return (await supabase.rpc('dev_fill', { p_room: id })).error?.message ?? null
+  }
+
+  // 게임마스터의 "바로 진행"을 목표 라운드의 전반 전 배팅 시간까지 반복한다
+  const jump = async (target: number) => {
+    for (let i = 0; i < 40; i++) {
+      const { data: r } = await supabase.from('rooms').select('round, stage').eq('id', room!.id).single()
+      if (!r || r.stage === 'done') return null
+      if (i > 0 && (target === 0 || (r.round >= target && r.stage === 'pre'))) return null
+      const { error } = await supabase.rpc('advance_game', { p_room: room!.id, p_round: r.round, p_stage: r.stage, p_force: true })
+      if (error) return error.message
+    }
+    return null
+  }
+
+  const addChips = async () => {
+    const { error } = await supabase.rpc('dev_chips', { p_room: room!.id, p_amount: 50 })
+    if (error) return error.message
+    const { data } = await supabase.from('player_chips').select('chips').eq('room_id', room!.id).maybeSingle()
+    useRoomStore.setState({ myChips: Number(data?.chips ?? 0) })
+    return null
+  }
+
+  const lock = async () => {
+    const { error } = await supabase.rpc('dev_lock')
+    if (error) return error.message
+    useRoomStore.setState({ isDev: false, viewAsPlayer: false })
+    return null
+  }
+
+  const playing = room?.phase === 'playing' && room.stage !== 'done'
+  return (
+    <>
+      {intro && <Intro onDone={() => setIntro(false)} />}
+      <button
+        onClick={() => setOpen(!open)}
+        className="fixed bottom-20 left-3 z-40 rounded-full w-11 h-11 bg-black/80 text-xl shadow-lg ring-1 ring-[#3dff7a]/60"
+        aria-label="개발자 모드"
+        aria-expanded={open}
+      >
+        🛠
+      </button>
+      {open && (
+        <section className="cctv fixed bottom-32 inset-x-3 z-40 max-w-md mx-auto space-y-2 text-sm" aria-label="개발자 모드">
+          <p className="font-bold">
+            🛠 개발자 모드 <span className="cctv-dim">// 이 기기에서만</span>
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {!room && (
+              <button disabled={busy} onClick={() => run('테스트 방을 만들었습니다', testRoom)} className="cctv-btn">
+                🧪 테스트 방 만들기 (나 + 가상 5명)
+              </button>
+            )}
+            {room?.phase === 'lobby' && isGm && (
+              <button
+                disabled={busy}
+                onClick={() => run('6명을 채웠습니다', async () => (await supabase.rpc('dev_fill', { p_room: room.id })).error?.message ?? null)}
+                className="cctv-btn"
+              >
+                🧪 가상 플레이어로 6명 채우기
+              </button>
+            )}
+            {playing &&
+              isGm &&
+              JUMPS.filter(([, t]) => t === 0 || t > room.round).map(([label, t]) => (
+                <button key={label} disabled={busy} onClick={() => run(`${label}(으)로 이동`, () => jump(t))} className="cctv-btn">
+                  {t === 0 || t === 11 ? label : `⏩ ${label}`}
+                </button>
+              ))}
+            {room && amPlayer && (
+              <button disabled={busy} onClick={() => run('50칩 충전', addChips)} className="cctv-btn">
+                🪙 칩 +50
+              </button>
+            )}
+            {isGm && amPlayer && (
+              <button onClick={() => useRoomStore.setState({ viewAsPlayer: !viewAsPlayer })} className="cctv-btn">
+                👀 {viewAsPlayer ? '게임마스터 화면으로' : '플레이어 화면으로'}
+              </button>
+            )}
+            <button onClick={() => setIntro(true)} className="cctv-btn">
+              🎬 인트로 다시 보기
+            </button>
+            <button disabled={busy} onClick={() => run('개발자 모드를 껐습니다', lock)} className="cctv-btn">
+              🔒 개발자 모드 끄기
+            </button>
+          </div>
+          {busy && <p className="cctv-amber">진행 중...</p>}
+          {msg && <p className={msg.startsWith('✗') ? 'cctv-red' : ''}>{msg}</p>}
+        </section>
+      )}
+    </>
+  )
+}

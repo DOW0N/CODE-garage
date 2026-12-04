@@ -56,6 +56,9 @@ body {
   min-height: 100vh;
   font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
   color: var(--text);
+  /* 한글은 낱말 중간("점|수")에서 줄이 바뀌지 않게, 너무 긴 낱말만 쪼갠다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
   /* 경기장: 양쪽 조명 + 가장자리 그림자 + 센터서클·하프라인 + 잔디 결 + 깎은 줄무늬 */
   background:
     radial-gradient(ellipse 60% 45% at 8% -5%, var(--floodlight), transparent 70%),

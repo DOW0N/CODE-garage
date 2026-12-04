@@ -12,6 +12,7 @@ import GmIntel from './components/GmIntel'
 import Rules from './components/Rules'
 import ThemeToggle from './components/ThemeToggle'
 import { isMuted, setMuted } from './lib/sound'
+import DevPanel from './components/DevPanel'
 import Home from './pages/Home'
 import Lobby from './pages/Lobby'
 import { useRoomStore } from './store/roomStore'
@@ -28,7 +29,7 @@ const TABS: [Tab, string, string][] = [
 ]
 
 export default function App() {
-  const { userId, room, messages, init } = useRoomStore()
+  const { userId, room, messages, init, viewAsPlayer } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>('match')
@@ -49,7 +50,7 @@ export default function App() {
   }, [init])
 
   const playing = room && room.phase !== 'lobby'
-  const isGm = room?.gm_id === userId
+  const isGm = room?.gm_id === userId && !viewAsPlayer
   // 게임마스터와 대회 종료 후에는 정보·예측 탭이 필요 없다
   const tabs = TABS.filter(
     ([t]) => !((isGm || room?.stage === 'done') && (t === 'intel' || t === 'predict')) && (t !== 'control' || isGm),
@@ -60,6 +61,7 @@ export default function App() {
   return (
     <>
       <ThemeToggle />
+      <DevPanel />
       {ready && room && (
         <div className="absolute top-3 left-3 z-20 flex gap-1.5">
           <button onClick={() => setShowRules(true)} className="btn btn-ghost !px-3 !py-1.5 text-sm" aria-label="규칙 보기">
