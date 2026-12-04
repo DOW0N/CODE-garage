@@ -132,6 +132,15 @@ export const useRoomStore = create<RoomState>((set, get) => {
     return get().room ? null : '방 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
   }
 
+  // 휴대폰 화면이 꺼진 동안에는 실시간 알림이 끊기므로, 다시 켜지거나 인터넷이 다시 연결되면 최신 상태를 읽는다
+  const resync = () => {
+    const room = get().room
+    if (room && document.visibilityState === 'visible') refresh(room.id)
+  }
+  document.addEventListener('visibilitychange', resync)
+  window.addEventListener('online', resync)
+  window.addEventListener('focus', resync)
+
   return {
     userId: null,
     room: null,
