@@ -21,8 +21,8 @@ export default function GmIntel() {
 
   const favorite = rows.find((r) => r.alive)
   return (
-    <section className="cctv text-xs" aria-label="실제 전력 순위표">
-      <p className="font-bold border-b border-[#16301f] pb-1.5">▣ STRENGTH MONITOR · 실제 전력 순위</p>
+    <section className="cctv text-sm" aria-label="실제 전력 순위표">
+      <p className="font-bold border-b border-[#16301f] pb-1.5">▣ 전력 모니터 · 실제 전력 순위</p>
       <div className="mt-2">
         <p className="cctv-dim mb-1">// 실제 전력 = 기본 + 컨디션 + 팀 소식</p>
         {favorite && <p className="cctv-amber font-bold mb-1">▶ 현재 우승 후보 (남은 팀 중 1위): {COUNTRIES[favorite.code].name}</p>}

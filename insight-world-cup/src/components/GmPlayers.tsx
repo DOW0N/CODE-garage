@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { COUNTRIES } from '../data/countries'
+import { COUNTRIES, withNames } from '../data/countries'
 import { supabase } from '../lib/supabase'
 import { useRoomStore } from '../store/roomStore'
 
@@ -48,25 +48,25 @@ export default function GmPlayers() {
 
   const clock = new Date(now).toLocaleTimeString('ko-KR', { hour12: false })
   return (
-    <section className="cctv space-y-2 text-xs" aria-label="게임마스터 상황실">
+    <section className="cctv space-y-2 text-sm" aria-label="게임마스터 상황실">
       <div className="flex justify-between items-center border-b border-[#16301f] pb-1.5">
         <span className="font-bold">
           <span className="cctv-red cctv-rec" aria-hidden="true">
             ●
           </span>{' '}
-          <span className="cctv-red">REC</span> CONTROL ROOM
+          <span className="cctv-red">REC</span> 상황실
         </span>
         <span className="tabular-nums">{clock}</span>
       </div>
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center gap-2">
         <span>
-          ROOM {room?.code} · <span className="cctv-amber">R{room?.round}</span> · {STAGE_LABEL[room?.stage ?? ''] ?? ''}
+          방 {room?.code} · <span className="cctv-amber">{room?.round}라운드</span> · {STAGE_LABEL[room?.stage ?? ''] ?? ''}
         </span>
-        <button onClick={() => setManual(manual + 1)} className="cctv-btn">
-          ⟳ SCAN
+        <button onClick={() => setManual(manual + 1)} className="cctv-btn shrink-0 whitespace-nowrap">
+          ⟳ 새로고침
         </button>
       </div>
-      <p className="cctv-dim">// 기밀: 플레이어에게 보여 주지 마세요. 10초마다 자동 스캔. 카메라를 누르면 보유 카드가 보입니다.</p>
+      <p className="cctv-dim">// 기밀: 플레이어에게 보여 주지 마세요. 10초마다 자동 새로고침. 카메라를 누르면 보유 카드가 보입니다.</p>
       {error && <p className="cctv-red">!! {error}</p>}
       <ul className="space-y-1.5">
         {rows.map((r, i) => (
@@ -78,47 +78,45 @@ export default function GmPlayers() {
             >
               <div className="flex justify-between items-baseline gap-2">
                 <span className="truncate">
-                  <span className="cctv-dim">CAM {String(i + 1).padStart(2, '0')} ▸</span> <b className="text-sm">{r.nickname}</b>
+                  <span className="cctv-dim">카메라 {String(i + 1).padStart(2, '0')} ▸</span> <b className="text-base">{r.nickname}</b>
                 </span>
                 <span className="whitespace-nowrap">
-                  <b className="text-base tabular-nums">{Number(r.score)}</b>
-                  <span className="cctv-dim">pt</span>
+                  <b className="text-lg tabular-nums">{Number(r.score)}</b>
+                  <span className="cctv-dim">점</span>
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-x-2 mt-0.5">
-                <span>CHIP {Number(r.chips)}</span>
-                <span>
-                  INTEL S{r.s_cards} A{r.a_cards} B{r.b_cards} <span className="cctv-dim">/{Number(r.invested)}</span>
-                </span>
-                <span className="truncate">
-                  🏆 {name(r.champion)}{' '}
-                  {r.champion &&
-                    !done &&
-                    (Number(r.champ_left) > 0 ? (
-                      <span className="cctv-dim">+{Number(r.champ_left)}</span>
-                    ) : (
-                      <span className="cctv-red">✗ OUT</span>
-                    ))}
-                </span>
-                <span className="truncate">
-                  🥉 {name(r.third)}{' '}
-                  {r.third &&
-                    !done &&
-                    (Number(r.third_left) > 0 ? (
-                      <span className="cctv-dim">+{Number(r.third_left)}</span>
-                    ) : (
-                      <span className="cctv-red">✗ OUT</span>
-                    ))}
-                </span>
-                <span className="col-span-2 cctv-amber">BET {r.round_bets ?? '-'}</span>
-              </div>
+              <p className="mt-1">
+                🪙 칩 {Number(r.chips)} <span className="cctv-dim">·</span> 🕵️ 카드 S{r.s_cards}·A{r.a_cards}·B{r.b_cards}{' '}
+                <span className="cctv-dim">({Number(r.invested)}칩)</span>
+              </p>
+              <p className="truncate">
+                🏆 우승 예측: {name(r.champion)}{' '}
+                {r.champion &&
+                  !done &&
+                  (Number(r.champ_left) > 0 ? (
+                    <span className="cctv-dim">+{Number(r.champ_left)}점 대기</span>
+                  ) : (
+                    <span className="cctv-red">✗ 탈락</span>
+                  ))}
+              </p>
+              <p className="truncate">
+                🥉 3위 예측: {name(r.third)}{' '}
+                {r.third &&
+                  !done &&
+                  (Number(r.third_left) > 0 ? (
+                    <span className="cctv-dim">+{Number(r.third_left)}점 대기</span>
+                  ) : (
+                    <span className="cctv-red">✗ 탈락</span>
+                  ))}
+              </p>
+              <p className="cctv-amber">👟 이번 라운드 배팅: {r.round_bets ? withNames(r.round_bets) : '없음'}</p>
             </button>
             {show === r.nickname && (
               <div className="mt-1.5 border-t border-[#16301f] pt-1.5">
                 {r.cards.length ? (
                   <ul className="space-y-0.5">
                     {r.cards.map((c, k) => (
-                      <li key={k}>&gt; {c}</li>
+                      <li key={k}>&gt; {withNames(c)}</li>
                     ))}
                   </ul>
                 ) : (
