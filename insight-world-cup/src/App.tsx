@@ -29,7 +29,7 @@ const TABS: [Tab, string, string][] = [
 ]
 
 export default function App() {
-  const { userId, room, messages, init, viewAsPlayer, leaveRoom } = useRoomStore()
+  const { userId, room, players, messages, init, viewAsPlayer, leaveRoom } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>('match')
@@ -51,6 +51,8 @@ export default function App() {
 
   const playing = room && room.phase !== 'lobby'
   const isGm = room?.gm_id === userId && !viewAsPlayer
+  // 게임마스터가 플레이어로도 참가했으면 (🤖 인원 채우기) 화면을 바꿔 볼 수 있다
+  const gmPlays = room?.gm_id === userId && players.some((p) => p.user_id === userId)
   // 게임마스터와 대회 종료 후에는 정보·예측 탭이 필요 없다
   const tabs = TABS.filter(
     ([t]) => !((isGm || room?.stage === 'done') && (t === 'intel' || t === 'predict')) && (t !== 'control' || isGm),
@@ -85,6 +87,15 @@ export default function App() {
           >
             {muted ? '🔇' : '🔊'}
           </button>
+          {gmPlays && playing && (
+            <button
+              onClick={() => useRoomStore.setState({ viewAsPlayer: !viewAsPlayer })}
+              className="btn btn-ghost !px-3 !py-1.5 text-sm"
+              aria-label={viewAsPlayer ? '게임마스터 화면으로' : '플레이어 화면으로'}
+            >
+              {viewAsPlayer ? '🎛️ GM' : '⚽ 선수'}
+            </button>
+          )}
         </div>
       )}
       {showRules && <Rules onClose={() => setShowRules(false)} />}

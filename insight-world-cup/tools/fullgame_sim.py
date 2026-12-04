@@ -17,7 +17,8 @@ def pois(l):
         p*=random.random()
         if p<=L: return k
         k+=1
-lam=lambda d:min(1.5,0.6*math.exp(d/5.7))
+K=float(os.environ.get('K_','5.7')); LG=float(os.environ.get('LG','8')); CAPG=float(os.environ.get('CAPG','1.5'))  # 경기 결과의 전력 반영 (033: 4 / 5 / 2)
+lam=lambda d:min(CAPG,0.6*math.exp(d/K))
 def odds(pool,team):
     tot=sum(pool.values()); return min(10,max(1.1,round((tot+10)/(pool.get(team,0)+5),1)))
 pwin=lambda d:1/(1+10**(-d/5))  # 플레이어가 느끼는 승리 확률 (전력 차이 d)
@@ -96,7 +97,7 @@ def play(npl=6):
             if evs[i]==a: A-=random.choice([2,4])
             elif evs[i]==b: B-=random.choice([2,4])
             ga=h1[i][0]+pois(lam(A-B)); gb=h1[i][1]+pois(lam(B-A))
-            w=(a if ga>gb else b) if ga!=gb else (a if random.random()<1/(1+10**((B-A)/8)) else b)
+            w=(a if ga>gb else b) if ga!=gb else (a if random.random()<1/(1+10**((B-A)/LG)) else b)
             winners.append(w)
         for p,i,pk,c in bets:
             if pk==winners[i]: pay=c*odds(pools[i],pk); p['chips']+=pay; p['betout']+=pay
