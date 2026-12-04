@@ -9,7 +9,7 @@ import {
   NO_PREDICTION_PENALTY,
 } from '../types/prediction'
 
-// 최종 예측: 우승국 + 3위. 16강 시작 전 무료, 4강 전반 전에 변경(항목당 5칩)
+// 최종 예측: 우승국 + 3위. 16강 시작 전 무료, 4강 전반 전에 변경(항목당 3칩)
 export default function PredictionPanel() {
   // App 에서 key={라운드} 로 그려서, 라운드가 바뀌면 고른 값과 "저장했습니다" 안내가 처음부터 다시 시작된다
   const { room, matches, myPrediction, myChips, setPrediction } = useRoomStore()

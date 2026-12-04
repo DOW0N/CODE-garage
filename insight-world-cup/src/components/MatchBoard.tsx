@@ -347,7 +347,7 @@ export default function MatchBoard() {
                 <th>순위</th>
                 <th>닉네임</th>
                 <th>예측 (🏆 · 🥉)</th>
-                <th className="text-right">칩</th>
+                <th className="text-right">점수</th>
               </tr>
             </thead>
             <tbody>
@@ -365,6 +365,7 @@ export default function MatchBoard() {
                   </td>
                   <td className="text-right whitespace-nowrap">
                     <Chip size={13} /> {r.chips}
+                    {r.invested > 0 && <span className="block text-xs muted">정보 투자 {r.invested} 포함</span>}
                   </td>
                 </tr>
               ))}

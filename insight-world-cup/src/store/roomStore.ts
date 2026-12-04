@@ -80,7 +80,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
       myBets: ((bets ?? []) as Bet[]).map((b) => ({ ...b, payout: b.payout === null ? null : Number(b.payout) })),
       myPrediction: (prediction ?? null) as Prediction | null,
       myPenalties: ((penalties ?? []) as Penalty[]).map((p) => ({ ...p, amount: Number(p.amount) })),
-      ranking: ((ranking ?? []) as RankRow[]).map((r) => ({ ...r, chips: Number(r.chips) })),
+      ranking: ((ranking ?? []) as RankRow[]).map((r) => ({ ...r, chips: Number(r.chips), invested: Number(r.invested) })),
       titles: (titles ?? []) as FinalTitle[],
       myChips: Number(chips?.chips ?? 0),
       // 카드 내용(body)은 산 순간 서버가 이번 게임 값으로 만들어 내 카드에 저장한 것
