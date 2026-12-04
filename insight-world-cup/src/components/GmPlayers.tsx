@@ -70,7 +70,10 @@ export default function GmPlayers() {
                   {Number(r.champ_left) + Number(r.third_left) > 0 && (
                     <span className="text-xs muted">
                       {' '}
-                      + 대기 🏆{Number(r.champ_left)}·🥉{Number(r.third_left)}
+                      + 대기{' '}
+                      {[Number(r.champ_left) > 0 && `🏆${Number(r.champ_left)}`, Number(r.third_left) > 0 && `🥉${Number(r.third_left)}`]
+                        .filter(Boolean)
+                        .join('·')}
                     </span>
                   )}
                 </span>
