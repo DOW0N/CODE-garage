@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 ORDER="BRA KOR JPN NED ARG AUS FRA POL ENG SEN POR URU CRO USA MAR BEL GER DEN ESP SUI MEX IRN ITA SRB COL KSA SWE UKR CAN GHA TUN QAT".split()
 P=dict(BRA=95,ARG=94,FRA=94,ENG=92,ESP=92,GER=91,POR=91,URU=91,NED=90,MAR=90,BEL=89,CRO=89,ITA=89,COL=88,SEN=87,JPN=86,MEX=86,USA=85,SUI=85,DEN=85,SWE=85,KOR=84,POL=83,SRB=83,UKR=82,AUS=81,IRN=81,CAN=80,TUN=79,KSA=78,GHA=78,QAT=77)
 NV=dict(P); NV['ENG']+=2; NV['GER']+=2; NV['ITA']+=3
-PRICE=dict(S=12,A=6,B=3)
+PRICE=dict(S=15,A=5,B=3)
 import os
 CAP=int(os.environ.get('CAP','3')); PS=float(os.environ.get('PS','1')); REFUND=float(os.environ.get('REFUND','0'))
 MP=float(os.environ.get('MP','2')); SIZE=int(os.environ.get('SIZE','32')); CH=float(os.environ.get('CH','50')); TH=float(os.environ.get('TH','25'))

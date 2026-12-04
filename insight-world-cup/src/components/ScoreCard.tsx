@@ -7,7 +7,8 @@ export default function ScoreCard() {
   if (!s) return null
   const rows: [string, number][] = [
     ['🪙 남은 칩', s.chips],
-    ['🥉 3위 예측 (4강 진출 부분 점수 포함)', s.score - s.chips],
+    ['🕵️ 정보 카드에 쓴 칩', s.invested],
+    ['🥉 3위 예측 (4강 진출 부분 점수 포함)', s.score - s.chips - s.invested],
   ]
   return (
     <section className="panel space-y-2">
