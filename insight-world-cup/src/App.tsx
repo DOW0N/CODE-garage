@@ -6,6 +6,8 @@ import MatchBoard from './components/MatchBoard'
 import Notes from './components/Notes'
 import PredictionPanel from './components/PredictionPanel'
 import ScoreCard from './components/ScoreCard'
+import GmPlayers from './components/GmPlayers'
+import GmIntel from './components/GmIntel'
 import Rules from './components/Rules'
 import ThemeToggle from './components/ThemeToggle'
 import { isMuted, setMuted } from './lib/sound'
@@ -14,12 +16,13 @@ import Lobby from './pages/Lobby'
 import { useRoomStore } from './store/roomStore'
 
 // 하단 탭: 포스터 아래 다섯 요소 (정보 수집 · 정보 거래 · 배팅 · 심리전 · 최종 승리)
-type Tab = 'match' | 'bracket' | 'intel' | 'predict' | 'chat'
+type Tab = 'match' | 'bracket' | 'intel' | 'predict' | 'control' | 'chat'
 const TABS: [Tab, string, string][] = [
   ['match', '⚽', '경기'],
   ['bracket', '🗺️', '대진표'],
   ['intel', '🔍', '정보'],
   ['predict', '🏆', '예측·점수'],
+  ['control', '🎛️', '상황실'], // 게임마스터만
   ['chat', '💬', '채팅'],
 ]
 
@@ -44,7 +47,9 @@ export default function App() {
   const playing = room && room.phase !== 'lobby'
   const isGm = room?.gm_id === userId
   // 게임마스터와 대회 종료 후에는 정보·예측 탭이 필요 없다
-  const tabs = TABS.filter(([t]) => !((isGm || room?.stage === 'done') && (t === 'intel' || t === 'predict')))
+  const tabs = TABS.filter(
+    ([t]) => !((isGm || room?.stage === 'done') && (t === 'intel' || t === 'predict')) && (t !== 'control' || isGm),
+  )
   // 대회가 끝나 정보·예측 탭이 사라지면 경기 탭으로
   const active = tabs.some(([t]) => t === tab) ? tab : 'match'
 
@@ -99,6 +104,12 @@ export default function App() {
             <>
               <ScoreCard />
               <PredictionPanel key={room.round} />
+            </>
+          )}
+          {active === 'control' && (
+            <>
+              <GmPlayers />
+              <GmIntel />
             </>
           )}
           {active === 'chat' && <Chat />}

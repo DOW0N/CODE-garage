@@ -71,7 +71,7 @@ export default function PredictionPanel() {
         <>
           <p className="text-sm muted">
             {firstWindow
-              ? `16강 시작 전까지 무료로 몇 번이든 바꿀 수 있습니다. 예측하지 않으면 16강 시작 때 −${NO_PREDICTION_PENALTY}칩. 맞히면 우승국 +${PREDICTION_POINTS.champion}점, 3위 +${PREDICTION_POINTS.third}점 (4강 전에 바꾸면 절반).`
+              ? `16강 시작 전까지 무료로 몇 번이든 바꿀 수 있습니다. 예측하지 않으면 16강 시작 때 −${NO_PREDICTION_PENALTY}칩. 맞히면 우승국 +${PREDICTION_POINTS.champion}점, 3위 +${PREDICTION_POINTS.third}점. 3위로 찍은 팀이 4강에만 올라도 +${PREDICTION_POINTS.thirdSemi}점 (4강 전에 바꾸면 절반, 부분 점수 없음).`
               : `4강 시작 전 마지막 변경 기회입니다. 바꾸는 항목당 ${CHANGE_COST}칩, 그대로 두면 무료. 바꾼 항목은 맞혀도 점수가 절반입니다 (우승국 ${PREDICTION_POINTS.champion / 2}점, 3위 ${PREDICTION_POINTS.third / 2}점).`}
           </p>
           <label className="block text-sm">

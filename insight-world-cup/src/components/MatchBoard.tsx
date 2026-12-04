@@ -3,8 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import { COUNTRIES } from '../data/countries'
 import { sounds } from '../lib/sound'
 import { useRoomStore } from '../store/roomStore'
-import GmIntel from './GmIntel'
-import GmPlayers from './GmPlayers'
 import Boot from './Boot'
 import Chip from './Chip'
 import RoundSplash from './RoundSplash'
@@ -12,6 +10,7 @@ import GoalCelebration from './GoalCelebration'
 import Jersey from './Jersey'
 import { MAX_BET_PER_WINDOW, chip, settledChips, type Bet } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, type Match } from '../types/match'
+import { PREDICTION_POINTS } from '../types/prediction'
 
 function Team({ code, bold }: { code: string; bold: boolean }) {
   const c = COUNTRIES[code]
@@ -360,7 +359,8 @@ export default function MatchBoard() {
                   <td>
                     {r.champion ? `${COUNTRIES[r.champion].name} · ${COUNTRIES[r.third!].name}` : '예측 없음'}
                     <span className="block text-xs muted">
-                      {r.champ_pts > 0 ? `🏆 +${r.champ_pts}` : '🏆 ✗'} · {r.third_pts > 0 ? `🥉 +${r.third_pts}` : '🥉 ✗'}
+                      {r.champ_pts > 0 ? `🏆 +${r.champ_pts}` : '🏆 ✗'} ·{' '}
+                      {r.third_pts === PREDICTION_POINTS.thirdSemi ? `🥉 4강 진출 +${r.third_pts}` : r.third_pts > 0 ? `🥉 +${r.third_pts}` : '🥉 ✗'}
                     </span>
                   </td>
                   <td className="text-right whitespace-nowrap">
@@ -382,9 +382,16 @@ export default function MatchBoard() {
                 <span className="gold">{room.round}R</span> · {current[0] && STAGE_NAMES[current[0].stage]}
               </h2>
               {myScore && !isGm && (
-                <p className="text-xs font-bold" aria-label={`내 점수 ${myScore.score}점, ${myScore.players}명 중 ${myScore.my_rank}위`}>
-                  📊 {myScore.score}점 · <span className="gold">{myScore.my_rank}위</span>
-                  <span className="muted font-normal"> / {myScore.players}명</span>
+                <p className="text-xs font-bold">
+                  📊 {myScore.score}점
+                  {myScore.champ_left + myScore.third_left > 0 && (
+                    <span className="muted font-normal">
+                      {' '}
+                      + 예측 대기 {myScore.champ_left > 0 && `🏆${myScore.champ_left}`}
+                      {myScore.champ_left > 0 && myScore.third_left > 0 && '·'}
+                      {myScore.third_left > 0 && `🥉${myScore.third_left}`}
+                    </span>
+                  )}
                 </p>
               )}
             </div>
@@ -467,8 +474,6 @@ export default function MatchBoard() {
                   {noticeText ? '공지' : '내리기'}
                 </button>
               </div>
-              <GmPlayers />
-              <GmIntel />
             </div>
           )}
           {error && <p className="text-[var(--danger)] text-sm">{error}</p>}

@@ -21,7 +21,7 @@ export interface FinalTitle {
   detail: string // 예: '7장 수집'
 }
 
-export const PREDICTION_POINTS = { champion: 50, third: 25 } // 16강 전 예측을 유지해서 맞히면 (4강 전에 바꿔서 맞히면 절반)
+export const PREDICTION_POINTS = { champion: 50, third: 25, thirdSemi: 10 } // 16강 전 예측을 유지해서 맞히면 (4강 전에 바꿔서 맞히면 절반). thirdSemi: 3위로 찍은 팀이 4강에 오르면
 
 // 최종 점수 = 우승국 점수 + 3위 점수 + 남은 칩 + 정보 투자 (서버 027_no_picks.sql)
 export interface RankRow {
@@ -39,7 +39,7 @@ export interface RankRow {
 export interface MyScore {
   chips: number
   invested: number
-  score: number // 우승국·3위 점수는 대회가 끝나야 더해진다
-  my_rank: number
-  players: number
+  score: number // 지금까지 확정된 점수 (3위 부분 점수 포함)
+  champ_left: number // 아직 받을 수 있는 우승국 점수 (탈락하면 0)
+  third_left: number // 아직 받을 수 있는 3위 점수
 }
