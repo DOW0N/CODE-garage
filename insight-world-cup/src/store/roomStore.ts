@@ -50,6 +50,7 @@ let refreshSeq = 0
 // (개발 중에는 탭마다 다른 플레이어라 탭별 저장소, 배포판은 기기에 저장)
 const roomMemory = import.meta.env.DEV ? sessionStorage : localStorage
 const ROOM_KEY = 'iwc-room'
+export const DEV_KEY = 'iwc-dev' // 이번 실행에서 마스터 코드를 넣었는지
 
 export const useRoomStore = create<RoomState>((set, get) => {
   // 서버에서 방, 플레이어 목록, 내 카드, 남은 카드 수를 다시 읽는다
@@ -176,7 +177,11 @@ export const useRoomStore = create<RoomState>((set, get) => {
         return anon.user!.id
       })()
       set({ userId: await signIn })
-      supabase.rpc('is_dev').then(({ data }) => set({ isDev: data === true }))
+      // 개발자 모드는 코드를 넣은 그 실행 동안만 (새로고침은 유지, 앱을 완전히 닫으면 다시 코드 입력)
+      supabase.rpc('is_dev').then(({ data }) => {
+        if (data && sessionStorage.getItem(DEV_KEY)) set({ isDev: true })
+        else if (data) supabase.rpc('dev_lock')
+      })
       // 들어가 있던 방이 있으면 다시 연결 (방이 지워졌거나 더 이상 멤버가 아니면 잊는다)
       const last = roomMemory.getItem(ROOM_KEY)
       if (last && !get().room && (await enter(last))) roomMemory.removeItem(ROOM_KEY)

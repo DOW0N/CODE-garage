@@ -7,12 +7,12 @@ import { MAX_PLAYERS, MIN_PLAYERS } from '../types/player'
 
 // 대기실: 방 코드 공유, 참가자 명패, 게임마스터의 게임 시작 버튼
 export default function Lobby() {
-  const { userId, room, players, myChips, leaveRoom, startGame, gmKick, viewAsPlayer } = useRoomStore()
+  const { userId, room, players, myChips, leaveRoom, startGame, gmKick } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [showRules, setShowRules] = useState(false)
   const [size, setSize] = useState<16 | 32>(32) // 대회 규모 (게임마스터가 킥오프 때 고른다)
   if (!room) return null
-  const isGm = room.gm_id === userId && !viewAsPlayer
+  const isGm = room.gm_id === userId // 대기실은 화면 전환과 상관없이 게임마스터가 킥오프한다
 
   return (
     <div className="p-3 pt-14 max-w-md mx-auto space-y-3">
