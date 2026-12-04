@@ -150,7 +150,7 @@ for (;;) {
     bots.scoreShown = true
     for (const b of bots) {
       const { data, error } = await b.sb.rpc('my_score', { p_room: roomId })
-      console.log(`  📊 ${b.nick}`, error?.message ?? `${data[0].score}점 (지금 ${data[0].my_rank}위/${data[0].players}명)`)
+      console.log(`  📊 ${b.nick}`, error?.message ?? `${data[0].score}점 + 예측 대기 🏆${data[0].champ_left}·🥉${data[0].third_left}`)
     }
   }
   if (room.phase === 'playing' && (room.stage === 'pre' || room.stage === 'half')) for (const b of bots) void act(b, room)
