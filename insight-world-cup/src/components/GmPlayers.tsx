@@ -7,7 +7,6 @@ type Row = {
   nickname: string
   chips: number
   invested: number
-  pick_hits: number
   champion: string | null
   third: string | null
   score: number
@@ -52,7 +51,6 @@ export default function GmPlayers() {
                 <th className="text-left">닉네임</th>
                 <th>칩</th>
                 <th>카드 S·A·B</th>
-                <th>승패</th>
                 <th className="text-left">🏆 · 🥉</th>
                 <th className="text-right">점수</th>
               </tr>
@@ -67,7 +65,6 @@ export default function GmPlayers() {
                       {r.s_cards}·{r.a_cards}·{r.b_cards}
                       <span className="muted"> ({Number(r.invested)}칩)</span>
                     </td>
-                    <td className="text-center">{r.pick_hits}</td>
                     <td className="whitespace-nowrap">
                       {r.champion ? `${COUNTRIES[r.champion].name} · ${COUNTRIES[r.third!].name}` : '없음'}
                     </td>
@@ -75,7 +72,7 @@ export default function GmPlayers() {
                   </tr>
                   {show === r.nickname && (
                     <tr>
-                      <td colSpan={6} className="pb-2">
+                      <td colSpan={5} className="pb-2">
                         {r.cards.length ? (
                           <ul className="list-disc pl-4 space-y-0.5">
                             {r.cards.map((c, i) => (

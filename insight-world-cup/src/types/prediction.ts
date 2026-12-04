@@ -21,21 +21,13 @@ export interface FinalTitle {
   detail: string // 예: '7장 수집'
 }
 
-export const PICK_POINTS = 2 // 경기 승패 예측 1개 적중당
 export const PREDICTION_POINTS = { champion: 50, third: 25 } // 16강 전 예측을 유지해서 맞히면 (4강 전에 바꿔서 맞히면 절반)
 
-export interface MatchPick {
-  stage: string
-  slot: number
-  pick: string
-}
-
-// 최종 점수 = 승패 적중 × 2 + 우승국 점수 + 3위 점수 + 남은 칩 + 정보 투자 (서버 026_picks_score.sql)
+// 최종 점수 = 우승국 점수 + 3위 점수 + 남은 칩 + 정보 투자 (서버 027_no_picks.sql)
 export interface RankRow {
   nickname: string
   champion: string | null
   third: string | null
-  pick_hits: number
   champ_pts: number
   third_pts: number
   chips: number // 남은 칩
@@ -45,7 +37,6 @@ export interface RankRow {
 }
 
 export interface MyScore {
-  pick_hits: number
   chips: number
   invested: number
   score: number // 우승국·3위 점수는 대회가 끝나야 더해진다

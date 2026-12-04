@@ -1,12 +1,11 @@
 import { useRoomStore } from '../store/roomStore'
-import { PICK_POINTS, PREDICTION_POINTS } from '../types/prediction'
+import { PREDICTION_POINTS } from '../types/prediction'
 
 // 내 점수란: 지금까지의 점수와 순위 (다른 사람의 칩은 비밀이라 순위 숫자만 보여 준다)
 export default function ScoreCard() {
   const s = useRoomStore((x) => x.myScore)
   if (!s) return null
   const rows: [string, number][] = [
-    [`🎯 승패 예측 적중 ${s.pick_hits}개 × ${PICK_POINTS}`, s.pick_hits * PICK_POINTS],
     ['🪙 남은 칩', s.chips],
     ['🕵️ 정보 카드에 쓴 칩', s.invested],
   ]

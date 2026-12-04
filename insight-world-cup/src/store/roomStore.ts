@@ -5,7 +5,7 @@ import type { Bet } from '../types/bet'
 import type { Grade, MyCard } from '../types/card'
 import type { Message } from '../types/chat'
 import type { Match } from '../types/match'
-import type { FinalTitle, MatchPick, MyScore, Penalty, Prediction, RankRow } from '../types/prediction'
+import type { FinalTitle, MyScore, Penalty, Prediction, RankRow } from '../types/prediction'
 import type { Player, Room } from '../types/player'
 
 interface RoomState {
@@ -20,7 +20,6 @@ interface RoomState {
   myBets: Bet[] // 내 배팅 (서버가 내 것만 준다)
   myPrediction: Prediction | null // 내 최종 예측
   myPenalties: Penalty[] // 내 패널티 기록
-  myPicks: MatchPick[] // 내 경기별 승패 예측
   myScore: MyScore | null // 경기 중 내 점수와 순위
   ranking: RankRow[] // 최종 순위 (대회가 끝난 뒤에만)
   titles: FinalTitle[] // 엔딩 칭호 (대회가 끝난 뒤에만)
@@ -34,7 +33,6 @@ interface RoomState {
   buyCard: (grade: Grade) => Promise<string | null>
   placeBet: (m: Match, pick: string, chips: number) => Promise<string | null>
   setPrediction: (champion: string, third: string) => Promise<string | null>
-  setPick: (m: Match, pick: string) => Promise<string | null>
   gmNotice: (text: string) => Promise<string | null> // 게임마스터 전체 공지 (빈 글이면 내리기)
   gmPause: (pause: boolean) => Promise<string | null>
   gmKick: (userId: string) => Promise<string | null>
@@ -53,7 +51,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
   const refresh = async (roomId: string) => {
     // 여러 번 겹쳐 읽을 때, 늦게 도착한 옛날 결과가 최신 결과를 덮어쓰지 않도록 마지막 요청만 반영한다
     const seq = ++refreshSeq
-    const [{ data: room }, { data: players }, { data: chips }, { data: cards }, { data: stock }, { data: matches }, { data: bets }, { data: prediction }, { data: penalties }, { data: ranking }, { data: titles }, { data: picks }, { data: score }] = await Promise.all([
+    const [{ data: room }, { data: players }, { data: chips }, { data: cards }, { data: stock }, { data: matches }, { data: bets }, { data: prediction }, { data: penalties }, { data: ranking }, { data: titles }, { data: score }] = await Promise.all([
       supabase.from('rooms').select('id, code, gm_id, phase, round, stage, deadline, notice, paused_left, next_room').eq('id', roomId).single(),
       supabase.from('room_players').select('user_id, nickname').eq('room_id', roomId).order('joined_at'),
       supabase.from('player_chips').select('chips').eq('room_id', roomId).maybeSingle(),
@@ -74,7 +72,6 @@ export const useRoomStore = create<RoomState>((set, get) => {
       supabase.from('penalties').select('game_round, reason, amount').eq('room_id', roomId).order('id'),
       supabase.rpc('final_ranking', { p_room: roomId }),
       supabase.rpc('final_titles', { p_room: roomId }),
-      supabase.from('match_picks').select('stage, slot, pick').eq('room_id', roomId),
       supabase.rpc('my_score', { p_room: roomId }),
     ])
     if (seq !== refreshSeq) return
@@ -93,7 +90,6 @@ export const useRoomStore = create<RoomState>((set, get) => {
         invested: Number(r.invested),
         score: Number(r.score),
       })),
-      myPicks: (picks ?? []) as MatchPick[],
       myScore: score?.[0]
         ? (Object.fromEntries(Object.entries(score[0]).map(([k, v]) => [k, Number(v)])) as unknown as MyScore)
         : null,
@@ -148,7 +144,6 @@ export const useRoomStore = create<RoomState>((set, get) => {
     myBets: [],
     myPrediction: null,
     myPenalties: [],
-    myPicks: [],
     myScore: null,
     ranking: [],
     titles: [],
@@ -225,15 +220,6 @@ export const useRoomStore = create<RoomState>((set, get) => {
         p_pick: pick,
         p_chips: chips,
       })
-      if (error) return error.message
-      await refresh(room.id)
-      return null
-    },
-
-    setPick: async (m, pick) => {
-      const room = get().room
-      if (!room) return null
-      const { error } = await supabase.rpc('set_pick', { p_room: room.id, p_stage: m.stage, p_slot: m.slot, p_pick: pick })
       if (error) return error.message
       await refresh(room.id)
       return null

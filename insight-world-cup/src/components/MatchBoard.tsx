@@ -12,7 +12,6 @@ import GoalCelebration from './GoalCelebration'
 import Jersey from './Jersey'
 import { MAX_BET_PER_WINDOW, chip, settledChips, type Bet } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, type Match } from '../types/match'
-import { PICK_POINTS } from '../types/prediction'
 
 function Team({ code, bold }: { code: string; bold: boolean }) {
   const c = COUNTRIES[code]
@@ -50,9 +49,8 @@ function goalLog(m: Match) {
   return goals.sort((a, b) => a.min - b.min || a.extra - b.extra)
 }
 
-// onBet 이 있으면 배팅 버튼, onPick 이 있으면 승패 예측 버튼을 보여준다 (이번 라운드 경기, 플레이어만)
-function MatchRow({ m, onBet, onPick }: { m: Match; onBet?: (pick: string) => void; onPick?: (pick: string) => void }) {
-  const myPick = useRoomStore((s) => s.myPicks).find((p) => p.stage === m.stage && p.slot === m.slot)?.pick
+// onBet 이 있으면 배팅 버튼을 보여준다 (배팅 시간의 이번 라운드 경기, 플레이어만)
+function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
   // 최종 배당이 나오면 최종, 아니면 하프타임 배당. 전반 전에는 비공개
   const final = m.final_home_odds !== null
   const odds = final
@@ -146,30 +144,6 @@ function MatchRow({ m, onBet, onPick }: { m: Match; onBet?: (pick: string) => vo
             .join(' · ')}
         </p>
       )}
-      {onPick && (
-        <div className="mt-1.5">
-          <p className="text-[11px] muted text-center">🎯 승패 예측 (무료 · 맞히면 +{PICK_POINTS}점, 전반 시작 전까지 변경 가능)</p>
-          <div className="grid grid-cols-2 gap-2 mt-0.5">
-            {[m.home, m.away].map((code) => (
-              <button
-                key={code}
-                onClick={() => onPick(code)}
-                aria-pressed={myPick === code}
-                className={`btn !py-1.5 text-sm ${myPick === code ? 'btn-gold' : 'btn-ghost'}`}
-              >
-                {myPick === code ? '✔ ' : ''}
-                {COUNTRIES[code].name} 승
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      {!onPick && myPick && (
-        <p className="text-xs mt-1">
-          <span className="muted">🎯 내 승패 예측</span> {COUNTRIES[myPick].name} 승
-          {m.winner && (m.winner === myPick ? <span className="font-bold gold"> ✅ +{PICK_POINTS}점</span> : ' ❌')}
-        </p>
-      )}
       {onBet && (
         <div className="grid grid-cols-2 gap-2 mt-1">
           {[m.home, m.away].map((code) => (
@@ -205,7 +179,7 @@ function MatchRow({ m, onBet, onPick }: { m: Match; onBet?: (pick: string) => vo
 
 // 경기 화면: 라운드, 배팅 남은 시간, 이번 라운드 경기, 지난 결과, 대회가 끝나면 최종 순위
 export default function MatchBoard() {
-  const { userId, room, matches, myBets, myPenalties, ranking, titles, placeBet, setPick, advance, gmNotice, gmPause, gmRematch, goToRoom } =
+  const { userId, room, matches, myBets, myPenalties, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom } =
     useRoomStore()
   const [noticeText, setNoticeText] = useState('')
   const [splashUntil, setSplashUntil] = useState(0)
@@ -273,7 +247,6 @@ export default function MatchBoard() {
     setError(err)
     if (!err) sounds.chip()
   }
-  const pickWinner = async (m: Match, pick: string) => setError(await setPick(m, pick))
   const roundPenalties = myPenalties.filter((p) => p.game_round === room.round)
   const final = matches.find((m) => m.stage === 'F' && m.winner)
   const third = matches.find((m) => m.stage === '3P' && m.winner)
@@ -391,7 +364,7 @@ export default function MatchBoard() {
                   <td className="text-right whitespace-nowrap">
                     <span className="font-title text-lg">{r.score}점</span>
                     <span className="block text-[11px] muted">
-                      승패 {r.pick_hits}개 +{r.pick_hits * PICK_POINTS} · 칩 {r.chips} · 정보 {r.invested}
+                      칩 {r.chips} · 정보 {r.invested}
                     </span>
                   </td>
                 </tr>
@@ -439,7 +412,6 @@ export default function MatchBoard() {
                 key={m.stage + m.slot}
                 m={m}
                 onBet={betting && usedNow < MAX_BET_PER_WINDOW ? (pick) => bet(m, pick) : undefined}
-                onPick={betting && room.stage === 'pre' ? (pick) => pickWinner(m, pick) : undefined}
               />
             ))}
           </ul>
