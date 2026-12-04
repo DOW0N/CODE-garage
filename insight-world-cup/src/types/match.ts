@@ -10,6 +10,8 @@ export const STAGE_NAMES: Record<Stage, string> = {
 }
 
 export const LAST_ROUND = 10
+// 16강 버전은 서버에서 5라운드(16강)부터 시작한다. 화면에는 1라운드부터 보여 준다
+export const roundOffset = (room: { teams: string[] }) => (room.teams.length === 16 ? 4 : 0)
 
 // 서버(supabase/006_rounds.sql)의 matches 표와 같은 모양
 export interface Match {

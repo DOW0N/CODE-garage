@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { COUNTRIES, withNames } from '../data/countries'
 import { supabase } from '../lib/supabase'
 import { useRoomStore } from '../store/roomStore'
+import { roundOffset } from '../types/match'
 
 type Row = {
   nickname: string
@@ -60,7 +61,8 @@ export default function GmPlayers() {
       </div>
       <div className="flex justify-between items-center gap-2">
         <span>
-          방 {room?.code} · <span className="cctv-amber">{room?.round}라운드</span> · {STAGE_LABEL[room?.stage ?? ''] ?? ''}
+          방 {room?.code} · <span className="cctv-amber">{room && room.round - roundOffset(room)}라운드</span> ·{' '}
+          {STAGE_LABEL[room?.stage ?? ''] ?? ''}
         </span>
         <button onClick={() => setManual(manual + 1)} className="cctv-btn shrink-0 whitespace-nowrap">
           ⟳ 새로고침

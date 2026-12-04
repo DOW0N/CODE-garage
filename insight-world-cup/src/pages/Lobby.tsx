@@ -10,6 +10,7 @@ export default function Lobby() {
   const { userId, room, players, myChips, leaveRoom, startGame, gmKick } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [showRules, setShowRules] = useState(false)
+  const [size, setSize] = useState<16 | 32>(32) // 대회 규모 (게임마스터가 킥오프 때 고른다)
   if (!room) return null
   const isGm = room.gm_id === userId
 
@@ -61,13 +62,34 @@ export default function Lobby() {
             )
           })}
         </ul>
+        {isGm && (
+          <div role="radiogroup" aria-label="대회 규모" className="grid grid-cols-2 gap-2">
+            {(
+              [
+                [32, '32강', '10라운드 · 약 1시간 50분'],
+                [16, '16강', '6라운드 · 약 1시간 · 무작위 16팀'],
+              ] as const
+            ).map(([n, title, sub]) => (
+              <button
+                key={n}
+                role="radio"
+                aria-checked={size === n}
+                onClick={() => setSize(n)}
+                className={`btn ${size === n ? 'btn-gold' : 'btn-ghost'} flex-col !py-2`}
+              >
+                <span className="font-title text-xl leading-none">{title}</span>
+                <span className="text-xs font-normal">{sub}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {isGm ? (
           <button
             disabled={players.length < MIN_PLAYERS}
-            onClick={async () => setError(await startGame())}
+            onClick={async () => setError(await startGame(size))}
             className="btn btn-gold w-full"
           >
-            {players.length < MIN_PLAYERS ? `${MIN_PLAYERS}명 이상 모이면 시작할 수 있습니다` : '🏟️ 킥오프! 게임 시작'}
+            {players.length < MIN_PLAYERS ? `${MIN_PLAYERS}명 이상 모이면 시작할 수 있습니다` : `🏟️ 킥오프! ${size}강 시작`}
           </button>
         ) : (
           <button onClick={leaveRoom} className="btn btn-ghost w-full">

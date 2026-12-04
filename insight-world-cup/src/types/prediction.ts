@@ -1,5 +1,4 @@
 // 서버(supabase/013_predictions.sql)와 같은 규칙
-export const FIRST_PREDICTION_LAST_ROUND = 4 // 1~4라운드(16강 시작 전)에 무료 예측
 export const CHANGE_ROUND = 8 // 8라운드 전반 전(4강 시작 전)에 변경 가능
 export const CHANGE_COST = 3 // 바꾸는 항목당 (서버 025_score.sql)
 export const NO_PREDICTION_PENALTY = 20 // 16강 시작까지 예측하지 않으면 (서버 029)
