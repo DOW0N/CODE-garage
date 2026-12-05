@@ -50,6 +50,7 @@ function goalLog(m: Match) {
 
 // onBet 이 있으면 배팅 버튼을 보여준다 (배팅 시간의 이번 라운드 경기, 플레이어만)
 function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
+  const coachLocal = useRoomStore((x) => x.coachLocal)
   // 최종 배당이 나오면 최종, 아니면 하프타임 배당. 전반 전에는 비공개
   const final = m.final_home_odds !== null
   const odds = final
@@ -86,6 +87,14 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
         <span className="justify-self-end">
           <Team code={m.away} bold={m.winner === m.away} />
         </span>
+        {/* 감독 정보 (공개) */}
+        {[m.home, m.away].map((c, i) =>
+          c in coachLocal ? (
+            <span key={c} className={`text-[11px] muted ${i ? 'col-start-3 justify-self-end' : 'col-start-1'}`}>
+              {coachLocal[c] ? '🧑‍💼 자국 출신 감독' : '🌍 외국인 감독'}
+            </span>
+          ) : null,
+        )}
       </div>
       <div className="flex justify-between text-sm font-bold gold mt-1">
         {odds ? (

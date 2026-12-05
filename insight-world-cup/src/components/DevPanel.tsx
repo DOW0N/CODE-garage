@@ -43,6 +43,7 @@ export default function DevPanel() {
     const { error } = await supabase.rpc('gm_fill', { p_room: id })
     // 테스트 방에서는 나도 플레이어: 경기 화면을 플레이어로 보고(배팅·카드·예측), 진행은 🛠 점프로
     useRoomStore.setState({ viewAsPlayer: !error })
+    if (!error) await useRoomStore.getState().reload()
     return error?.message ?? null
   }
 
