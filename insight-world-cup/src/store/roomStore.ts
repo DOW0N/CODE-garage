@@ -15,7 +15,7 @@ interface RoomState {
   players: Player[]
   messages: Message[] // 전체 채팅 + 내 귓속말 (서버가 걸러서 준다)
   chatToast: Message | null // 방금 온 남의 채팅 (화면 아래 3초 미리 보기)
-  coachLocal: Record<string, boolean> // 나라별 감독이 자국 출신인지 (공개 정보, 서버 037)
+  countryInfo: Record<string, { continent: string; coach_local: boolean }> // 나라별 대륙·감독 자국 출신 여부 (공개 정보, 서버 037)
   myChips: number // 내 칩 (서버가 내 것만 준다. 다른 사람 칩은 볼 수 없다)
   myCards: MyCard[] // 내가 가진 정보 카드 (서버가 내 것만 준다)
   stock: Record<Grade, number> // 등급별 남은 카드 수
@@ -175,7 +175,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
     players: [],
     messages: [],
     chatToast: null,
-    coachLocal: {},
+    countryInfo: {},
     myChips: 0,
     myCards: [],
     stock: { S: 0, A: 0, B: 0 },
@@ -200,8 +200,8 @@ export const useRoomStore = create<RoomState>((set, get) => {
       set({ userId: await signIn })
       supabase
         .from('country_info')
-        .select('code, coach_local')
-        .then(({ data }) => set({ coachLocal: Object.fromEntries((data ?? []).map((c) => [c.code, c.coach_local])) }))
+        .select('code, continent, coach_local')
+        .then(({ data }) => set({ countryInfo: Object.fromEntries((data ?? []).map(({ code, ...c }) => [code, c])) }))
       // 개발자 모드는 코드를 넣은 그 실행 동안만 (새로고침은 유지, 앱을 완전히 닫으면 다시 코드 입력)
       supabase.rpc('is_dev').then(({ data }) => {
         if (data && sessionStorage.getItem(DEV_KEY)) set({ isDev: true })

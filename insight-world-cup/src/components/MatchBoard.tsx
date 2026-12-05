@@ -12,6 +12,8 @@ import { MAX_BET_PER_WINDOW, chip, settledChips, type Bet } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, roundOffset, type Match } from '../types/match'
 import { PREDICTION_POINTS } from '../types/prediction'
 
+const CONTINENT_ICON: Record<string, string> = { 유럽: '🌍', 아프리카: '🌍', 아시아: '🌏', 남미: '🌎', 북중미: '🌎' }
+
 function Team({ code, bold }: { code: string; bold: boolean }) {
   const c = COUNTRIES[code]
   return (
@@ -50,7 +52,7 @@ function goalLog(m: Match) {
 
 // onBet 이 있으면 배팅 버튼을 보여준다 (배팅 시간의 이번 라운드 경기, 플레이어만)
 function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
-  const coachLocal = useRoomStore((x) => x.coachLocal)
+  const info = useRoomStore((x) => x.countryInfo)
   // 최종 배당이 나오면 최종, 아니면 하프타임 배당. 전반 전에는 비공개
   const final = m.final_home_odds !== null
   const odds = final
@@ -87,11 +89,11 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
         <span className="justify-self-end">
           <Team code={m.away} bold={m.winner === m.away} />
         </span>
-        {/* 감독 정보 (공개) */}
+        {/* 대륙·감독 (공개 정보) */}
         {[m.home, m.away].map((c, i) =>
-          c in coachLocal ? (
+          info[c] ? (
             <span key={c} className={`text-[11px] muted ${i ? 'col-start-3 justify-self-end' : 'col-start-1'}`}>
-              {coachLocal[c] ? '🧑‍💼 자국 출신 감독' : '🌍 외국인 감독'}
+              {CONTINENT_ICON[info[c].continent] ?? ''} {info[c].continent} · {info[c].coach_local ? '자국 감독' : '외국인 감독'}
             </span>
           ) : null,
         )}
