@@ -1,6 +1,7 @@
--- 수준 높은 A카드 8장 추가: 16강·8강·4강·결승 진출 예상 팀의 FIFA 랭킹으로 내는 퀴즈형 정보
---   A33~36 "8강 진출 예상 8팀의 FIFA 랭킹 합은 120 미만입니다" (미만/이상)
---   A37~40 "16강 진출 예상 16팀 중 FIFA 랭킹 60위보다 낮은 국가는 없습니다" / "4강 진출 예상 4팀 중 FIFA 랭킹 10위 이내 국가는 2팀입니다"
+-- 수준 높은 A카드 8장 추가: 8강·4강·결승 진출 예상 팀의 FIFA 랭킹으로 내는 퀴즈형 정보
+--   A33~36 "8강 진출 예상 8팀의 FIFA 랭킹 합은 85 미만입니다" (미만/이상, 5 단위)
+--   A37~40 "4강 진출 예상 4팀 중 FIFA 랭킹 15위보다 낮은 국가는 1팀입니다" / "결승 진출 예상 2팀 중 FIFA 랭킹 5위 이내 국가는 없습니다"
+--   결승 라운드에서는 이미 공개된 두 팀이라 퀴즈 대신 승부 예측을 준다
 -- Supabase 대시보드 → SQL Editor → 새 쿼리(+)에 전체를 붙여 넣고 Run 한다. (038 다음, 한 번만 실행)
 
 insert into cards (id, grade, title, body) values
@@ -127,15 +128,18 @@ begin
                   case when wp = nk then '모두 자국 출신' when wp = 0 then '모두 외국인' else format('자국 출신 %s팀 · 외국인 %s팀', wp, nk - wp) end);
 
   elsif g = 'A' then -- FIFA 랭킹 퀴즈: 16강·8강·4강·결승 진출 예상 팀의 FIFA 랭킹 합 / 랭킹 조건
-    -- 아직 정해지지 않은 단계 중 하나 (지금 단계보다 작은 16·8·4·2강)
+    -- 아직 정해지지 않은 8강·4강·결승 중 하나 (16강 전체는 범위가 너무 넓어 뺐다)
     select case mt.stage when 'R32' then 32 when 'R16' then 16 when 'QF' then 8 when 'SF' then 4 else 2 end into wp
     from matches mt where mt.room_id = p_room and mt.game_round = r.round limit 1;
-    select x into nk from unnest(array[16, 8, 4, 2]) x where x < coalesce(wp, cnt) order by random() limit 1;
-    nk := coalesce(nk, 2);
+    select x into nk from unnest(array[8, 4, 2]) x where x < coalesce(wp, cnt) order by random() limit 1;
+    if nk is null then -- 결승 라운드: 이미 공개된 두 팀이라 퀴즈 대신 승부 예측
+      select verdict(home, away, d) into t from round_matches(p_room) order by abs(d) limit 1;
+      return '승부 예측: ' || t;
+    end if;
     t := case nk when 16 then '16강' when 8 then '8강' when 4 then '4강' else '결승' end;
-    if n <= 36 then -- 랭킹 합: 실제 합을 감싸는 깔끔한 숫자로 "○ 미만" 또는 "○ 이상" (16·8강 10 단위, 4강·결승 5 단위)
+    if n <= 36 then -- 랭킹 합: 실제 합을 감싸는 깔끔한 숫자로 "○ 미만" 또는 "○ 이상" (5 단위)
       select sum(ci.fifa_rank) into wp from unnest(projected(p_room, nk)) x join country_info ci on ci.code = x;
-      cnt := case when nk >= 8 then 10 else 5 end;
+      cnt := 5;
       -- "이상"이 너무 뻔하면(가장 작은 합 1+2+…보다 작거나 같음) "미만"으로
       if random() < 0.5 or wp / cnt * cnt <= nk * (nk + 1) / 2 then
         return format('%s 진출 예상 %s팀의 FIFA 랭킹 합은 %s 미만입니다', t, nk, (wp / cnt + 1) * cnt);
@@ -144,11 +148,11 @@ begin
     end if;
     -- 랭킹 조건: FIFA ○위보다 낮은 팀 수, 또는 ○위 이내 팀 수
     if random() < 0.5 then
-      select x into cnt from unnest(array[20, 30, 40, 60]) x order by random() limit 1;
+      select x into cnt from unnest(array[10, 15, 20, 30]) x order by random() limit 1;
       select count(*) into wp from unnest(projected(p_room, nk)) x join country_info ci on ci.code = x where ci.fifa_rank > cnt;
       return format('%s 진출 예상 %s팀 중 FIFA 랭킹 %s위보다 낮은 국가는 %s', t, nk, cnt, case wp when 0 then '없습니다' else wp || '팀입니다' end);
     end if;
-    select x into cnt from unnest(array[5, 10, 15, 20]) x order by random() limit 1;
+    select x into cnt from unnest(array[3, 5, 10, 15]) x order by random() limit 1;
     select count(*) into wp from unnest(projected(p_room, nk)) x join country_info ci on ci.code = x where ci.fifa_rank <= cnt;
     return format('%s 진출 예상 %s팀 중 FIFA 랭킹 %s위 이내 국가는 %s', t, nk, cnt, case wp when 0 then '없습니다' else wp || '팀입니다' end);
 
