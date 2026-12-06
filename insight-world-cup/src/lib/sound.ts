@@ -46,7 +46,7 @@ const tone = (freq: number, start: number, dur: number, type: OscillatorType = '
 }
 
 // 관중 함성: 거르는 잡음
-const crowd = (start: number, dur: number, vol = 0.25) => {
+const crowd = (start: number, dur: number, vol = 0.25, freq = 900) => {
   const a = audio()
   if (!a) return
   const t = a.currentTime + start
@@ -57,7 +57,7 @@ const crowd = (start: number, dur: number, vol = 0.25) => {
   src.buffer = buf
   const f = a.createBiquadFilter()
   f.type = 'bandpass'
-  f.frequency.value = 900
+  f.frequency.value = freq
   f.Q.value = 0.6
   const g = a.createGain()
   g.gain.setValueAtTime(0.001, t)
@@ -91,14 +91,26 @@ const vibrate = (pattern: number | number[]) => {
   if (!muted) navigator.vibrate?.(pattern)
 }
 
+// 관중 환호성: 낮은 함성 + 높은 "와아" 두 겹이 천천히 커졌다 잦아든다
+const cheer = (dur = 5.5) => {
+  crowd(0, dur, 0.35, 700)
+  crowd(0.2, dur - 0.5, 0.18, 1900)
+}
+
 export const sounds = {
+  // 폭죽: 쿵 하는 발사음 + 탁탁 터지는 소리
+  firework: () => {
+    tone(90, 0, 0.25, 'sine', 0.25, 40)
+    noise(0.05, 0.35, 0.12)
+    noise(0.18, 0.2, 0.06)
+  },
   whistle: () => {
     tone(2800, 0, 0.25, 'square', 0.06)
     tone(2800, 0.3, 0.6, 'square', 0.06)
     vibrate(80)
   },
   goal: () => {
-    crowd(0, 2.5, 0.3)
+    cheer()
     tone(523, 0.1, 0.25, 'triangle', 0.2)
     tone(659, 0.3, 0.25, 'triangle', 0.2)
     tone(784, 0.5, 0.5, 'triangle', 0.22)
@@ -139,7 +151,7 @@ export const sounds = {
     vibrate([100, 60, 100, 60, 200])
   },
   champion: () => {
-    crowd(0, 3.5, 0.35)
+    cheer(7)
     ;[523, 659, 784, 1047].forEach((f, i) => tone(f, 0.15 + i * 0.18, 0.5, 'triangle', 0.2))
     vibrate([150, 80, 150, 80, 300])
   },
@@ -152,6 +164,10 @@ let music: Music = null
 let step = 0
 let next = 0
 let timer: number | undefined
+let paused = false // 골 연출 동안 배경음악 멈춤
+export const pauseMusic = (p: boolean) => {
+  paused = p
+}
 
 const playStep = (kind: 'tense' | 'fun', i: number, at: number) => {
   if (kind === 'tense') {
@@ -175,7 +191,7 @@ const playStep = (kind: 'tense' | 'fun', i: number, at: number) => {
 }
 
 const tick = () => {
-  if (!music || document.hidden) return
+  if (!music || paused || document.hidden) return
   const a = audio() // 소리를 끈 동안은 null, 다시 켜면 이어서 연주
   if (!a || a.state !== 'running') return
   const len = music === 'tense' ? 0.15 : 0.12 // 16분음표 길이(초)

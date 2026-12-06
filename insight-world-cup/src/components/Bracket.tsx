@@ -26,7 +26,7 @@ export default function Bracket() {
   const champ = myPrediction?.champion
   const path = champ ? matches.filter((m) => m.stage !== '3P' && (m.home === champ || m.away === champ)) : []
   const mark = (code: string) =>
-    code === myPrediction?.champion ? 'ring-2 ring-[var(--gold)]' : code === myPrediction?.third ? 'ring-2 ring-[#cd7f32]' : ''
+    code === myPrediction?.champion ? 'ring-2 ring-[#ffd700]' : code === myPrediction?.third ? 'ring-2 ring-[#c8d0da]' : ''
 
   const Side = ({ m, code }: { m: Match; code: string }) => (
     <span
@@ -42,8 +42,8 @@ export default function Bracket() {
       <h2 className="font-title text-xl">🗺️ 대진표</h2>
       {myPrediction && (
         <p className="text-xs muted">
-          <span className="inline-block w-3 h-3 rounded-sm ring-2 ring-[var(--gold)] align-middle mr-1" />내 우승 예측{' '}
-          <span className="inline-block w-3 h-3 rounded-sm ring-2 ring-[#cd7f32] align-middle mx-1" />내 3위 예측
+          <span className="inline-block w-3 h-3 rounded-sm ring-2 ring-[#ffd700] align-middle mr-1" />내 우승 예측{' '}
+          <span className="inline-block w-3 h-3 rounded-sm ring-2 ring-[#c8d0da] align-middle mx-1" />내 3위 예측
         </p>
       )}
       {champ && path.length > 0 && (
@@ -87,7 +87,7 @@ export default function Bracket() {
                 return (
                   <li
                     key={i}
-                    className={`rounded-lg bg-[var(--field)] border p-1.5 min-h-[44px] ${m && champ && (m.home === champ || m.away === champ) ? 'border-[var(--gold)] shadow-[0_0_10px_rgba(232,184,74,0.5)]' : 'border-[var(--line)]'}`}
+                    className={`rounded-lg bg-[var(--field)] border p-1.5 min-h-[44px] ${m && champ && (m.home === champ || m.away === champ) ? 'border-[#ffd700] shadow-[0_0_10px_rgba(255,215,0,0.5)]' : 'border-[var(--line)]'}`}
                   >
                     {m ? (
                       <div className="grid grid-cols-[1fr_auto] gap-x-1 items-center">
