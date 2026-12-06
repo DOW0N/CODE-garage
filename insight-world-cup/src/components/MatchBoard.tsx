@@ -19,10 +19,12 @@ const CONTINENT_ICON: Record<string, string> = { 유럽: '🌍', 아프리카: '
 function Team({ code, bold }: { code: string; bold: boolean }) {
   const c = COUNTRIES[code]
   return (
-    <span className={`flex items-center gap-1.5 font-semibold ${bold ? 'text-[var(--win)]' : ''}`}>
-      <span className={`fi fi-${c.flag} rounded-sm shadow`} aria-hidden="true" />
-      <Jersey kit={c.kit} code={code} />
-      {c.name}
+    <span className={`flex items-center gap-1 font-semibold min-w-0 ${bold ? 'text-[var(--win)]' : ''}`}>
+      <span className={`fi fi-${c.flag} rounded-sm shadow shrink-0`} aria-hidden="true" />
+      <span className="shrink-0 flex">
+        <Jersey kit={c.kit} code={code} />
+      </span>
+      <span className="truncate">{c.name}</span>
     </span>
   )
 }
@@ -91,10 +93,10 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
           </button>
         </span>
       </div>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1">
         <Team code={m.home} bold={m.winner === m.home} />
-        <span className="font-title text-xl text-center tabular-nums px-1">{score}</span>
-        <span className="justify-self-end">
+        <span className="font-title text-xl text-center tabular-nums">{score}</span>
+        <span className="justify-self-end min-w-0 max-w-full">
           <Team code={m.away} bold={m.winner === m.away} />
         </span>
         {/* 대륙·감독·FIFA 랭킹 (공개 정보) */}
@@ -166,9 +168,10 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
       {onBet && (
         <div className="grid grid-cols-2 gap-2 mt-1">
           {[m.home, m.away].map((code) => (
-            <button key={code} onClick={() => onBet(code)} className="btn btn-bet !py-2 text-sm">
-              <span className="inline-flex items-center gap-1.5">
-                <Boot size={22} /> {COUNTRIES[code].name} <Chip size={15} />1
+            <button key={code} onClick={() => onBet(code)} className="btn btn-bet !py-2 !px-2 text-sm min-w-0">
+              {/* 긴 나라 이름(사우디아라비아 등)도 버튼 밖으로 넘치지 않게 */}
+              <span className="flex items-center justify-center gap-1 min-w-0">
+                <Boot size={20} /> <span className="truncate">{COUNTRIES[code].name}</span> <Chip size={15} />1
               </span>
             </button>
           ))}
