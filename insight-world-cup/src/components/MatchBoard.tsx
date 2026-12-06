@@ -528,7 +528,7 @@ export default function MatchBoard() {
       )}
 
       {past.length > 0 && (
-        <details open={room.stage === 'done'}>
+        <details>
           <summary className="font-bold cursor-pointer muted">지난 경기 결과 ({past.length})</summary>
           <ul className="space-y-2 mt-2">
             {past.map((m) => (

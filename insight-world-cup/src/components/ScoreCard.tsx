@@ -5,6 +5,7 @@ import { PREDICTION_POINTS } from '../types/prediction'
 // 내 점수란: 지금까지의 점수와 아직 받을 수 있는 예측 점수 (순위는 대회가 끝난 뒤 최종 발표에서만)
 export default function ScoreCard() {
   const s = useRoomStore((x) => x.myScore)
+  const predicted = useRoomStore((x) => !!x.myPrediction)
   if (!s) return null
   const rows: [string, number][] = [
     ['🪙 남은 칩', s.chips],
@@ -29,7 +30,7 @@ export default function ScoreCard() {
           <tr>
             <td className="muted">⏳ 예측이 맞으면 더해질 점수</td>
             <td className="text-right tabular-nums">
-              {s.champ_left + s.third_left > 0 ? `🏆 ${s.champ_left} · 🥉 ${s.third_left}` : '없음 (예측 팀 탈락)'}
+              {s.champ_left + s.third_left > 0 ? `🏆 ${s.champ_left} · 🥉 ${s.third_left}` : predicted ? '없음 (예측 팀 탈락)' : '아직 예측 전'}
             </td>
           </tr>
         </tbody>

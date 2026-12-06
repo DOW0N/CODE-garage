@@ -67,7 +67,7 @@ export default function ResultReport() {
         </div>
         <div>
           <p className="text-2xl font-bold tabular-nums">{checked.length ? `${right}/${checked.length}` : '-'}</p>
-          <p className="muted text-xs">카드 예상 적중</p>
+          <p className="muted text-xs">{checked.length ? '카드 예상 적중' : '채점할 카드 없음'}</p>
         </div>
       </div>
 
