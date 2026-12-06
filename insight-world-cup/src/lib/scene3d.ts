@@ -1,15 +1,13 @@
 import * as THREE from 'three'
 
-// 종료 연출 3D 장면 (Three.js). 단위는 미터, 골문 가운데 아래가 원점, 골문은 -z 쪽, 키커는 +z 쪽.
-//   shot: 공격수가 차고 → 공이 휘어 날아가 골망을 출렁이게 하고 → 그물 안에 떨어진다 (골 순간 3.9초)
-//   save: 공이 날아오고 → 골키퍼가 몸을 날려 막아 → 공이 튕겨 나와 바닥에 통통 튄다 (막는 순간 3.45초)
-// 캐릭터는 평면 그림이라 카메라를 향한 판(빌보드)으로 세우고, 그림자·기울기·점프로 움직인다.
+// 종료 연출 3D 장면 (Three.js). 단위는 미터, 골문 가운데 아래가 원점, 골문은 -z 쪽, 페널티 스폿은 +z 쪽.
+// 페널티 스폿의 공이 휘어 날아가 골망을 출렁이게 하고 그물 안에 떨어진다 (골 순간 HIT_TIME 초)
 
 const GOAL_W = 5.2
 const GOAL_H = 2.3
 const GOAL_D = 1.7
 const BALL_R = 0.24
-export const HIT_TIME = { shot: 3.9, save: 3.45 }
+export const HIT_TIME = 3.9
 
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x))
 const seg = (t: number, a: number, b: number) => ease((t - a) / (b - a))
@@ -104,7 +102,7 @@ function shadowTexture() {
   return new THREE.CanvasTexture(c)
 }
 
-export function playScene(canvas: HTMLCanvasElement, mode: 'shot' | 'save'): () => void {
+export function playScene(canvas: HTMLCanvasElement): () => void {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -228,24 +226,6 @@ export function playScene(canvas: HTMLCanvasElement, mode: 'shot' | 'save'): () 
   scene.add(ball)
   const ballShadow = blob(BALL_R * 3)
 
-  // 캐릭터 판: 발끝이 바닥에 닿도록 아래쪽을 기준으로 돈다
-  const loader = new THREE.TextureLoader()
-  const sprite = (url: string, h: number) => {
-    const group = new THREE.Group()
-    group.rotation.order = 'YXZ' // 카메라 쪽으로 돈(Y) 다음 발끝 기준으로 기울인다(Z)
-    const tex = loader.load(url, (t) => {
-      const img = t.image as HTMLImageElement
-      plane.scale.x = img.width / img.height
-    })
-    tex.colorSpace = THREE.SRGBColorSpace
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(h, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.2 }))
-    plane.position.y = h / 2
-    group.add(plane)
-    scene.add(group)
-    return { group, plane, shadow: blob(h * 0.7) }
-  }
-  const hero = mode === 'shot' ? sprite('/striker.webp', 1.6) : sprite('/keeper.webp', 1.5)
-
   // ===== 움직임 =====
   const start = performance.now()
   const vel = new THREE.Vector3()
@@ -258,9 +238,7 @@ export function playScene(canvas: HTMLCanvasElement, mode: 'shot' | 'save'): () 
   let spin = 0
 
   // 날아가는 길: 출발 → 도착을 잇는 휘는 곡선 (옆으로 휘고 위로 뜬다)
-  const flight = mode === 'shot'
-    ? { t0: 2.5, t1: HIT_TIME.shot, from: new THREE.Vector3(0, BALL_R, 7.5), to: new THREE.Vector3(1.45, 1.55, -GOAL_D + BALL_R), bend: -1.1, lift: 0.9 }
-    : { t0: 2.5, t1: HIT_TIME.save, from: new THREE.Vector3(-0.4, BALL_R, 11), to: new THREE.Vector3(1.55, 1.35, 0.35), bend: 0.6, lift: 0.8 }
+  const flight = { t0: 2.5, t1: HIT_TIME, from: new THREE.Vector3(0, BALL_R, 7.5), to: new THREE.Vector3(1.45, 1.55, -GOAL_D + BALL_R), bend: -1.1, lift: 0.9 }
   const flightAt = (s: number, out: THREE.Vector3) => {
     out.lerpVectors(flight.from, flight.to, s)
     out.x += flight.bend * Math.sin(Math.PI * s) * (1 - s)
@@ -268,14 +246,12 @@ export function playScene(canvas: HTMLCanvasElement, mode: 'shot' | 'save'): () 
     return out
   }
 
-  const camFrom = mode === 'shot' ? new THREE.Vector3(3.2, 1.5, 11.5) : new THREE.Vector3(2.2, 1.7, 9.5)
-  const camTo = mode === 'shot' ? new THREE.Vector3(1.6, 1.6, 5.2) : new THREE.Vector3(1.2, 1.4, 7)
+  const camFrom = new THREE.Vector3(3.2, 1.5, 11.5)
+  const camTo = new THREE.Vector3(1.6, 1.6, 5.2)
   const look = new THREE.Vector3()
-  const lookFrom = mode === 'shot' ? new THREE.Vector3(0, 0.9, 6.5) : new THREE.Vector3(0, 1.1, 0)
-  const lookTo = mode === 'shot' ? new THREE.Vector3(0.6, 1.2, -0.5) : new THREE.Vector3(0.9, 0.8, 0) // 선방 뒤에는 쓰러진 골키퍼 쪽
+  const lookFrom = new THREE.Vector3(0, 0.9, 6.5)
+  const lookTo = new THREE.Vector3(0.6, 1.2, -0.5)
 
-  if (mode === 'shot') hero.group.position.set(0.62, 0, 7.95)
-  else hero.group.position.set(0, 0, 0.25)
   ball.position.copy(flight.from)
 
   let raf = 0
@@ -284,34 +260,6 @@ export function playScene(canvas: HTMLCanvasElement, mode: 'shot' | 'save'): () 
     const t = (performance.now() - start) / 1000
     const dt = Math.min(0.05, t - last)
     last = t
-
-    // 캐릭터
-    const g = hero.group
-    const p = hero.plane
-    let lean = 0
-    let twist = 0
-    if (mode === 'shot') {
-      const wind = seg(t, 1.9, 2.35) - seg(t, 2.35, 2.5) // 뒤로 젖힘
-      const kick = seg(t, 2.35, 2.55) - seg(t, 2.7, 3.2) // 앞으로 차기
-      lean = 0.22 * wind - 0.3 * kick
-      g.position.z = 7.95 + 0.25 * wind - 0.35 * kick
-      twist = -0.6 * wind + 0.3 * kick
-      const jump = t > HIT_TIME.shot + 0.2 ? Math.abs(Math.sin((t - HIT_TIME.shot - 0.2) * 5.5)) * 0.55 * Math.max(0, 1 - (t - HIT_TIME.shot - 0.2) / 3) : 0
-      g.position.y = jump
-      p.scale.y = 1 - 0.06 * Math.sin(t * 3) * (t < 1.9 ? 1 : 0) // 숨쉬기
-    } else {
-      const scan = t < 2.9 ? Math.sin(t * 2.6) * 0.35 : 0 // 좌우로 살피기
-      const crouch = seg(t, 2.7, 3.0) - seg(t, 3.0, 3.1)
-      const dive = seg(t, 3.0, 3.45)
-      const land = seg(t, 3.6, 4.1)
-      g.position.x = scan + 1.25 * dive
-      g.position.y = 0.55 * Math.sin(Math.PI * Math.min(1, dive + land * 0.5)) * (1 - land)
-      lean = -1.0 * dive - 0.35 * land
-      twist = -0.3 * dive
-      p.scale.y = 1 - 0.12 * crouch
-    }
-    hero.shadow.position.set(g.position.x, 0.01, g.position.z)
-    hero.shadow.scale.setScalar(1 / (1 + g.position.y * 1.2))
 
     // 공
     if (t >= flight.t0 && phase === 'flight') {
@@ -324,15 +272,10 @@ export function playScene(canvas: HTMLCanvasElement, mode: 'shot' | 'save'): () 
         // 도착 순간의 속도로 이어서 물리 계산
         flightAt(0.98, vel)
         vel.subVectors(pos, vel).divideScalar(0.02 * (flight.t1 - flight.t0))
-        if (mode === 'shot') {
-          vel.multiplyScalar(0.18) // 그물이 받아 준다
-          vel.z = -0.6
-          netHit = t
-          netHitAt.set(pos.x, pos.y)
-        } else {
-          vel.set(2.4, 3.2, 6.5) // 장갑에 맞고 튕겨 나온다
-          spinAxis.set(-1, 0.2, 0.5).normalize()
-        }
+        vel.multiplyScalar(0.18) // 그물이 받아 준다
+        vel.z = -0.6
+        netHit = t
+        netHitAt.set(pos.x, pos.y)
       }
     } else if (phase === 'free') {
       vel.y -= 9.8 * dt
@@ -343,7 +286,7 @@ export function playScene(canvas: HTMLCanvasElement, mode: 'shot' | 'save'): () 
         vel.x *= 0.85
         vel.z *= 0.85
       }
-      if (mode === 'shot' && ball.position.z < -GOAL_D + BALL_R) {
+      if (ball.position.z < -GOAL_D + BALL_R) {
         ball.position.z = -GOAL_D + BALL_R
         vel.z = Math.abs(vel.z) * 0.2
       }
@@ -367,22 +310,19 @@ export function playScene(canvas: HTMLCanvasElement, mode: 'shot' | 'save'): () 
       backNet.geometry.attributes.position.needsUpdate = true
     }
 
-    // 카메라: 키커 뒤에서 골문 쪽으로 다가가며 공을 따라간다. 맞는 순간 흔들림
-    const c = seg(t, 2.3, Math.max(4.2, HIT_TIME[mode] + 0.3))
+    // 카메라: 페널티 스폿 뒤에서 골문 쪽으로 다가가며 공을 따라간다. 맞는 순간 흔들림
+    const c = seg(t, 2.3, 4.2)
     camera.position.lerpVectors(camFrom, camTo, c)
     look.lerpVectors(lookFrom, lookTo, c)
-    if (t > flight.t0 && t < HIT_TIME[mode] + 0.4) look.lerp(ball.position, 0.25)
-    const hit = t - HIT_TIME[mode]
+    if (t > flight.t0 && t < HIT_TIME + 0.4) look.lerp(ball.position, 0.25)
+    const hit = t - HIT_TIME
     if (hit > 0 && hit < 0.6) {
       const a = 0.08 * (1 - hit / 0.6)
       camera.position.x += (Math.random() - 0.5) * a
       camera.position.y += (Math.random() - 0.5) * a
     }
-    if (t > HIT_TIME[mode] + 0.6) camera.position.x += Math.sin((t - HIT_TIME[mode] - 0.6) * 0.5) * 0.35 // 천천히 둘러보기
+    if (t > HIT_TIME + 0.6) camera.position.x += Math.sin((t - HIT_TIME - 0.6) * 0.5) * 0.35 // 천천히 둘러보기
     camera.lookAt(look)
-
-    // 캐릭터 판은 늘 카메라를 보고, 그 위에 몸 비틀기(twist)·기울기(lean)를 더한다
-    g.rotation.set(0, Math.atan2(camera.position.x - g.position.x, camera.position.z - g.position.z) + twist, lean)
 
     renderer.render(scene, camera)
   }

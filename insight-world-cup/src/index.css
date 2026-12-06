@@ -237,35 +237,6 @@ body {
 .anim-fade-in {
   animation: fade-in 0.6s ease-out 0.2s both;
 }
-@keyframes ball-shot {
-  0% {
-    transform: translate(-95px, 265px) scale(1.6) rotate(0deg);
-  }
-  70% {
-    transform: translate(18px, 6px) scale(0.85) rotate(600deg);
-  }
-  100% {
-    transform: translate(0, 0) scale(0.75) rotate(720deg);
-  }
-}
-.anim-ball-shot {
-  animation: ball-shot 1.5s cubic-bezier(0.2, 0.75, 0.3, 1) 2.5s both;
-}
-@keyframes net-shake {
-  0%,
-  100% {
-    transform: none;
-  }
-  25% {
-    transform: scale(1.06, 1.04) translateY(4px);
-  }
-  55% {
-    transform: scale(0.98);
-  }
-}
-.anim-net-shake {
-  animation: net-shake 0.7s ease-out 3.9s both;
-}
 @keyframes goal-pop {
   0% {
     opacity: 0;
@@ -285,8 +256,6 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .anim-fade-in,
-  .anim-ball-shot,
-  .anim-net-shake,
   .anim-goal-pop {
     animation-duration: 0.01s;
     animation-delay: 0s;
@@ -337,13 +306,10 @@ body {
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
 }
-.ball3d {
-  filter: drop-shadow(0 10px 6px rgba(0, 0, 0, 0.5));
-}
 .text3d {
   text-shadow: 0 2px 0 #8a5d10, 0 4px 0 #6b470b, 0 6px 0 #4d3307, 0 10px 18px rgba(0, 0, 0, 0.6);
 }
-/* 공이 닿는 순간: 화면 번쩍 + 카메라 흔들림 */
+/* 공이 골망에 닿는 순간: 화면 번쩍 */
 .impact-flash {
   position: absolute;
   inset: 0;
@@ -357,54 +323,8 @@ body {
   25% { opacity: 1; }
   100% { opacity: 0; }
 }
-.cam-shake {
-  animation: cam-shake 0.5s ease-out both;
-}
-@keyframes cam-shake {
-  0%, 100% { transform: none; }
-  20% { transform: translate(-6px, 4px) rotate(-1deg) scale(1.03); }
-  40% { transform: translate(5px, -3px) rotate(0.8deg) scale(1.02); }
-  60% { transform: translate(-3px, 2px); }
-  80% { transform: translate(2px, -1px); }
-}
-
-/* 전반 종료: 공격수 마스코트 슈팅. 몸을 비틀어(rotateY) 젖혔다가 앞으로 차고, 골이 들어가면 점프 */
-.anim-shooter {
-  transform-origin: 50% 100%;
-  animation: shooter 4.6s ease-out both;
-}
-@keyframes shooter {
-  0% { transform: perspective(600px) translate(-153px, 148px) scale(0.9); }
-  35% { transform: perspective(600px) translate(-153px, 148px) scale(1); }
-  46% { transform: perspective(600px) translate(-162px, 152px) rotateY(-35deg) rotate(-10deg) scale(0.96, 0.92); } /* 몸을 비틀어 젖힘 */
-  54% { transform: perspective(600px) translate(-144px, 146px) rotateY(20deg) rotate(9deg) scale(1.08); } /* 슛! */
-  70% { transform: perspective(600px) translate(-148px, 148px) rotateY(0) rotate(0) scale(1); }
-  84% { transform: perspective(600px) translate(-150px, 152px) scale(1.04, 0.9); } /* 점프 준비 */
-  92% { transform: perspective(600px) translate(-150px, 108px) rotateY(-25deg) rotate(-6deg) scale(1.08); } /* 골! 점프 */
-  100% { transform: perspective(600px) translate(-150px, 148px) rotateY(0) scale(1); }
-}
-/* 경기 종료: 골키퍼 마스코트 선방. 웅크렸다가 화면 쪽으로 몸을 날린다 */
-.anim-keeper-dive {
-  transform-origin: 50% 100%;
-  animation: keeper-dive 4.5s ease-out both;
-}
-@keyframes keeper-dive {
-  0%, 20%, 40%, 60% { transform: perspective(600px) translateX(0) rotateY(0); }
-  10%, 30%, 50% { transform: perspective(600px) translateX(-10px) rotateY(-20deg); } /* 좌우로 살피기 */
-  70% { transform: perspective(600px) translateX(-6px) scale(1.05, 0.88); } /* 웅크림 */
-  78% { transform: perspective(600px) translate(74px, -14px) rotate(30deg) rotateY(-15deg) translateZ(60px); } /* 몸 날리기 */
-  100% { transform: perspective(600px) translate(80px, 0) rotate(24deg) rotateY(-10deg) translateZ(30px); }
-}
-.anim-ball-save {
-  animation: ball-save 2.2s ease-out 2.5s both;
-}
-@keyframes ball-save {
-  0% { transform: translate(-95px, 265px) scale(1.6) rotate(0); opacity: 1; }
-  45% { transform: translate(84px, -2px) scale(0.85) rotate(500deg); opacity: 1; } /* 장갑에 막힘 */
-  100% { transform: translate(-40px, 230px) scale(1.4) rotate(300deg); opacity: 0; } /* 튕겨 나감 */
-}
 @media (prefers-reduced-motion: reduce) {
-  .anim-shooter, .anim-bob, .anim-keeper-dive, .anim-ball-save, .stadium-lights, .impact-flash, .cam-shake, .anim-enter3d, .anim-talk, .anim-pop3d {
+  .anim-bob, .stadium-lights, .impact-flash, .anim-enter3d, .anim-talk, .anim-pop3d {
     animation-duration: 0.01s;
     animation-delay: 0s;
   }

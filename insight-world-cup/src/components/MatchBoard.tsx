@@ -273,7 +273,6 @@ export default function MatchBoard() {
         secondsLeft={celebrateLeft}
         final={room.stage === 'done'}
         upset={room.stage === 'result' && current.some((m) => m.upset)}
-        mode={room.stage === 'result' ? 'save' : 'shot'}
       />
     ) : null
 
