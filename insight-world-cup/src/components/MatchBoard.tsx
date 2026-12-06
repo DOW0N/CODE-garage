@@ -5,6 +5,8 @@ import { sounds } from '../lib/sound'
 import { useRoomStore } from '../store/roomStore'
 import Boot from './Boot'
 import Chip from './Chip'
+import ChipCounter from './ChipCounter'
+import ResultReport from './ResultReport'
 import RoundSplash from './RoundSplash'
 import GoalCelebration from './GoalCelebration'
 import Jersey from './Jersey'
@@ -53,6 +55,7 @@ function goalLog(m: Match) {
 // onBet 이 있으면 배팅 버튼을 보여준다 (배팅 시간의 이번 라운드 경기, 플레이어만)
 function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
   const info = useRoomStore((x) => x.countryInfo)
+  const [open, setOpen] = useState(false) // 대륙·감독·걸린 칩 비율·골 기록은 눌러야 펼친다
   // 최종 배당이 나오면 최종, 아니면 하프타임 배당. 전반 전에는 비공개
   const final = m.final_home_odds !== null
   const odds = final
@@ -81,7 +84,12 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
         <span>
           {STAGE_NAMES[m.stage]} {m.stage === 'R32' || m.stage === 'R16' || m.stage === 'QF' || m.stage === 'SF' ? `${m.slot}경기` : ''}
         </span>
-        {m.upset && <span className="upset font-bold">😱 이변!</span>}
+        <span className="flex items-center gap-2">
+          {m.upset && <span className="upset font-bold">😱 이변!</span>}
+          <button onClick={() => setOpen(!open)} className="underline" aria-expanded={open}>
+            {open ? '접기 ▲' : '상세 ▼'}
+          </button>
+        </span>
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
         <Team code={m.home} bold={m.winner === m.home} />
@@ -90,7 +98,7 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
           <Team code={m.away} bold={m.winner === m.away} />
         </span>
         {/* 대륙·감독 (공개 정보) */}
-        {[m.home, m.away].map((c, i) =>
+        {open && [m.home, m.away].map((c, i) =>
           info[c] ? (
             <span key={c} className={`text-[11px] muted ${i ? 'col-start-3 justify-self-end' : 'col-start-1'}`}>
               {CONTINENT_ICON[info[c].continent] ?? ''} {info[c].continent} · {info[c].coach_local ? '자국 감독' : '외국인 감독'}
@@ -109,7 +117,7 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
           <span className="w-full text-center muted font-normal text-xs">🔒 배당 비공개 (하프타임에 공개)</span>
         )}
       </div>
-      {odds && (
+      {odds && open && (
         <div className="mt-1" aria-label={`걸린 칩 ${COUNTRIES[m.home].name} ${hc}칩, ${COUNTRIES[m.away].name} ${ac}칩`}>
           {hc + ac > 0 ? (
             <>
@@ -146,7 +154,7 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
             : `🚑 하프타임 사건: ${COUNTRIES[m.half_event_team].name} 주전 선수 부상 교체 (후반 전력 하락)`}
         </p>
       )}
-      {goalLog(m).length > 0 && (
+      {open && goalLog(m).length > 0 && (
         <p className="text-[11px] muted text-center mt-0.5">
           ⚽{' '}
           {goalLog(m)
@@ -189,7 +197,7 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
 
 // 경기 화면: 라운드, 배팅 남은 시간, 이번 라운드 경기, 지난 결과, 대회가 끝나면 최종 순위
 export default function MatchBoard() {
-  const { userId, room, matches, myBets, myPenalties, myScore, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom, viewAsPlayer } =
+  const { userId, room, matches, myBets, myChips, myPenalties, myScore, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom, viewAsPlayer } =
     useRoomStore()
   // 시상대 1·2·3번째 자리의 순위: 공동 2위가 있으면 그다음 순위(4위)가 세 번째 자리에 선다
   const podium = [...new Set(ranking.map((x) => x.rank))].sort((a, b) => a - b).slice(0, 3)
@@ -239,6 +247,16 @@ export default function MatchBoard() {
     }
     if (!first && (room.stage === 'half' || room.stage === 'result' || room.stage === 'done')) setCelebrateUntil(Date.now() + 10_000)
   }, [room])
+
+  // 배팅 마감 30초 전 알림: 배팅 시간마다 한 번 소리·진동 (타이머는 빨갛게 깜빡인다)
+  const urgent = (room?.stage === 'pre' || room?.stage === 'half') && !paused && left > 0 && left <= 30
+  const alarmed = useRef('')
+  useEffect(() => {
+    const key = `${room?.round}-${room?.stage}`
+    if (!urgent || alarmed.current === key || room?.gm_id === userId) return
+    alarmed.current = key
+    sounds.alarm()
+  }, [urgent, room, userId])
 
   // 시간이 끝나면 아무 휴대폰이나 서버에 "진행"을 요청한다. 서버가 시계를 확인하고 한 번만 진행한다.
   useEffect(() => {
@@ -312,6 +330,7 @@ export default function MatchBoard() {
               {chip(won - staked)})
             </p>
           )}
+          {!isGm && <ResultReport />}
           {/* 시상대: 1·2·3위 */}
           {ranking.length > 0 && (
             <div className="grid grid-cols-3 items-end gap-1.5 pt-2 text-center">
@@ -400,6 +419,11 @@ export default function MatchBoard() {
               <h2 className="font-title text-2xl">
                 <span className="gold">{room.round - roundOffset(room)}R</span> · {current[0] && STAGE_NAMES[current[0].stage]}
               </h2>
+              {!isGm && (
+                <p className="text-sm mt-0.5">
+                  <ChipCounter value={myChips} size={16} />
+                </p>
+              )}
               {myScore && !isGm && (
                 <p className="text-xs font-bold">
                   📊 {myScore.score}점
@@ -414,7 +438,10 @@ export default function MatchBoard() {
                 </p>
               )}
             </div>
-            <span className="font-title text-3xl tabular-nums text-[#f8dc86] rounded-lg bg-[#0b1430] px-2.5 py-0.5 shadow-inner">
+            <span
+              className={`font-title text-3xl tabular-nums rounded-lg px-2.5 py-0.5 shadow-inner ${urgent ? 'timer-urgent' : 'text-[#f8dc86] bg-[#0b1430]'}`}
+              aria-label={urgent ? `배팅 마감 ${left}초 전` : undefined}
+            >
               {paused && '⏸ '}
               {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
             </span>

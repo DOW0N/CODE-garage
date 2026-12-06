@@ -131,6 +131,13 @@ export const sounds = {
     tone(1760, 0.1, 0.18, 'sine', 0.1)
     vibrate(30)
   },
+  // 배팅 마감 30초 전: 삐-삐 + 진동
+  alarm: () => {
+    tone(1046, 0, 0.12, 'square', 0.08)
+    tone(1046, 0.18, 0.12, 'square', 0.08)
+    tone(1318, 0.36, 0.2, 'square', 0.08)
+    vibrate([100, 60, 100, 60, 200])
+  },
   champion: () => {
     crowd(0, 3.5, 0.35)
     ;[523, 659, 784, 1047].forEach((f, i) => tone(f, 0.15 + i * 0.18, 0.5, 'triangle', 0.2))
