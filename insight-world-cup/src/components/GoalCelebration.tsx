@@ -1,7 +1,7 @@
 import confetti from 'canvas-confetti'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { sounds } from '../lib/sound'
+import { pauseMusic, sounds } from '../lib/sound'
 
 // 종료 연출 (10초, 3D 장면은 lib/scene3d). 끝나면 스코어가 보인다.
 //   공이 휘어 날아가 골망을 출렁임 → GOAL! (이변이면 밑에 UPSET!, 결승이면 CHAMPION!) → 폭죽
@@ -33,18 +33,22 @@ export default function GoalCelebration({
   }, [])
 
   useEffect(() => {
-    sounds.whistle()
+    pauseMusic(true) // 연출 중에는 배경음악 없이 골·환호성·폭죽 소리만
     const timers: number[] = [window.setTimeout(() => (final ? sounds.champion() : sounds.goal()), 4000)]
     // 공이 골망에 들어가는 순간(약 4초)부터 폭죽을 여러 번 터뜨린다
     for (let i = 0; i < (final ? 9 : 6); i++) {
       timers.push(
         window.setTimeout(() => {
+          sounds.firework()
           confetti({ particleCount: final ? 120 : 80, spread: 90, startVelocity: 45, origin: { x: 0.15 + Math.random() * 0.7, y: 0.55 } })
           if (final) confetti({ particleCount: 60, spread: 360, startVelocity: 30, colors: ['#f8dc86', '#e8b84a', '#ffffff'], origin: { x: 0.5, y: 0.3 } })
         }, 4200 + i * 750),
       )
     }
-    return () => timers.forEach(clearTimeout)
+    return () => {
+      timers.forEach(clearTimeout)
+      pauseMusic(false)
+    }
   }, [final])
 
   // 화면 전체를 덮도록 body 에 바로 그린다 (흐림 효과가 있는 판 안에서는 fixed 가 판 크기로 갇히기 때문)

@@ -1,4 +1,5 @@
 import { useRoomStore } from '../store/roomStore'
+import { chip } from '../types/bet'
 import { PREDICTION_POINTS } from '../types/prediction'
 
 // 내 점수란: 지금까지의 점수와 아직 받을 수 있는 예측 점수 (순위는 대회가 끝난 뒤 최종 발표에서만)
@@ -8,7 +9,7 @@ export default function ScoreCard() {
   const rows: [string, number][] = [
     ['🪙 남은 칩', s.chips],
     ['🕵️ 정보 카드에 쓴 칩', s.invested],
-    ['🥉 3위 예측 (4강 진출 부분 점수 포함)', s.score - s.chips - s.invested],
+    ['🥉 3위 예측 (4강 진출 부분 점수 포함)', chip(s.score - s.chips - s.invested)] // 소수 빼기 오차(-3.5e-15 같은 값) 정리,
   ]
   return (
     <section className="panel space-y-2">
