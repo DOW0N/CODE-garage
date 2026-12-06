@@ -87,6 +87,29 @@ const noise = (start: number, dur: number, vol: number) => {
   src.start(t)
 }
 
+// 거른 잡음: 주파수가 from → to 로 움직인다 (폭죽 슈웅·펑)
+const swish = (start: number, dur: number, vol: number, from: number, to: number) => {
+  const a = audio()
+  if (!a) return
+  const t = a.currentTime + start
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  const src = a.createBufferSource()
+  src.buffer = buf
+  const f = a.createBiquadFilter()
+  f.type = 'bandpass'
+  f.Q.value = 1.2
+  f.frequency.setValueAtTime(from, t)
+  f.frequency.exponentialRampToValueAtTime(to, t + dur)
+  const g = a.createGain()
+  g.gain.setValueAtTime(0.001, t)
+  g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 3))
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur)
+  src.connect(f).connect(g).connect(a.destination)
+  src.start(t)
+}
+
 const vibrate = (pattern: number | number[]) => {
   if (!muted) navigator.vibrate?.(pattern)
 }
@@ -98,11 +121,12 @@ const cheer = (dur = 5.5) => {
 }
 
 export const sounds = {
-  // 폭죽: 쿵 하는 발사음 + 탁탁 터지는 소리
+  // 폭죽: 슈웅 올라가서 → 부드럽게 펑 → 반짝반짝 흩어지는 소리 (거친 잡음 대신 거른 소리)
   firework: () => {
-    tone(90, 0, 0.25, 'sine', 0.25, 40)
-    noise(0.05, 0.35, 0.12)
-    noise(0.18, 0.2, 0.06)
+    swish(0, 0.45, 0.05, 400, 2500) // 슈웅
+    swish(0.45, 0.6, 0.22, 900, 150) // 펑 (낮게 퍼지는 소리)
+    tone(110, 0.45, 0.4, 'sine', 0.12, 55)
+    for (let i = 0; i < 7; i++) tone(2600 + Math.random() * 2200, 0.6 + i * 0.07 + Math.random() * 0.05, 0.12, 'sine', 0.025)
   },
   whistle: () => {
     tone(2800, 0, 0.25, 'square', 0.06)
