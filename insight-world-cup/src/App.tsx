@@ -161,11 +161,12 @@ export default function App() {
             setTab('chat')
             useRoomStore.setState({ chatToast: null })
           }}
-          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-sm anim-fade-in panel !py-2 text-left text-sm shadow-lg border-[var(--gold)] truncate"
+          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[calc(100%-3rem)] max-w-xs anim-fade-in rounded-2xl p-4 text-center bg-[#ffd93b] text-black shadow-[0_0_0_100vmax_rgba(0,0,0,0.55)]"
           aria-live="polite"
         >
-          💬 <b>{chatToast.to_id ? `🤫 ${chatToast.sender_name}` : chatToast.sender_name}</b>{' '}
-          {chatToast.card_title ? `🃏 ${chatToast.card_title}` : chatToast.body}
+          <p className="text-sm font-bold">💬 {chatToast.to_id ? `🤫 ${chatToast.sender_name}의 귓속말` : chatToast.sender_name}</p>
+          <p className="mt-1 text-lg break-words line-clamp-3">{chatToast.card_title ? `🃏 ${chatToast.card_title}` : chatToast.body}</p>
+          <p className="mt-2 text-xs opacity-70">눌러서 채팅 열기</p>
         </button>
       )}
       {playing && (

@@ -14,7 +14,7 @@ interface RoomState {
   room: Room | null
   players: Player[]
   messages: Message[] // 전체 채팅 + 내 귓속말 (서버가 걸러서 준다)
-  chatToast: Message | null // 방금 온 남의 채팅 (화면 아래 3초 미리 보기)
+  chatToast: Message | null // 방금 온 남의 채팅 (화면 가운데 3초 팝업)
   countryInfo: Record<string, { continent: string; coach_local: boolean }> // 나라별 대륙·감독 자국 출신 여부 (공개 정보, 서버 037)
   myChips: number // 내 칩 (서버가 내 것만 준다. 다른 사람 칩은 볼 수 없다)
   myCards: MyCard[] // 내가 가진 정보 카드 (서버가 내 것만 준다)
