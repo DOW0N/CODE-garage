@@ -347,7 +347,7 @@ body {
 .impact-flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.85), transparent 60%);
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.45), transparent 55%);
   opacity: 0;
   animation: flash 0.45s ease-out both;
   pointer-events: none;

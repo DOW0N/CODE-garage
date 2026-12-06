@@ -55,6 +55,10 @@ export default function App() {
   // 배경음악: 배팅 시간(전반 전·하프타임)은 긴장감, 대기실·결과·시상은 신나는 음악, 처음 화면은 없음
   const musicKind = !room ? null : room.phase === 'playing' && (room.stage === 'pre' || room.stage === 'half') ? 'tense' : 'fun'
   useEffect(() => setMusic(musicKind), [musicKind])
+  // 3D 연출 엔진은 게임이 시작되면 미리 받아 둔다 (첫 전반 종료 때 끊기지 않게)
+  useEffect(() => {
+    if (playing) void import('./lib/scene3d').catch(() => {})
+  }, [playing])
   const isGm = room?.gm_id === userId && !viewAsPlayer
   // 게임마스터가 플레이어로도 참가했으면 (🤖 인원 채우기) 화면을 바꿔 볼 수 있다
   const gmPlays = room?.gm_id === userId && players.some((p) => p.user_id === userId)
