@@ -5,8 +5,8 @@ import { sounds } from '../lib/sound'
 import Chip from './Chip'
 
 // 종료 연출 (10초). 끝나면 스코어가 보인다.
-//   shot(전반 종료·결승): 마스코트가 슈팅 → 공이 골망을 흔듦 → GOAL! → 폭죽
-//   save(경기 종료): 마스코트가 골키퍼로 몸을 날려 공을 막아 냄 → SAVE! → 폭죽
+//   shot(전반 종료·결승): 공격수 마스코트가 슈팅 → 공이 골망을 흔듦 → GOAL! → 폭죽
+//   save(경기 종료): 골키퍼 마스코트가 몸을 날려 공을 막아 냄 → SAVE! → 폭죽
 export default function GoalCelebration({
   title,
   secondsLeft,
@@ -58,18 +58,11 @@ export default function GoalCelebration({
           <path d="M10 158V10H270V158" fill="none" stroke="#fff" strokeWidth="8" strokeLinejoin="round" />
         </svg>
         {save ? (
-          // 골키퍼 마스코트: 골문 가운데 서 있다가 오른쪽으로 몸을 날린다
-          <div className="absolute left-1/2 top-1/2 -ml-[36px] -mt-[30px] anim-keeper-dive" aria-hidden="true">
-            <img src="/mascot.png" alt="" className="w-[72px] h-[72px] rounded-full ring-4 ring-[var(--gold)]" />
-            <span className="absolute -left-5 top-6 text-2xl">🧤</span>
-            <span className="absolute -right-5 top-6 text-2xl -scale-x-100">🧤</span>
-          </div>
+          // 골키퍼(1번) 마스코트: 골문 가운데 서 있다가 오른쪽으로 몸을 날린다
+          <img src="/keeper.webp" alt="" aria-hidden="true" className="absolute left-1/2 top-1/2 -ml-[36px] -mt-[66px] h-[132px] w-auto anim-keeper-dive" />
         ) : (
-          // 슈터 마스코트: 공 뒤에서 몸을 젖혔다가 차고, 골이 들어가면 점프
-          <div className="absolute left-1/2 top-1/2 -ml-[32px] -mt-[32px] anim-shooter" aria-hidden="true">
-            <img src="/mascot.png" alt="" className="w-16 h-16 rounded-full ring-4 ring-[var(--gold)]" />
-            <span className="absolute -right-3 -bottom-3 text-2xl anim-kick-foot">👟</span>
-          </div>
+          // 공격수(10번) 마스코트: 들어 올린 발 앞에 공. 몸을 젖혔다가 차고, 골이 들어가면 점프
+          <img src="/striker.webp" alt="" aria-hidden="true" className="absolute left-1/2 top-1/2 h-[150px] w-auto anim-shooter" />
         )}
         {/* 날아가는 공 */}
         <div className={`absolute left-1/2 top-1/2 -ml-[22px] -mt-[22px] ${save ? 'anim-ball-save' : 'anim-ball-shot'}`}>

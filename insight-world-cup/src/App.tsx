@@ -12,6 +12,7 @@ import GmIntel from './components/GmIntel'
 import Rules from './components/Rules'
 import ThemeToggle from './components/ThemeToggle'
 import { isMuted, setMuted, setMusic } from './lib/sound'
+import RulesIntro from './components/RulesIntro'
 import { useBack } from './lib/useBack'
 import DevPanel from './components/DevPanel'
 import Home from './pages/Home'
@@ -158,6 +159,10 @@ export default function App() {
         </div>
       )}
       {/* 새 채팅 미리 보기: 누르면 채팅 탭으로 */}
+      {/* 게임 시작 규칙 설명: 첫 라운드 전반 전 배팅 시간에 방마다 한 번 */}
+      {room && room.phase === 'playing' && room.stage === 'pre' && room.round === (room.teams.length === 16 ? 5 : 1) && (
+        <RulesIntro key={room.id} roomId={room.id} short={room.teams.length === 16} />
+      )}
       {chatToast && playing && active !== 'chat' && (
         <button
           onClick={() => {
