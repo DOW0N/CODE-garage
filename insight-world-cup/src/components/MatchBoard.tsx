@@ -97,11 +97,12 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
         <span className="justify-self-end">
           <Team code={m.away} bold={m.winner === m.away} />
         </span>
-        {/* 대륙·감독 (공개 정보) */}
+        {/* 대륙·감독·FIFA 랭킹 (공개 정보) */}
         {open && [m.home, m.away].map((c, i) =>
           info[c] ? (
             <span key={c} className={`text-[11px] muted ${i ? 'col-start-3 justify-self-end' : 'col-start-1'}`}>
               {CONTINENT_ICON[info[c].continent] ?? ''} {info[c].continent} · {info[c].coach_local ? '자국 감독' : '외국인 감독'}
+              {info[c].fifa_rank != null && ` · FIFA ${info[c].fifa_rank}위`}
             </span>
           ) : null,
         )}
