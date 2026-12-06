@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { COUNTRIES } from '../data/countries'
+import { COUNTRIES, withNames } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
 
 type Note = { mark: '' | 'up' | 'down' | 'q'; text: string }
@@ -9,9 +9,9 @@ const MARKS: [Note['mark'], string][] = [
   ['q', '❓ 의심'],
 ]
 
-// 추리 메모장: 나라마다 나만 보는 표시와 메모. 이 휴대폰에만 저장한다
+// 추리 메모장: 나라마다 내 카드 단서를 자동으로 모아 보여 주고, 나만 보는 표시와 메모를 붙인다 (메모는 이 휴대폰에만 저장)
 export default function Notes() {
-  const { room, matches } = useRoomStore()
+  const { room, matches, myCards } = useRoomStore()
   const key = `iwc-notes-${room?.id}`
   const [notes, setNotes] = useState<Record<string, Note>>(() => {
     try {
@@ -29,14 +29,20 @@ export default function Notes() {
   }, [key, notes])
 
   const losers = new Set(matches.filter((m) => m.winner).map((m) => (m.winner === m.home ? m.away : m.home)))
-  const codes = Object.keys(COUNTRIES).sort((a, b) => Number(losers.has(a)) - Number(losers.has(b)))
+  // 카드 내용에 나라 코드가 나오면 그 나라의 단서로 모은다 (한 카드가 여러 나라에 들어갈 수 있다)
+  const clues = (code: string) => myCards.filter((c) => new RegExp(`\\b${code}(?![A-Za-z])`).test(c.body))
+  // 이번 대회 팀만: 살아 있는 팀 → 단서 많은 순, 탈락 팀은 아래로
+  const codes = (room?.teams ?? Object.keys(COUNTRIES))
+    .map((code) => ({ code, n: clues(code).length }))
+    .sort((a, b) => Number(losers.has(a.code)) - Number(losers.has(b.code)) || b.n - a.n)
+    .map((x) => x.code)
   const update = (code: string, patch: Partial<Note>) =>
     setNotes((n) => ({ ...n, [code]: { ...(n[code] ?? { mark: '', text: '' }), ...patch } }))
 
   return (
     <section className="panel space-y-2">
-      <h2 className="font-title text-xl">📝 추리 메모장</h2>
-      <p className="muted text-xs">카드에서 얻은 단서를 나라별로 정리하세요. 이 휴대폰에만 저장되고 아무도 볼 수 없습니다.</p>
+      <h2 className="font-title text-xl">📝 나라별 단서 · 메모</h2>
+      <p className="muted text-xs">산 카드의 단서가 나라별로 자동으로 모입니다. 표시와 메모는 이 휴대폰에만 저장되고 아무도 볼 수 없습니다.</p>
       <ul className="space-y-1.5">
         {codes.map((code) => {
           const n = notes[code] ?? { mark: '', text: '' }
@@ -48,6 +54,7 @@ export default function Notes() {
                 <span className="font-bold text-sm flex-1">
                   {COUNTRIES[code].name}
                   {out && <span className="muted text-xs"> (탈락)</span>}
+                  {clues(code).length > 0 && <span className="gold text-xs"> 🃏 {clues(code).length}</span>}
                 </span>
                 {MARKS.map(([m, label]) => (
                   <button
@@ -59,6 +66,16 @@ export default function Notes() {
                   </button>
                 ))}
               </div>
+              {clues(code).length > 0 && (
+                <ul className="mt-1.5 space-y-1">
+                  {clues(code).map((c) => (
+                    <li key={c.card_id} className="text-xs leading-snug flex gap-1.5">
+                      <span className={`shrink-0 self-start font-bold rounded px-1 paper paper-${c.grade} !shadow-none`}>{c.grade}</span>
+                      <span>{withNames(c.body)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <input
                 className="input !py-1.5 !text-sm mt-1.5"
                 placeholder="메모 (예: 컨디션 좋음, 상위 8위 안)"

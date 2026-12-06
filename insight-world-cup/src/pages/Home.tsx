@@ -6,12 +6,18 @@ import { DEV_KEY, useRoomStore } from '../store/roomStore'
 // 시작 화면(포스터) → 참가 화면(방 코드 + 닉네임 / 게임마스터 방 만들기)
 export default function Home() {
   const { createRoom, joinRoom } = useRoomStore()
-  const [started, setStarted] = useState(false)
+  // 초대 링크(?code=123456)로 열면 방 코드를 채운 참가 화면부터. 주소창의 코드는 바로 지운다
+  const [invited] = useState(() => {
+    const c = new URLSearchParams(location.search).get('code')
+    if (c) history.replaceState(history.state, '', location.pathname)
+    return c && /^\d{6}$/.test(c) ? c : ''
+  })
+  const [started, setStarted] = useState(!!invited)
   useBack(started, () => {
     setStarted(false) // 뒤로가기: 참가 화면 → 포스터
     return false
   })
-  const [code, setCode] = useState('')
+  const [code, setCode] = useState(invited)
   const [nickname, setNickname] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -105,6 +111,7 @@ export default function Home() {
 
       <section className="panel space-y-3">
         <h2 className="font-title text-xl">⚽ 플레이어로 참가</h2>
+        {invited && <p className="text-sm gold">🔗 초대받은 방입니다. 닉네임만 넣고 참가하세요!</p>}
         <label className="block text-sm space-y-1">
           <span className="muted">방 코드</span>
           <input

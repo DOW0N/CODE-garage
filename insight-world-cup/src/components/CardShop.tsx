@@ -12,6 +12,8 @@ import ChipCounter from './ChipCounter'
 const STAMPS: Record<Grade, string> = { S: 'TOP SECRET', A: 'CONFIDENTIAL', B: 'REPORT' }
 // 등급별로 무엇을 알려 주는지 (036)
 const HINTS: Record<Grade, string> = { S: '우승 후보', A: '여러 경기 승부', B: '이번 경기 힌트' }
+// 등급 메달: S 금 · A 은 · B 동
+const MEDALS: Record<Grade, string> = { S: '🥇', A: '🥈', B: '🥉' }
 
 // 정보 카드: 내 칩, 등급별 구매 버튼(남은 장수, 매진), 내 카드 목록
 export default function CardShop() {
@@ -116,10 +118,13 @@ export default function CardShop() {
         {myCards.map((c) => (
           <li
             key={c.card_id}
-            className={`paper paper-${c.grade} p-3 text-sm relative ${c.grade !== 'B' ? 'shine' : ''} ${isNew(c.card_id) ? 'anim-card-in' : ''}`}
+            className={`paper paper-${c.grade} card-frame-${c.grade} p-3 text-sm relative ${c.grade !== 'B' ? 'shine' : ''} ${isNew(c.card_id) ? 'anim-card-in' : ''}`}
           >
             <span className={`stamp grade-${c.grade} absolute top-2 right-2`}>{STAMPS[c.grade]}</span>
-            <p className={`font-bold text-xs grade-${c.grade}`}>LEVEL {c.grade}</p>
+            <p className={`font-bold text-xs grade-${c.grade} flex items-center gap-1.5`}>
+              <span className="text-base leading-none">{MEDALS[c.grade]}</span> LEVEL {c.grade}
+              {c.title.includes('퀴즈') && <span className="rounded-full bg-[#5b3bb5] text-white px-1.5 py-px text-[10px]">🧩 퀴즈</span>}
+            </p>
             <p className="font-title text-base">{c.title}</p>
             <p className="mt-1 leading-relaxed">{withNames(c.body)}</p>
             {sharing === c.card_id ? (

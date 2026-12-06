@@ -55,6 +55,10 @@ export default function App() {
   // 배경음악: 배팅 시간(전반 전·하프타임)은 긴장감, 대기실·결과·시상은 신나는 음악, 처음 화면은 없음
   const musicKind = !room ? null : room.phase === 'playing' && (room.stage === 'pre' || room.stage === 'half') ? 'tense' : 'fun'
   useEffect(() => setMusic(musicKind), [musicKind])
+  // 3D 연출 엔진은 게임이 시작되면 미리 받아 둔다 (첫 전반 종료 때 끊기지 않게)
+  useEffect(() => {
+    if (playing) void import('./lib/scene3d').catch(() => {})
+  }, [playing])
   const isGm = room?.gm_id === userId && !viewAsPlayer
   // 게임마스터가 플레이어로도 참가했으면 (🤖 인원 채우기) 화면을 바꿔 볼 수 있다
   const gmPlays = room?.gm_id === userId && players.some((p) => p.user_id === userId)
@@ -187,10 +191,16 @@ export default function App() {
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className={`flex-1 py-2 flex flex-col items-center text-xs font-bold relative ${active === t ? 'gold' : 'muted'}`}
+                className={`flex-1 py-2 flex flex-col items-center text-xs font-bold relative transition ${active === t ? 'gold' : 'muted opacity-75'}`}
                 aria-current={active === t ? 'page' : undefined}
               >
-                <span className="text-xl leading-none">{icon}</span>
+                {/* 선택된 탭: 위쪽 금색 막대 + 아이콘을 크게 금색 동그라미 안에 */}
+                {active === t && <span className="absolute top-0 inset-x-[22%] h-[3px] rounded-b bg-[var(--gold)]" aria-hidden="true" />}
+                <span
+                  className={`leading-none rounded-full transition-transform ${active === t ? 'text-2xl scale-110 bg-[var(--gold)]/20 px-2.5 py-1 -mt-1' : 'text-xl'}`}
+                >
+                  {icon}
+                </span>
                 {label}
                 {t === 'chat' && unread > 0 && active !== 'chat' && (
                   <span className="absolute top-1 right-[22%] min-w-4 h-4 px-1 rounded-full bg-[var(--danger)] text-white text-[10px] leading-4">

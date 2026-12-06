@@ -18,6 +18,7 @@ export default function Lobby() {
   // 🤖 이름 (null: 입력창 닫힘). 이 기기에 기억해 두고 다음 방에서도 그대로 쓴다
   const [botNames, setBotNames] = useState<string[] | null>(null)
   const [botLevel, setBotLevel] = useState(2) // 1 쉬움 · 2 보통 · 3 어려움 (서버 035)
+  const [invited, setInvited] = useState<string | null>(null) // 초대 링크 안내 문구
   if (!room) return null
   const isGm = room.gm_id === userId // 대기실은 화면 전환과 상관없이 게임마스터가 킥오프한다
   // 🤖 부족한 인원 채우기: 게임마스터도 플레이어로 들어가고, 6명이 될 때까지만 🤖 (서버 033)
@@ -49,6 +50,22 @@ export default function Lobby() {
     useRoomStore.setState({ viewAsPlayer: true }) // 경기 화면은 플레이어로 (👀로 게임마스터 화면 전환)
   }
 
+  // 초대 링크: 누르면 방 코드가 채워진 참가 화면이 열린다. 휴대폰 공유 창(카톡 등), 안 되면 복사
+  const invite = async () => {
+    const url = `${location.origin}/?code=${room.code}`
+    const text = `Insight World Cup 같이 해요! 방 코드 ${room.code}`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Insight World Cup', text, url })
+        return
+      }
+      await navigator.clipboard.writeText(`${text}\n${url}`)
+      setInvited('초대 링크를 복사했습니다. 카톡에 붙여 넣으세요.')
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setInvited(`이 주소를 보내 주세요: ${url}`)
+    }
+  }
+
   return (
     <div className="p-3 pt-14 max-w-md mx-auto space-y-3">
       {showRules && <Rules onClose={() => setShowRules(false)} />}
@@ -59,6 +76,10 @@ export default function Lobby() {
         <p className="muted text-sm">
           {isGm ? '🟨 당신은 게임마스터입니다. 이 코드를 플레이어에게 알려 주세요.' : '게임마스터가 시작할 때까지 기다려 주세요.'}
         </p>
+        <button onClick={invite} className="btn btn-gold w-full !mt-2">
+          🔗 초대 링크 보내기
+        </button>
+        {invited && <p className="text-xs gold break-all">{invited}</p>}
       </section>
 
       <section className="panel space-y-2">
