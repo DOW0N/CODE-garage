@@ -11,7 +11,8 @@ import GmPlayers from './components/GmPlayers'
 import GmIntel from './components/GmIntel'
 import Rules from './components/Rules'
 import ThemeToggle from './components/ThemeToggle'
-import { isMuted, setMuted } from './lib/sound'
+import { isMuted, setMuted, setMusic } from './lib/sound'
+import RulesIntro from './components/RulesIntro'
 import { useBack } from './lib/useBack'
 import DevPanel from './components/DevPanel'
 import Home from './pages/Home'
@@ -51,6 +52,9 @@ export default function App() {
   }, [init])
 
   const playing = room && room.phase !== 'lobby'
+  // 배경음악: 배팅 시간(전반 전·하프타임)은 긴장감, 대기실·결과·시상은 신나는 음악, 처음 화면은 없음
+  const musicKind = !room ? null : room.phase === 'playing' && (room.stage === 'pre' || room.stage === 'half') ? 'tense' : 'fun'
+  useEffect(() => setMusic(musicKind), [musicKind])
   const isGm = room?.gm_id === userId && !viewAsPlayer
   // 게임마스터가 플레이어로도 참가했으면 (🤖 인원 채우기) 화면을 바꿔 볼 수 있다
   const gmPlays = room?.gm_id === userId && players.some((p) => p.user_id === userId)
@@ -155,17 +159,22 @@ export default function App() {
         </div>
       )}
       {/* 새 채팅 미리 보기: 누르면 채팅 탭으로 */}
+      {/* 게임 시작 규칙 설명: 첫 라운드 전반 전 배팅 시간에 방마다 한 번 */}
+      {room && room.phase === 'playing' && room.stage === 'pre' && room.round === (room.teams.length === 16 ? 5 : 1) && (
+        <RulesIntro key={room.id} roomId={room.id} short={room.teams.length === 16} />
+      )}
       {chatToast && playing && active !== 'chat' && (
         <button
           onClick={() => {
             setTab('chat')
             useRoomStore.setState({ chatToast: null })
           }}
-          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-sm anim-fade-in panel !py-2 text-left text-sm shadow-lg border-[var(--gold)] truncate"
+          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[calc(100%-3rem)] max-w-xs anim-fade-in rounded-2xl p-4 text-center bg-[#ffd93b] text-black shadow-[0_0_0_100vmax_rgba(0,0,0,0.55)]"
           aria-live="polite"
         >
-          💬 <b>{chatToast.to_id ? `🤫 ${chatToast.sender_name}` : chatToast.sender_name}</b>{' '}
-          {chatToast.card_title ? `🃏 ${chatToast.card_title}` : chatToast.body}
+          <p className="text-sm font-bold">💬 {chatToast.to_id ? `🤫 ${chatToast.sender_name}의 귓속말` : chatToast.sender_name}</p>
+          <p className="mt-1 text-lg break-words line-clamp-3">{chatToast.card_title ? `🃏 ${chatToast.card_title}` : chatToast.body}</p>
+          <p className="mt-2 text-xs opacity-70">눌러서 채팅 열기</p>
         </button>
       )}
       {playing && (

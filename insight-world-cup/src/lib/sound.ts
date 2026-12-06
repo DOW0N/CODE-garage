@@ -67,6 +67,26 @@ const crowd = (start: number, dur: number, vol = 0.25) => {
   src.start(t)
 }
 
+// 짧은 잡음 (박수·스네어)
+const noise = (start: number, dur: number, vol: number) => {
+  const a = audio()
+  if (!a) return
+  const t = a.currentTime + start
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  const src = a.createBufferSource()
+  src.buffer = buf
+  const f = a.createBiquadFilter()
+  f.type = 'highpass'
+  f.frequency.value = 1500
+  const g = a.createGain()
+  g.gain.setValueAtTime(vol, t)
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur)
+  src.connect(f).connect(g).connect(a.destination)
+  src.start(t)
+}
+
 const vibrate = (pattern: number | number[]) => {
   if (!muted) navigator.vibrate?.(pattern)
 }
@@ -111,9 +131,72 @@ export const sounds = {
     tone(1760, 0.1, 0.18, 'sine', 0.1)
     vibrate(30)
   },
+  // 골키퍼 선방: 퍽 + 관중 환호
+  save: () => {
+    tone(140, 0, 0.18, 'square', 0.2, 60)
+    crowd(0.1, 2.2, 0.3)
+    vibrate([60, 40, 120])
+  },
   champion: () => {
     crowd(0, 3.5, 0.35)
     ;[523, 659, 784, 1047].forEach((f, i) => tone(f, 0.15 + i * 0.18, 0.5, 'triangle', 0.2))
     vibrate([150, 80, 150, 80, 300])
   },
 }
+
+// 배경음악: 파일 없이 16분음표 단위로 직접 연주한다. 'tense' 배팅 시간(긴장), 'fun' 그 밖(신나는 응원), null 끄기
+type Music = 'tense' | 'fun' | null
+const hz = (n: number) => 440 * 2 ** ((n - 69) / 12)
+let music: Music = null
+let step = 0
+let next = 0
+let timer: number | undefined
+
+const playStep = (kind: 'tense' | 'fun', i: number, at: number) => {
+  if (kind === 'tense') {
+    // 100bpm, 2마디: 낮은 베이스가 계속 두근대고, 심장 박동 킥, 시계 초침 같은 틱
+    const s = i % 32
+    if (s % 2 === 0) tone(hz(s >= 28 ? 46 : 45), at, 0.14, 'sawtooth', 0.05)
+    if (s % 16 === 0 || s % 16 === 3) tone(70, at, 0.18, 'sine', 0.3, 40)
+    if (s % 4 === 2) tone(5000, at, 0.03, 'square', 0.012)
+    if (s === 0) tone(hz(64), at, 2.3, 'triangle', 0.035)
+    if (s === 16) tone(hz(65), at, 2.3, 'triangle', 0.035)
+  } else {
+    // 125bpm, 2마디: 쿵·짝 응원 비트 + 통통 튀는 베이스 + 밝은 멜로디
+    const s = i % 32
+    if (s % 8 === 0) tone(120, at, 0.15, 'sine', 0.3, 50)
+    if (s % 8 === 4) noise(at, 0.08, 0.08)
+    const bass: Record<number, number> = { 0: 48, 3: 48, 6: 55, 8: 48, 11: 48, 14: 55, 16: 53, 19: 53, 22: 60, 24: 55, 27: 55, 30: 59 }
+    if (bass[s]) tone(hz(bass[s]), at, 0.18, 'triangle', 0.12)
+    const lead: Record<number, number> = { 0: 72, 2: 76, 4: 79, 7: 76, 8: 81, 10: 79, 12: 76, 14: 74, 16: 72, 18: 74, 20: 76, 22: 79, 24: 76, 26: 74, 28: 72 }
+    if (lead[s]) tone(hz(lead[s]), at, s === 28 ? 0.45 : 0.16, 'square', 0.035)
+  }
+}
+
+const tick = () => {
+  if (!music || document.hidden) return
+  const a = audio() // 소리를 끈 동안은 null, 다시 켜면 이어서 연주
+  if (!a || a.state !== 'running') return
+  const len = music === 'tense' ? 0.15 : 0.12 // 16분음표 길이(초)
+  if (next < a.currentTime) next = a.currentTime + 0.05 // 화면을 다녀오면 밀린 음은 건너뛴다
+  while (next < a.currentTime + 0.25) {
+    playStep(music, step++, next - a.currentTime)
+    next += len
+  }
+}
+
+export const setMusic = (kind: Music) => {
+  if (kind === music) return
+  music = kind
+  step = 0
+  next = 0
+  if (kind) {
+    timer ??= window.setInterval(tick, 100)
+  } else if (timer !== undefined) {
+    clearInterval(timer)
+    timer = undefined
+  }
+}
+
+// iOS·크롬은 화면을 한 번 눌러야 소리를 낼 수 있다: 첫 터치 때 오디오를 깨운다
+if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => void audio(), { passive: true })
