@@ -65,7 +65,7 @@ export default function Bracket() {
         </button>
       </div>
       <div
-        className="overflow-auto max-h-[68vh] -mx-1 px-1 space-y-3"
+        className="overflow-x-auto -mx-1 px-1 space-y-3" // 위아래는 페이지 스크롤 하나로
         style={{ touchAction: 'pan-x pan-y' }}
         onTouchStart={(e) => {
           if (e.touches.length === 2) pinch.current = { d: dist(e.touches), z: zoom }
