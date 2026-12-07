@@ -48,6 +48,7 @@ export const linkGoogle = async () => {
   sessionStorage.setItem(LINKING, '1')
   const { error } = await supabase.auth.linkIdentity({ provider: 'google', options: { redirectTo: location.origin } })
   if (error) sessionStorage.removeItem(LINKING)
+  if (error && /manual linking/i.test(error.message)) return '지금은 구글 연결을 쓸 수 없어요. (운영자: Supabase 로그인 설정에서 "Allow manual linking"을 켜 주세요)'
   return error?.message ?? null
 }
 
