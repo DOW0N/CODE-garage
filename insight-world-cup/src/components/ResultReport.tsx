@@ -49,11 +49,11 @@ export default function ResultReport() {
   // 라운드별 칩 증감 = 받은 칩 − 건 칩 − 패널티
   const off = roundOffset(room)
   const rounds = [...new Set(matches.map((m) => m.game_round))].sort((a, b) => a - b)
-  const net = rounds.map((r) => {
-    const bets = settled.filter((b) => b.game_round === r)
-    const pen = myPenalties.filter((p) => p.game_round === r).reduce((n, p) => n + Math.abs(p.amount), 0)
-    return chip(bets.reduce((n, b) => n + (b.payout ?? 0) - b.chips, 0) - pen)
-  })
+  const betNet = rounds.map((r) => chip(settled.filter((b) => b.game_round === r).reduce((n, b) => n + (b.payout ?? 0) - b.chips, 0)))
+  const penOf = rounds.map((r) => chip(myPenalties.filter((p) => p.game_round === r).reduce((n, p) => n + Math.abs(p.amount), 0)))
+  const net = rounds.map((_, i) => chip(betNet[i] - penOf[i]))
+  const penTotal = chip(penOf.reduce((n, v) => n + v, 0))
+  const sign = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v)}`
   const max = Math.max(1, ...net.map(Math.abs))
   const W = 300
   const H = 120
@@ -92,8 +92,12 @@ export default function ResultReport() {
       {net.length > 0 && (
         <div>
           <p className="text-sm font-bold">라운드별 칩 증감</p>
+          {/* 막대는 배팅 손익에 감점까지 더한 값이라, 위의 "배팅 손익"과 다를 수 있음을 알린다 */}
+          {penTotal > 0 && <p className="muted text-xs">막대 = 배팅 손익 − 감점 (배팅 불참·예측 미제출·예측 변경, 합계 −{penTotal}칩)</p>}
           <p className="muted text-xs h-4">
-            {tip !== null ? `${rounds[tip] - off}라운드: ${net[tip] >= 0 ? '+' : ''}${net[tip]}칩` : '막대를 누르면 자세히 보여요'}
+            {tip !== null
+              ? `${rounds[tip] - off}라운드: ${sign(net[tip])}칩${penOf[tip] > 0 ? ` (배팅 ${sign(betNet[tip])} · 감점 −${penOf[tip]})` : ''}`
+              : '막대를 누르면 자세히 보여요'}
           </p>
           <svg
             viewBox={`0 0 ${W} ${H}`}

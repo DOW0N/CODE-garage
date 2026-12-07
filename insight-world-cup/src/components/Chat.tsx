@@ -17,7 +17,9 @@ export default function Chat() {
 
   if (!room) return null
   // 귓속말 상대: 게임마스터 + 다른 플레이어 (나는 빼고)
-  const people = [{ id: room.gm_id, name: '게임마스터' }, ...players.map((p) => ({ id: p.user_id, name: p.nickname }))]
+  // 게임마스터가 선수로 뛰면 선수 닉네임으로 한 번만 넣는다 (두 번 넣으면 목록이 겹친다)
+  const gmPlays = players.some((p) => p.user_id === room.gm_id)
+  const people = [...(gmPlays ? [] : [{ id: room.gm_id, name: '게임마스터' }]), ...players.map((p) => ({ id: p.user_id, name: p.nickname }))]
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? '(나간 사람)'
 
   const send = async () => {
