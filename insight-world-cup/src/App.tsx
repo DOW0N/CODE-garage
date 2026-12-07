@@ -200,8 +200,8 @@ export default function App() {
       {room && room.phase === 'playing' && room.stage === 'pre' && room.round === (room.teams.length === 16 ? 5 : 1) && (
         <RulesIntro key={room.id} roomId={room.id} short={room.teams.length === 16} />
       )}
-      {/* 무료 예측 마감 라운드인데 예측이 비어 있으면 경고 (선수만) */}
-      {playing && !isGm && <PredictWarning onPredict={() => setTab('predict')} />}
+      {/* 무료 예측 마감 라운드인데 예측이 비어 있으면 경고 (선수만. 선수로 뛰는 게임마스터는 진행 도구를 가리지 않는 띠) */}
+      {playing && !isGm && <PredictWarning banner={gmPlaying} onPredict={() => setTab('predict')} />}
       {chatToast && playing && active !== 'chat' && (
         <button
           onClick={() => {
