@@ -38,7 +38,7 @@ export default function PublicRooms({ busy, onJoin }: { busy: boolean; onJoin: (
               <div className="flex-1 min-w-0">
                 <p className="font-bold tabular-nums tracking-widest">{r.code}</p>
                 <p className="text-xs muted">
-                  👤 사람 {r.humans}명 · 총 {r.players}/10 · {ago(r.mins)}
+                  👤 선수 {r.players}/10{r.humans > 0 && ` (사람 ${r.humans}명)`} · {ago(r.mins)}
                 </p>
               </div>
               <button disabled={busy} onClick={() => onJoin(r.code)} className="btn btn-gold !py-1.5 !px-3 text-sm shrink-0">
