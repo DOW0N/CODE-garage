@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Account from '../components/Account'
+import DevStats from '../components/DevStats'
 import Leaderboard from '../components/Leaderboard'
 import MyHistory from '../components/MyHistory'
 import PublicRooms from '../components/PublicRooms'
@@ -10,7 +11,7 @@ import { DEV_KEY, useRoomStore } from '../store/roomStore'
 
 // 시작 화면(포스터) → 참가 화면(방 코드 + 닉네임 / 게임마스터 방 만들기)
 export default function Home() {
-  const { createRoom, joinRoom } = useRoomStore()
+  const { createRoom, joinRoom, isDev } = useRoomStore()
   // 초대 링크(?code=123456)로 열면 방 코드를 채운 참가 화면부터. 주소창의 코드는 바로 지운다
   const [invited] = useState(() => {
     const c = new URLSearchParams(location.search).get('code')
@@ -30,7 +31,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false)
   // 회원 계정 (서버 043): 닉네임을 랭킹 닉네임으로 미리 채운다. 구글에서 돌아와 닉네임이 없으면 계정 창을 연다
   const [account, setAccount] = useState<MyAccount | null>(null)
-  const [panel, setPanel] = useState<'account' | 'ranking' | 'history' | null>(null)
+  const [panel, setPanel] = useState<'account' | 'ranking' | 'history' | 'stats' | null>(null)
   useEffect(() => {
     void loadAccount().then((a) => {
       setAccount(a)
@@ -147,6 +148,12 @@ export default function Home() {
         />
       )}
       {panel === 'ranking' && <Leaderboard onClose={() => setPanel(null)} />}
+      {isDev && (
+        <button onClick={() => setPanel('stats')} className="btn btn-ghost w-full text-sm">
+          📊 운영 통계 (개발자 모드)
+        </button>
+      )}
+      {panel === 'stats' && <DevStats onClose={() => setPanel(null)} />}
       {panel === 'history' && <MyHistory member={!!account?.is_member} onClose={() => setPanel(null)} />}
 
       <section className="panel space-y-3">

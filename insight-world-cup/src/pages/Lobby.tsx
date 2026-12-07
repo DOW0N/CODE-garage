@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Chat from '../components/Chat'
 import Chip from '../components/Chip'
+import PushToggle from '../components/PushToggle'
 import Rules from '../components/Rules'
 import { supabase } from '../lib/supabase'
 import { useRoomStore } from '../store/roomStore'
@@ -118,6 +119,7 @@ export default function Lobby() {
           🔗 초대 링크 보내기
         </button>
         {invited && <p className="text-xs gold break-all">{invited}</p>}
+        <PushToggle />
         {isGm && (
           // 공개 방: 처음 화면 "모집 중인 방" 목록에 보여서 모르는 사람도 바로 참가 (서버 047)
           <button role="switch" aria-checked={!!room.is_public} onClick={togglePublic} className={`btn ${room.is_public ? 'btn-gold' : 'btn-ghost'} w-full`}>
