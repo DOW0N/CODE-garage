@@ -32,7 +32,7 @@ export default function ChipCounter({ value, size = 18 }: { value: number; size?
   }, [value])
   return (
     <span className="relative inline-flex items-center gap-1 font-bold gold tabular-nums">
-      <span className={delta && delta.n > 0 ? 'anim-chip-pop' : ''} key={delta?.key}>
+      <span className={delta && delta.n > 0 ? 'anim-chip-pop' : ''} key={`pop-${delta?.key}`}>
         <Chip size={size} />
       </span>{' '}
       {shown}
@@ -52,7 +52,7 @@ export default function ChipCounter({ value, size = 18 }: { value: number; size?
       )}
       {delta && (
         <span
-          key={delta.key}
+          key={`d-${delta.key}`}
           className={`absolute -top-5 right-0 text-sm anim-float-up ${delta.n > 0 ? 'text-[#5ee09a]' : 'text-[var(--danger)]'}`}
         >
           {delta.n > 0 ? '+' : '−'}

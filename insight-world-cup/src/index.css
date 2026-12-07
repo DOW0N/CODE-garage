@@ -47,6 +47,11 @@
 html {
   color-scheme: dark;
 }
+/* 넘친 내용이 있어도 화면이 옆으로 넓어지지 않게 (넓어지면 GOAL·경기 종료 같은 전체 화면 연출이 한쪽으로 밀린다).
+   html 에 걸면 휴대폰에서 효과가 없어서 앱 바깥 상자에 건다 */
+#root {
+  overflow-x: clip;
+}
 :root[data-theme="day"] {
   color-scheme: light;
 }
