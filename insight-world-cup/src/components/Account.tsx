@@ -24,6 +24,7 @@ export default function Account({ onClose, onChange }: { onClose: () => void; on
     void loginMethods().then(setMethods)
   }, [])
   const refresh = async () => {
+    void loginMethods().then(setMethods) // 가입·로그인 직후에도 아이디·구글 연결 상태를 다시 읽는다
     const a = await loadAccount()
     setAcc(a)
     setName(a?.display_name ?? '')
