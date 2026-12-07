@@ -55,7 +55,8 @@ function goalLog(m: Match) {
 }
 
 // onBet 이 있으면 배팅 버튼을 보여준다 (배팅 시간의 이번 라운드 경기, 플레이어만)
-function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
+// pending: 서버에 저장 중인 배팅의 나라 (그동안 모든 배팅 버튼을 잠깐 막는다)
+function MatchRow({ m, onBet, pending }: { m: Match; onBet?: (pick: string) => void; pending?: string | null }) {
   const info = useRoomStore((x) => x.countryInfo)
   const [open, setOpen] = useState(false) // 대륙·감독·걸린 칩 비율·골 기록은 눌러야 펼친다
   // 최종 배당이 나오면 최종, 아니면 하프타임 배당. 전반 전에는 비공개
@@ -168,10 +169,22 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
       {onBet && (
         <div className="grid grid-cols-2 gap-2 mt-1">
           {[m.home, m.away].map((code) => (
-            <button key={code} onClick={() => onBet(code)} className="btn btn-bet !py-2 !px-2 text-sm min-w-0">
+            <button
+              key={code}
+              onClick={() => onBet(code)}
+              disabled={!!pending}
+              aria-busy={pending === code}
+              className="btn btn-bet !py-2 !px-2 text-sm min-w-0 disabled:opacity-60"
+            >
               {/* 긴 나라 이름(사우디아라비아 등)도 버튼 밖으로 넘치지 않게 */}
               <span className="flex items-center justify-center gap-1 min-w-0">
-                <Boot size={20} /> <span className="truncate">{COUNTRIES[code].name}</span> <Chip size={15} />1
+                {pending === code ? (
+                  '배팅 중…'
+                ) : (
+                  <>
+                    <Boot size={20} /> <span className="truncate">{COUNTRIES[code].name}</span> <Chip size={15} />1
+                  </>
+                )}
               </span>
             </button>
           ))}
@@ -209,6 +222,8 @@ export default function MatchBoard() {
   const [splashUntil, setSplashUntil] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const [error, setError] = useState<string | null>(null)
+  // 누르는 순간 "배팅 중…" (서버 저장까지 1~3초 걸려서, 안 눌린 줄 알고 또 누르지 않게)
+  const [pending, setPending] = useState<{ key: string; pick: string } | null>(null)
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000)
@@ -280,9 +295,12 @@ export default function MatchBoard() {
     .filter((m) => m.game_round === room.round)
     .reduce((n, m) => chip(n + settledChips(roundBets.filter((b) => b.stage === m.stage && b.slot === m.slot))), 0)
   const bet = async (m: Match, pick: string) => {
+    if (pending) return
+    setPending({ key: m.stage + m.slot, pick })
+    sounds.chip()
     const err = await placeBet(m, pick, 1)
+    setPending(null)
     setError(err)
-    if (!err) sounds.chip()
   }
   const roundPenalties = myPenalties.filter((p) => p.game_round === room.round)
   const final = matches.find((m) => m.stage === 'F' && m.winner)
@@ -480,6 +498,7 @@ export default function MatchBoard() {
                 key={m.stage + m.slot}
                 m={m}
                 onBet={betting && usedNow < MAX_BET_PER_WINDOW ? (pick) => bet(m, pick) : undefined}
+                pending={pending ? (pending.key === m.stage + m.slot ? pending.pick : '-') : null}
               />
             ))}
           </ul>

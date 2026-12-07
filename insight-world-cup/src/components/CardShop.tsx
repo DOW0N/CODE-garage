@@ -23,7 +23,11 @@ export default function CardShop() {
   const [shared, setShared] = useState<string | null>(null)
   // 공유 상대: 다른 플레이어 + 게임마스터
   const people = room
-    ? [...players.filter((p) => p.user_id !== userId).map((p) => ({ id: p.user_id, name: p.nickname })), { id: room.gm_id, name: '게임마스터' }]
+    ? [
+        ...players.filter((p) => p.user_id !== userId).map((p) => ({ id: p.user_id, name: p.nickname })),
+        // 선수로 뛰는 게임마스터는 위 선수 목록에 이미 있다
+        ...(room.gm_id === userId || players.some((p) => p.user_id === room.gm_id) ? [] : [{ id: room.gm_id, name: '게임마스터' }]),
+      ]
     : []
   const share = async (cardId: string) => {
     const err = await shareCard(cardId, shareTo)
