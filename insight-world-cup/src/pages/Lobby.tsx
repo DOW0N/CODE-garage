@@ -71,9 +71,11 @@ export default function Lobby() {
   }
 
   const togglePublic = async () => {
-    const { error } = await supabase.rpc('gm_set_public', { p_room: room.id, p_public: !room.is_public })
+    const next = !room.is_public
+    useRoomStore.setState({ room: { ...room, is_public: next } }) // 누르는 즉시 바뀌게 (다시 읽기는 1~2초 걸린다)
+    const { error } = await supabase.rpc('gm_set_public', { p_room: room.id, p_public: next })
     setError(error?.message ?? null)
-    if (!error) void useRoomStore.getState().reload()
+    void useRoomStore.getState().reload() // 실패했으면 서버 값으로 되돌아온다
   }
 
   // 초대 링크: 누르면 방 코드가 채워진 참가 화면이 열린다. 휴대폰 공유 창(카톡 등), 안 되면 복사
