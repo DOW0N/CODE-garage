@@ -358,3 +358,5 @@
   공개 방은 방장 화면이 30초마다 gm_ping(049, room_gm_seen), 2분 넘게 없으면 목록에서 빠짐.
   📈 내 전적: 랭킹 게임 기록과 레이팅 그래프. 오래된 방: pg_cron 으로 매일 04시(KST) 하루 지난 방 삭제 (랭킹 기록은 남음).
 - 계정 관리(048): 👤 내 계정 → 로그인 방법(아이디·구글 연결 상태), 구글 계정 연결하기(linkIdentity, 이미 다른 계정 것이면 바꾸지 않고 안내), 비밀번호 바꾸기(지금 비밀번호 확인 후), 회원 탈퇴("탈퇴" 입력 → delete_my_account 로 auth.users·profiles·player_stats·game_results 즉시 삭제).
+- 배팅 시간 알림(050): 대기실 🔔 버튼 → 서비스 워커(public/sw.js) 푸시 구독 → push_subs. rooms.stage 가 pre/half 로 바뀌면 트리거가 pg_net 으로 Edge Function push(supabase/functions/push) 호출 → web-push 로 그 방 사람 기기에 알림. VAPID 열쇠는 함수가 처음 실행될 때 만들어 push_config 에 저장, 트리거 호출은 hook_secret 으로 확인. 앱을 보고 있으면 진동.
+- 운영 통계(050 dev_stats): 개발자 모드(마스터 코드)일 때 처음 화면 📊 버튼. 지금(진행·대기·알림 기기), 오늘(새 회원·방·랭킹 게임), 전체, 최근 7일.

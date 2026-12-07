@@ -58,6 +58,11 @@ export default function App() {
   // 배경음악: 배팅 시간(전반 전·하프타임)은 긴장감, 대기실·결과·시상은 신나는 음악, 처음 화면은 없음
   const musicKind = !room ? null : room.phase === 'playing' && (room.stage === 'pre' || room.stage === 'half') ? 'tense' : 'fun'
   useEffect(() => setMusic(musicKind), [musicKind])
+  // 배팅 시간이 시작되면 짧게 진동 (앱을 보고 있을 때. 안 보고 있으면 🔔 알림이 대신 알려 준다)
+  const bettingKey = room?.phase === 'playing' && (room.stage === 'pre' || room.stage === 'half') ? `${room.round}-${room.stage}` : null
+  useEffect(() => {
+    if (bettingKey) navigator.vibrate?.([200, 100, 200])
+  }, [bettingKey])
   // 3D 연출 엔진은 게임이 시작되면 미리 받아 둔다 (첫 전반 종료 때 끊기지 않게)
   useEffect(() => {
     if (playing) void import('./lib/scene3d').catch(() => {})
