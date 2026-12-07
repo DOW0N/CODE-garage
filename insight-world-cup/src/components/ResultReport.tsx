@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
 import { withNames } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
 import { chip } from '../types/bet'
@@ -23,6 +24,16 @@ function judge(body: string, winners: Map<string, string>, champion?: string, fi
 export default function ResultReport() {
   const { room, matches, myBets, myCards, myPenalties } = useRoomStore()
   const [tip, setTip] = useState<number | null>(null)
+  // 랭킹 반영 결과 (서버 043): 사람 4명 이상 게임만. 익명이면 가입 안내
+  const [ranked, setRanked] = useState<{ rating_delta: number; member: boolean } | null>(null)
+  const roomId = room?.id
+  useEffect(() => {
+    if (!roomId) return
+    void Promise.all([supabase.rpc('my_game_result', { p_room: roomId }), supabase.auth.getUser()]).then(([{ data }, { data: u }]) => {
+      const r = data?.[0] as { rating_delta: number } | undefined
+      setRanked(r ? { rating_delta: Number(r.rating_delta), member: !u.user?.is_anonymous } : null)
+    })
+  }, [roomId])
   if (!room) return null
   const settled = myBets.filter((b) => b.payout !== null)
   const hits = settled.filter((b) => (b.payout ?? 0) > 0).length
@@ -53,6 +64,13 @@ export default function ResultReport() {
   return (
     <section className="rounded-xl bg-[var(--field)] p-3 space-y-3" aria-label="내 결과 리포트">
       <h3 className="font-bold">📊 내 결과 리포트</h3>
+      {ranked && (
+        <p className="text-sm rounded-lg border border-[var(--gold)] p-1.5">
+          🏅 랭킹 반영: 레이팅 {ranked.rating_delta >= 0 ? '+' : ''}
+          {ranked.rating_delta}
+          {!ranked.member && <span className="muted"> · 처음 화면에서 가입하면 이 기록이 랭킹에 올라가요</span>}
+        </p>
+      )}
       <div className="grid grid-cols-3 gap-2 text-center">
         <div>
           <p className="text-2xl font-bold tabular-nums">{settled.length ? Math.round((hits / settled.length) * 100) : 0}%</p>
