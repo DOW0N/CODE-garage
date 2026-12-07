@@ -112,7 +112,10 @@ export default function Account({ onClose, onChange }: { onClose: () => void; on
         ) : (
           <>
             <p className="text-sm muted">
-              가입 없이도 게임할 수 있어요. 가입하면 기록이 쌓여 🏅 랭킹에 올라갑니다. 모으는 정보는 아이디와 닉네임뿐이에요.
+              가입 없이도 게임할 수 있어요. 가입하면 기록이 쌓여 🏅 랭킹에 올라갑니다. 모으는 정보는 아이디와 닉네임뿐이에요.{' '}
+              <a href="/privacy.html" target="_blank" className="underline">
+                개인정보처리방침
+              </a>
             </p>
             <div className="grid grid-cols-2 gap-2" role="tablist">
               {(['join', 'login'] as const).map((m) => (
