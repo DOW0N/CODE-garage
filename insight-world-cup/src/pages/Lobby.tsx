@@ -54,7 +54,6 @@ export default function Lobby() {
     if (error) return
     setGmName(null)
     void useRoomStore.getState().reload()
-    useRoomStore.setState({ viewAsPlayer: true })
   }
   const fill = async () => {
     const names = (botNames ?? []).map((n) => n.trim())
@@ -69,7 +68,6 @@ export default function Lobby() {
     }
     setBotNames(null)
     void useRoomStore.getState().reload() // 실시간 알림이 늦거나 안 와도 명단이 바로 보이게
-    useRoomStore.setState({ viewAsPlayer: true }) // 경기 화면은 플레이어로 (👀로 게임마스터 화면 전환)
   }
 
   // 초대 링크: 누르면 방 코드가 채워진 참가 화면이 열린다. 휴대폰 공유 창(카톡 등), 안 되면 복사
@@ -181,7 +179,7 @@ export default function Lobby() {
               </button>
             </div>
             <p className="text-xs muted">
-              {gmPlaying ? '선수에서 빠지려면 명단에서 내 이름의 ✕ 를 누르세요.' : '진행 버튼은 그대로 쓰면서 칩·배팅·예측도 함께 합니다.'}
+              {gmPlaying ? '선수에서 빠지려면 명단에서 내 이름의 ✕ 를 누르세요.' : '진행 버튼은 그대로 쓰고 칩·배팅·예측도 함께 합니다. 공정하게 상황실(숨은 전력·선수 정보)은 볼 수 없어요.'}
             </p>
           </div>
         )}
@@ -240,7 +238,7 @@ export default function Lobby() {
         {isGm && canFill && !botNames && (
           <button onClick={openNames} className="btn btn-ghost w-full">
             🤖 {botsNeeded > 0 ? `부족한 인원 채우기 (${botsNeeded}명)` : '더 채우기 (최대 10명)'}
-            <span className="block text-xs font-normal muted">게임마스터도 플레이어로 함께 합니다</span>
+            <span className="block text-xs font-normal muted">게임마스터도 선수로 함께 합니다 (상황실은 닫혀요)</span>
           </button>
         )}
         {isGm ? (
