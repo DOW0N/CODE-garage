@@ -50,7 +50,8 @@ export default function PushToggle() {
       setOn(true)
       setMsg('✅ 배팅 시간이 시작되면 알려 드릴게요.')
     } catch (e) {
-      setMsg((e as Error).message)
+      const m = (e as Error).message
+      setMsg(/permission|denied|NotAllowed/i.test(m) ? '이 브라우저에서는 알림을 켤 수 없어요. 휴대폰 설정에서 이 사이트(또는 앱) 알림을 허용했는지 확인해 주세요.' : m)
     }
     setBusy(false)
   }
