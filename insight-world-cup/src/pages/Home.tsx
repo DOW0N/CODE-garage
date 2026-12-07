@@ -17,20 +17,21 @@ export default function Home() {
     if (c) history.replaceState(history.state, '', location.pathname)
     return c && /^\d{6}$/.test(c) ? c : ''
   })
-  const [started, setStarted] = useState(!!invited)
+  // 구글 연결에서 돌아왔으면 결과 안내를 참가 화면에 보여 준다
+  const [googleMsg] = useState(() => finishGoogleRedirect())
+  const [started, setStarted] = useState(!!invited || !!googleMsg)
   useBack(started, () => {
     setStarted(false) // 뒤로가기: 참가 화면 → 포스터
     return false
   })
   const [code, setCode] = useState(invited)
   const [nickname, setNickname] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(googleMsg)
   const [busy, setBusy] = useState(false)
   // 회원 계정 (서버 043): 닉네임을 랭킹 닉네임으로 미리 채운다. 구글에서 돌아와 닉네임이 없으면 계정 창을 연다
   const [account, setAccount] = useState<MyAccount | null>(null)
   const [panel, setPanel] = useState<'account' | 'ranking' | 'history' | null>(null)
   useEffect(() => {
-    finishGoogleRedirect()
     void loadAccount().then((a) => {
       setAccount(a)
       if (a?.display_name) setNickname((n) => n || a.display_name!)
@@ -194,7 +195,7 @@ export default function Home() {
         </button>
       </section>
 
-      {error && <p className="panel !py-2 text-[var(--danger)] text-sm">{error}</p>}
+      {error && <p className={`panel !py-2 text-sm ${error.startsWith('✅') ? 'gold' : 'text-[var(--danger)]'}`}>{error}</p>}
     </div>
   )
 }

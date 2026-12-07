@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { continueWithGoogle, googleOn, ID_RULE, loadAccount, toEmail, type MyAccount } from '../lib/account'
+import { continueWithGoogle, googleOn, ID_RULE, linkGoogle, loadAccount, loginMethods, toEmail, type MyAccount } from '../lib/account'
 import { supabase } from '../lib/supabase'
 
 // 내 계정: 아이디·비밀번호 가입 / 로그인 / 구글 / 랭킹 닉네임 / 로그아웃
@@ -12,12 +12,16 @@ export default function Account({ onClose, onChange }: { onClose: () => void; on
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [google, setGoogle] = useState(false)
+  const [methods, setMethods] = useState<{ id: string | null; google: boolean } | null>(null)
+  const [newPw, setNewPw] = useState('')
+  const [bye, setBye] = useState<string | null>(null) // 탈퇴 확인 입력 (null: 닫힘)
   useEffect(() => {
     void loadAccount().then((a) => {
       setAcc(a)
       setName(a?.display_name ?? '')
     })
     void googleOn().then(setGoogle)
+    void loginMethods().then(setMethods)
   }, [])
   const refresh = async () => {
     const a = await loadAccount()
@@ -72,6 +76,30 @@ export default function Account({ onClose, onChange }: { onClose: () => void; on
       return '닉네임을 저장했습니다.'
     })
 
+  // 비밀번호 바꾸기: 지금 비밀번호로 한 번 더 확인한 뒤 바꾼다
+  const changePw = () =>
+    run(async () => {
+      if (!methods?.id) return null
+      if (newPw.length < 8) return '새 비밀번호는 8자 이상으로 정해 주세요.'
+      const { error: wrong } = await supabase.auth.signInWithPassword({ email: toEmail(methods.id), password: pw })
+      if (wrong) return '지금 비밀번호가 맞지 않습니다.'
+      const { error } = await supabase.auth.updateUser({ password: newPw })
+      if (error) return error.message
+      setPw('')
+      setNewPw('')
+      return '✅ 비밀번호를 바꿨어요.'
+    })
+
+  // 회원 탈퇴: 계정·랭킹 기록·전적을 바로 지운다 (서버 048). 지운 뒤 새 익명 계정으로 다시 시작
+  const leave = () =>
+    run(async () => {
+      const { error } = await supabase.rpc('delete_my_account')
+      if (error) return error.message
+      await supabase.auth.signOut()
+      location.reload()
+      return null
+    })
+
   const logout = async () => {
     await supabase.auth.signOut()
     location.reload() // 새 익명 계정으로 다시 시작
@@ -79,7 +107,7 @@ export default function Account({ onClose, onChange }: { onClose: () => void; on
 
   return (
     <div className="fixed inset-0 z-40 bg-black/70 flex items-end sm:items-center justify-center p-3" onClick={onClose}>
-      <div className="panel w-full max-w-md space-y-3" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="내 계정">
+      <div className="panel w-full max-w-md space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="내 계정">
         <div className="flex justify-between items-center">
           <h2 className="font-title text-2xl">👤 내 계정</h2>
           <button onClick={onClose} className="btn btn-ghost !px-3 !py-1 text-sm" aria-label="닫기">
@@ -105,9 +133,57 @@ export default function Account({ onClose, onChange }: { onClose: () => void; on
             <button disabled={busy || !name.trim()} onClick={rename} className="btn btn-gold w-full">
               닉네임 저장
             </button>
+
+            {/* 로그인 방법: 비밀번호를 잊어도 들어올 수 있게 구글을 연결해 두기 */}
+            <div className="rounded-xl border border-[var(--line)] p-2 space-y-2">
+              <p className="text-sm font-bold">🔑 로그인 방법</p>
+              <p className="text-xs muted">
+                {methods?.id && <>아이디 <b className="text-[var(--text)]">{methods.id}</b> · </>}
+                구글 {methods?.google ? '✅ 연결됨' : '연결 안 됨'}
+              </p>
+              {google && methods && !methods.google && (
+                <button disabled={busy} onClick={() => run(linkGoogle)} className="btn btn-ghost w-full text-sm">
+                  <span className="font-bold">G</span> 구글 계정 연결하기 <span className="block text-xs font-normal muted">비밀번호를 잊어도 구글로 로그인할 수 있어요</span>
+                </button>
+              )}
+              {methods?.id && (
+                <details>
+                  <summary className="text-sm cursor-pointer">비밀번호 바꾸기</summary>
+                  <div className="space-y-1.5 mt-1.5">
+                    <input className="input" type="password" autoComplete="current-password" placeholder="지금 비밀번호" value={pw} onChange={(e) => setPw(e.target.value)} />
+                    <input className="input" type="password" autoComplete="new-password" placeholder="새 비밀번호 (8자 이상)" value={newPw} onChange={(e) => setNewPw(e.target.value)} />
+                    <button disabled={busy || !pw || !newPw} onClick={changePw} className="btn btn-gold w-full text-sm">
+                      비밀번호 바꾸기
+                    </button>
+                  </div>
+                </details>
+              )}
+            </div>
+
             <button onClick={logout} className="btn btn-ghost w-full">
               로그아웃
             </button>
+            {bye === null ? (
+              <button onClick={() => setBye('')} className="text-xs muted underline w-full">
+                회원 탈퇴
+              </button>
+            ) : (
+              <div className="rounded-xl border border-[var(--danger)] p-2 space-y-1.5">
+                <p className="text-sm font-bold text-[var(--danger)]">회원 탈퇴</p>
+                <p className="text-xs">
+                  랭킹 닉네임, 랭킹 기록, 내 전적, 로그인 정보(아이디·비밀번호·구글 연결)가 <b>바로 삭제되고 되돌릴 수 없어요.</b> 계속하려면 아래에 <b>탈퇴</b>라고 적어 주세요.
+                </p>
+                <input className="input" value={bye} onChange={(e) => setBye(e.target.value)} placeholder="탈퇴" aria-label="탈퇴 확인" />
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={() => setBye(null)} className="btn btn-ghost text-sm">
+                    취소
+                  </button>
+                  <button disabled={busy || bye.trim() !== '탈퇴'} onClick={leave} className="btn text-sm disabled:opacity-40" style={{ background: 'var(--danger)', color: '#fff' }}>
+                    탈퇴하기
+                  </button>
+                </div>
+              </div>
+            )}
           </>
         ) : (
           <>
