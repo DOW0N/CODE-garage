@@ -1,4 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Account from '../components/Account'
+import Leaderboard from '../components/Leaderboard'
+import { finishGoogleRedirect, loadAccount, type MyAccount } from '../lib/account'
 import { supabase } from '../lib/supabase'
 import { useBack } from '../lib/useBack'
 import { DEV_KEY, useRoomStore } from '../store/roomStore'
@@ -21,6 +24,17 @@ export default function Home() {
   const [nickname, setNickname] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // 회원 계정 (서버 043): 닉네임을 랭킹 닉네임으로 미리 채운다. 구글에서 돌아와 닉네임이 없으면 계정 창을 연다
+  const [account, setAccount] = useState<MyAccount | null>(null)
+  const [panel, setPanel] = useState<'account' | 'ranking' | null>(null)
+  useEffect(() => {
+    finishGoogleRedirect()
+    void loadAccount().then((a) => {
+      setAccount(a)
+      if (a?.display_name) setNickname((n) => n || a.display_name!)
+      if (a?.is_member && !a.display_name) setPanel('account')
+    })
+  }, [])
   // 개발자 모드: 포스터의 축구공을 빠르게 5번 누르면 마스터 코드 입력창
   const taps = useRef<number[]>([])
   const [devOpen, setDevOpen] = useState(false)
@@ -108,6 +122,25 @@ export default function Home() {
         </h1>
         <p className="muted text-sm">정보를 모으고, 해석하고, 승리를 예측하라!</p>
       </header>
+
+      <div className="grid grid-cols-2 gap-2">
+        <button onClick={() => setPanel('account')} className="btn btn-ghost text-sm truncate">
+          👤 {account?.is_member ? (account.display_name ?? '내 계정') : '로그인 · 가입'}
+        </button>
+        <button onClick={() => setPanel('ranking')} className="btn btn-ghost text-sm">
+          🏅 전체 랭킹
+        </button>
+      </div>
+      {panel === 'account' && (
+        <Account
+          onClose={() => setPanel(null)}
+          onChange={(a) => {
+            setAccount(a)
+            if (a?.display_name) setNickname(a.display_name)
+          }}
+        />
+      )}
+      {panel === 'ranking' && <Leaderboard onClose={() => setPanel(null)} />}
 
       <section className="panel space-y-3">
         <h2 className="font-title text-xl">⚽ 플레이어로 참가</h2>
