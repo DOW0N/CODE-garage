@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Account from '../components/Account'
 import Leaderboard from '../components/Leaderboard'
+import MyHistory from '../components/MyHistory'
+import PublicRooms from '../components/PublicRooms'
 import { finishGoogleRedirect, loadAccount, type MyAccount } from '../lib/account'
 import { supabase } from '../lib/supabase'
 import { useBack } from '../lib/useBack'
@@ -26,7 +28,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false)
   // 회원 계정 (서버 043): 닉네임을 랭킹 닉네임으로 미리 채운다. 구글에서 돌아와 닉네임이 없으면 계정 창을 연다
   const [account, setAccount] = useState<MyAccount | null>(null)
-  const [panel, setPanel] = useState<'account' | 'ranking' | null>(null)
+  const [panel, setPanel] = useState<'account' | 'ranking' | 'history' | null>(null)
   useEffect(() => {
     finishGoogleRedirect()
     void loadAccount().then((a) => {
@@ -123,12 +125,15 @@ export default function Home() {
         <p className="muted text-sm">정보를 모으고, 해석하고, 승리를 예측하라!</p>
       </header>
 
-      <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => setPanel('account')} className="btn btn-ghost text-sm truncate">
+      <div className="grid grid-cols-3 gap-2">
+        <button onClick={() => setPanel('account')} className="btn btn-ghost text-sm truncate !px-2">
           👤 {account?.is_member ? (account.display_name ?? '내 계정') : '로그인 · 가입'}
         </button>
-        <button onClick={() => setPanel('ranking')} className="btn btn-ghost text-sm">
-          🏅 전체 랭킹
+        <button onClick={() => setPanel('ranking')} className="btn btn-ghost text-sm !px-2">
+          🏅 랭킹
+        </button>
+        <button onClick={() => setPanel('history')} className="btn btn-ghost text-sm !px-2">
+          📈 내 전적
         </button>
       </div>
       {panel === 'account' && (
@@ -141,6 +146,7 @@ export default function Home() {
         />
       )}
       {panel === 'ranking' && <Leaderboard onClose={() => setPanel(null)} />}
+      {panel === 'history' && <MyHistory member={!!account?.is_member} onClose={() => setPanel(null)} />}
 
       <section className="panel space-y-3">
         <h2 className="font-title text-xl">⚽ 플레이어로 참가</h2>
@@ -170,6 +176,15 @@ export default function Home() {
           참가하기
         </button>
       </section>
+
+      <PublicRooms
+        busy={busy}
+        onJoin={(c) => {
+          setCode(c)
+          if (!nickname.trim()) return setError('닉네임을 먼저 넣고 참가를 눌러 주세요. (위 "플레이어로 참가"에 방 코드를 채워 두었어요)')
+          void run(() => joinRoom(c, nickname))
+        }}
+      />
 
       <section className="panel space-y-2">
         <h2 className="font-title text-xl">🟨 게임마스터</h2>

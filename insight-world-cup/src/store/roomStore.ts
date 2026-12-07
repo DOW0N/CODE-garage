@@ -63,7 +63,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
     // 여러 번 겹쳐 읽을 때, 늦게 도착한 옛날 결과가 최신 결과를 덮어쓰지 않도록 마지막 요청만 반영한다
     const seq = ++refreshSeq
     const [{ data: room }, { data: players }, { data: chips }, { data: cards }, { data: stock }, { data: matches }, { data: bets }, { data: prediction }, { data: penalties }, { data: ranking }, { data: titles }, { data: score }] = await Promise.all([
-      supabase.from('rooms').select('id, code, gm_id, phase, round, stage, deadline, notice, paused_left, next_room, teams').eq('id', roomId).single(),
+      supabase.from('rooms').select('id, code, gm_id, phase, round, stage, deadline, notice, paused_left, next_room, teams, is_public').eq('id', roomId).single(),
       supabase.from('room_players').select('user_id, nickname').eq('room_id', roomId).order('joined_at'),
       supabase.from('player_chips').select('chips').eq('room_id', roomId).maybeSingle(),
       supabase.from('room_cards').select('card_id, body, cards(grade, title)').eq('room_id', roomId).order('acquired_at'),

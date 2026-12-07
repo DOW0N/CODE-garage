@@ -70,6 +70,12 @@ export default function Lobby() {
     void useRoomStore.getState().reload() // 실시간 알림이 늦거나 안 와도 명단이 바로 보이게
   }
 
+  const togglePublic = async () => {
+    const { error } = await supabase.rpc('gm_set_public', { p_room: room.id, p_public: !room.is_public })
+    setError(error?.message ?? null)
+    if (!error) void useRoomStore.getState().reload()
+  }
+
   // 초대 링크: 누르면 방 코드가 채워진 참가 화면이 열린다. 휴대폰 공유 창(카톡 등), 안 되면 복사
   const invite = async () => {
     const url = `${location.origin}/?code=${room.code}`
@@ -100,6 +106,15 @@ export default function Lobby() {
           🔗 초대 링크 보내기
         </button>
         {invited && <p className="text-xs gold break-all">{invited}</p>}
+        {isGm && (
+          // 공개 방: 처음 화면 "모집 중인 방" 목록에 보여서 모르는 사람도 바로 참가 (서버 047)
+          <button role="switch" aria-checked={!!room.is_public} onClick={togglePublic} className={`btn ${room.is_public ? 'btn-gold' : 'btn-ghost'} w-full`}>
+            🌐 {room.is_public ? '공개 중 · 처음 화면 목록에 보여요' : '공개 방으로 올리기'}
+            <span className="block text-xs font-normal opacity-80">
+              {room.is_public ? '누르면 비공개 (코드·초대 링크로만 참가)' : '모르는 사람도 "모집 중인 방"에서 바로 참가해요'}
+            </span>
+          </button>
+        )}
       </section>
 
       <section className="panel space-y-2">
