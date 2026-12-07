@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Chat from '../components/Chat'
 import Chip from '../components/Chip'
 import Rules from '../components/Rules'
@@ -21,6 +21,15 @@ export default function Lobby() {
   const [invited, setInvited] = useState<string | null>(null) // 초대 링크 안내 문구
   const [total, setTotal] = useState(MIN_PLAYERS) // 🤖로 채울 총인원 (6~10, 서버 045)
   const [gmName, setGmName] = useState<string | null>(null) // 게임마스터 선수 닉네임 입력 (null: 아직 안 고침)
+  // 공개 방이면 30초마다 "방장 아직 있어요" 신호. 2분 넘게 없으면 모집 목록에서 빠진다 (서버 049)
+  const pingRoom = room && room.is_public && room.gm_id === userId ? room.id : null
+  useEffect(() => {
+    if (!pingRoom) return
+    const ping = () => void supabase.rpc('gm_ping', { p_room: pingRoom })
+    ping()
+    const t = setInterval(ping, 30000)
+    return () => clearInterval(t)
+  }, [pingRoom])
   if (!room) return null
   const isGm = room.gm_id === userId // 대기실은 화면 전환과 상관없이 게임마스터가 킥오프한다
   // 🤖 인원 채우기: 게임마스터도 플레이어로 들어가고, 고른 총인원(6~10명)이 될 때까지 🤖 (서버 045)
