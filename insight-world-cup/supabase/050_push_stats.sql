@@ -60,6 +60,8 @@ language sql stable security definer set search_path = public as $$
     and not exists (select 1 from room_bots b where b.room_id = r.id and b.user_id = p.user_id);
 $$;
 revoke execute on function push_targets(uuid) from public, anon, authenticated;
+grant select, update on table push_config to service_role; -- 알림 서버만 (051 과 같음)
+grant select, delete on table push_subs to service_role;
 grant execute on function push_targets(uuid) to service_role; -- Edge Function(secret 키)만
 
 -- 배팅 시간이 시작되면 함수 호출. 실패해도 게임 진행은 절대 막지 않는다
