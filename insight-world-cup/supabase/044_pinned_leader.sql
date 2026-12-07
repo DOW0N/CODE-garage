@@ -2,6 +2,7 @@
 --   profiles.pinned = true 인 계정은 전체 랭킹 맨 위에 보이고, 표시 점수는 늘 다른 사람보다 앞선다
 --   (레이팅 = 2위 최고 레이팅 + 150, 총점 = 최고 총점 × 1.2 + 100, 평균 순위 1위, 게임·우승 수도 최고 + 10).
 --   표시만 바꾸고 실제 기록(player_stats)은 건드리지 않아서, 다른 사람의 레이팅 계산에는 영향이 없다.
+-- 고정 계정은 이름 앞에 👑 를 붙여 운영자 지정임을 알린다.
 -- 지정: 랭킹 닉네임 NOSTRADAMUS 계정. 닉네임을 바꿔도 같은 계정이면 고정은 유지된다.
 -- Supabase 대시보드 → SQL Editor → 새 쿼리(+)에 전체를 붙여 넣고 Run 한다. 다시 실행해도 된다.
 
@@ -36,7 +37,8 @@ language sql stable security definer set search_path = public as $$
     select *, rank() over (order by total_score desc) + rank() over (order by avg_rank) + rank() over (order by rating desc) as pts
     from shown
   )
-  select rank() over (order by not pinned, pts, rating desc), display_name, round(rating, 1), round(avg_rank, 2),
+  select rank() over (order by not pinned, pts, rating desc),
+         case when pinned then '👑 ' || display_name else display_name end, round(rating, 1), round(avg_rank, 2),
          round(total_score, 1), games, wins, user_id = auth.uid()
   from r order by 1, 2 limit least(greatest(p_limit, 1), 200);
 $$;
