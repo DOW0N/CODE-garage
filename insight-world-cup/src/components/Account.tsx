@@ -22,6 +22,7 @@ export default function Account({ onClose, onChange }: { onClose: () => void; on
   const refresh = async () => {
     const a = await loadAccount()
     setAcc(a)
+    setName(a?.display_name ?? '')
     onChange(a)
   }
   const run = async (f: () => Promise<string | null>) => {
