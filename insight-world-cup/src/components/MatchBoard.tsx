@@ -201,7 +201,7 @@ function MatchRow({ m, onBet }: { m: Match; onBet?: (pick: string) => void }) {
 
 // 경기 화면: 라운드, 배팅 남은 시간, 이번 라운드 경기, 지난 결과, 대회가 끝나면 최종 순위
 export default function MatchBoard() {
-  const { userId, room, matches, myBets, myChips, myPenalties, myScore, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom, viewAsPlayer } =
+  const { userId, room, matches, myBets, myChips, myPenalties, myScore, ranking, titles, placeBet, advance, gmNotice, gmPause, gmRematch, goToRoom, players } =
     useRoomStore()
   // 시상대 1·2·3번째 자리의 순위: 공동 2위가 있으면 그다음 순위(4위)가 세 번째 자리에 선다
   const podium = [...new Set(ranking.map((x) => x.rank))].sort((a, b) => a - b).slice(0, 3)
@@ -268,7 +268,8 @@ export default function MatchBoard() {
   }, [timed, paused, left, now, advance])
 
   if (!room) return null
-  const isGm = room.gm_id === userId && !viewAsPlayer
+  const runner = room.gm_id === userId // 진행 도구(바로 진행·일시정지·공지·다시 하기)는 선수로 뛰어도 쓴다
+  const isGm = runner && !players.some((p) => p.user_id === userId) // 게임마스터 전용 화면 (선수로 뛰면 선수 화면)
   const current = matches.filter((m) => m.game_round === room.round)
   const past = matches.filter((m) => room.stage === 'done' || m.game_round < room.round).reverse()
   const betting = (room.stage === 'pre' || room.stage === 'half') && !isGm && left > 0
@@ -376,7 +377,7 @@ export default function MatchBoard() {
               🔁 같은 멤버로 새 게임 입장하기
             </button>
           ) : (
-            isGm && (
+            runner && (
               <button onClick={async () => setError(await gmRematch())} className="btn btn-gold w-full">
                 🔁 같은 멤버로 다시 하기
               </button>
@@ -494,7 +495,7 @@ export default function MatchBoard() {
               {p.reason} −{p.amount}칩
             </p>
           ))}
-          {isGm && (
+          {runner && (
             <div className="rounded-xl border border-dashed border-[var(--gold)] p-2 space-y-2">
               <p className="text-xs gold font-bold">🟨 게임마스터 도구</p>
               <div className="grid grid-cols-2 gap-2">

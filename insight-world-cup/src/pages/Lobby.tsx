@@ -19,11 +19,17 @@ export default function Lobby() {
   const [botNames, setBotNames] = useState<string[] | null>(null)
   const [botLevel, setBotLevel] = useState(2) // 1 쉬움 · 2 보통 · 3 어려움 (서버 035)
   const [invited, setInvited] = useState<string | null>(null) // 초대 링크 안내 문구
+  const [total, setTotal] = useState(MIN_PLAYERS) // 🤖로 채울 총인원 (6~10, 서버 045)
+  const [gmName, setGmName] = useState<string | null>(null) // 게임마스터 선수 닉네임 입력 (null: 아직 안 고침)
   if (!room) return null
   const isGm = room.gm_id === userId // 대기실은 화면 전환과 상관없이 게임마스터가 킥오프한다
-  // 🤖 부족한 인원 채우기: 게임마스터도 플레이어로 들어가고, 6명이 될 때까지만 🤖 (서버 033)
+  // 🤖 인원 채우기: 게임마스터도 플레이어로 들어가고, 고른 총인원(6~10명)이 될 때까지 🤖 (서버 045)
   const gmPlaying = players.some((p) => p.user_id === userId)
-  const botsNeeded = MIN_PLAYERS - players.length - (gmPlaying ? 0 : 1)
+  const myNickname = players.find((p) => p.user_id === userId)?.nickname ?? ''
+  const minTotal = Math.max(MIN_PLAYERS, players.length + (gmPlaying ? 0 : 1))
+  const target = Math.max(total, minTotal)
+  const botsNeeded = target - players.length - (gmPlaying ? 0 : 1)
+  const canFill = players.length + (gmPlaying ? 0 : 1) < MAX_PLAYERS
   const openNames = () => {
     let saved: string[] = []
     try {
@@ -32,11 +38,26 @@ export default function Lobby() {
     } catch {
       /* 저장된 이름이 없으면 빈칸 */
     }
-    setBotNames(Array.from({ length: botsNeeded }, (_, i) => saved[i] ?? ''))
+    setBotNames(Array.from({ length: Math.max(botsNeeded, 1) }, (_, i) => saved[i] ?? ''))
+    if (botsNeeded < 1) setTotal(minTotal + 1)
+  }
+  // 총인원을 바꾸면 🤖 이름 칸 수도 맞춘다
+  const pickTotal = (t: number) => {
+    setTotal(t)
+    const need = t - players.length - (gmPlaying ? 0 : 1)
+    if (botNames) setBotNames(Array.from({ length: need }, (_, i) => botNames[i] ?? ''))
+  }
+  // 게임마스터도 선수로 참가 / 선수 닉네임 바꾸기 (대기실에서만)
+  const gmJoin = async () => {
+    const { error } = await supabase.rpc('gm_join', { p_room: room.id, p_nickname: gmName ?? myNickname })
+    setError(error?.message ?? null)
+    if (error) return
+    setGmName(null)
+    void useRoomStore.getState().reload()
   }
   const fill = async () => {
     const names = (botNames ?? []).map((n) => n.trim())
-    const { error } = await supabase.rpc('gm_fill', { p_room: room.id, p_names: names, p_level: botLevel })
+    const { error } = await supabase.rpc('gm_fill', { p_room: room.id, p_names: names, p_level: botLevel, p_total: target })
     setError(error?.message ?? null)
     if (error) return
     try {
@@ -47,7 +68,6 @@ export default function Lobby() {
     }
     setBotNames(null)
     void useRoomStore.getState().reload() // 실시간 알림이 늦거나 안 와도 명단이 바로 보이게
-    useRoomStore.setState({ viewAsPlayer: true }) // 경기 화면은 플레이어로 (👀로 게임마스터 화면 전환)
   }
 
   // 초대 링크: 누르면 방 코드가 채워진 참가 화면이 열린다. 휴대폰 공유 창(카톡 등), 안 되면 복사
@@ -139,8 +159,47 @@ export default function Lobby() {
             ))}
           </div>
         )}
-        {isGm && botsNeeded > 0 && botNames && (
+        {isGm && (
+          <div className="rounded-xl border border-dashed border-[var(--gold)] p-2 space-y-1.5">
+            <p className="text-sm font-bold">🎮 {gmPlaying ? '내 선수 닉네임' : '게임마스터도 선수로 참가'}</p>
+            <div className="flex gap-2">
+              <input
+                className="input flex-1 min-w-0"
+                maxLength={12}
+                placeholder="경기장에서 쓸 이름"
+                value={gmName ?? myNickname}
+                onChange={(e) => setGmName(e.target.value)}
+              />
+              <button
+                disabled={!(gmName ?? myNickname).trim() || (gmPlaying && (gmName ?? myNickname) === myNickname)}
+                onClick={gmJoin}
+                className="btn btn-gold shrink-0 !px-3 text-sm"
+              >
+                {gmPlaying ? '바꾸기' : '참가'}
+              </button>
+            </div>
+            <p className="text-xs muted">
+              {gmPlaying ? '선수에서 빠지려면 명단에서 내 이름의 ✕ 를 누르세요.' : '진행 버튼은 그대로 쓰고 칩·배팅·예측도 함께 합니다. 공정하게 상황실(숨은 전력·선수 정보)은 볼 수 없어요.'}
+            </p>
+          </div>
+        )}
+        {isGm && canFill && botNames && (
           <div className="space-y-1">
+            <p className="text-sm font-bold">총인원</p>
+            <div role="radiogroup" aria-label="총인원" className="grid grid-cols-5 gap-1.5">
+              {[6, 7, 8, 9, 10].map((t) => (
+                <button
+                  key={t}
+                  role="radio"
+                  aria-checked={target === t}
+                  disabled={t < minTotal}
+                  onClick={() => pickTotal(t)}
+                  className={`btn ${target === t ? 'btn-gold' : 'btn-ghost'} !py-1.5 !px-0 text-sm`}
+                >
+                  {t}명
+                </button>
+              ))}
+            </div>
             <div role="radiogroup" aria-label="🤖 난이도" className="grid grid-cols-3 gap-2">
               {(['쉬움', '보통', '어려움'] as const).map((label, i) => (
                 <button
@@ -170,16 +229,16 @@ export default function Lobby() {
               <button onClick={() => setBotNames(null)} className="btn btn-ghost">
                 취소
               </button>
-              <button onClick={fill} className="btn btn-gold">
-                🤖 {botNames.length}명 채우기
+              <button onClick={fill} disabled={botsNeeded < 1} className="btn btn-gold">
+                🤖 {botsNeeded}명 채우기
               </button>
             </div>
           </div>
         )}
-        {isGm && botsNeeded > 0 && !botNames && (
+        {isGm && canFill && !botNames && (
           <button onClick={openNames} className="btn btn-ghost w-full">
-            🤖 부족한 인원 채우기 ({botsNeeded}명)
-            <span className="block text-xs font-normal muted">게임마스터도 플레이어로 함께 합니다</span>
+            🤖 {botsNeeded > 0 ? `부족한 인원 채우기 (${botsNeeded}명)` : '더 채우기 (최대 10명)'}
+            <span className="block text-xs font-normal muted">게임마스터도 선수로 함께 합니다 (상황실은 닫혀요)</span>
           </button>
         )}
         {isGm ? (

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Bracket from './components/Bracket'
 import CardShop from './components/CardShop'
 import Chat from './components/Chat'
@@ -9,6 +9,8 @@ import ScoreCard from './components/ScoreCard'
 import Intro from './components/Intro'
 import GmPlayers from './components/GmPlayers'
 import GmIntel from './components/GmIntel'
+import GmChips from './components/GmChips'
+import { supabase } from './lib/supabase'
 import Rules from './components/Rules'
 import ThemeToggle from './components/ThemeToggle'
 import { isMuted, setMuted, setMusic } from './lib/sound'
@@ -17,7 +19,7 @@ import { useBack } from './lib/useBack'
 import DevPanel from './components/DevPanel'
 import Home from './pages/Home'
 import Lobby from './pages/Lobby'
-import { useRoomStore } from './store/roomStore'
+import { DEV_KEY, useRoomStore } from './store/roomStore'
 
 // 하단 탭: 포스터 아래 다섯 요소 (정보 수집 · 정보 거래 · 배팅 · 심리전 · 최종 승리)
 type Tab = 'match' | 'bracket' | 'intel' | 'predict' | 'control' | 'chat'
@@ -31,7 +33,7 @@ const TABS: [Tab, string, string][] = [
 ]
 
 export default function App() {
-  const { userId, room, players, messages, chatToast, init, viewAsPlayer, leaveRoom } = useRoomStore()
+  const { userId, room, players, messages, chatToast, init, leaveRoom, isDev } = useRoomStore()
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>('match')
@@ -59,12 +61,42 @@ export default function App() {
   useEffect(() => {
     if (playing) void import('./lib/scene3d').catch(() => {})
   }, [playing])
-  const isGm = room?.gm_id === userId && !viewAsPlayer
-  // 게임마스터가 플레이어로도 참가했으면 (🤖 인원 채우기) 화면을 바꿔 볼 수 있다
-  const gmPlays = room?.gm_id === userId && players.some((p) => p.user_id === userId)
+  // 게임마스터가 선수로 뛰면 선수 화면 (진행 도구는 경기 탭에 그대로). 상황실은 잠기고, 서버 045도 막는다.
+  // 잠긴 상황실 탭을 길게 누르거나 5번 연속 누르면 마스터 코드 → 게임 중에도 열린다 (서버 046, 그 방은 랭킹 제외)
+  const gmHere = room?.gm_id === userId
+  const gmPlaying = gmHere && players.some((p) => p.user_id === userId)
+  const isGm = gmHere && !gmPlaying
+  const controlOpen = isGm || (gmPlaying && isDev)
+  const [codeOpen, setCodeOpen] = useState(false)
+  const [code, setCode] = useState('')
+  const [codeMsg, setCodeMsg] = useState<string | null>(null)
+  const taps = useRef<number[]>([])
+  const press = useRef<number | undefined>(undefined)
+  const askCode = () => {
+    setCodeMsg(null)
+    setCodeOpen(true)
+  }
+  const tapControl = () => {
+    const now = Date.now()
+    taps.current = [...taps.current.filter((t) => now - t < 3000), now]
+    if (taps.current.length >= 5) {
+      taps.current = []
+      askCode()
+    }
+  }
+  const unlock = async () => {
+    const { data, error } = await supabase.rpc('dev_unlock', { p_code: code })
+    setCode('') // 코드는 화면에 남기지 않는다
+    if (error) return setCodeMsg(error.message)
+    if (!data) return setCodeMsg('코드가 맞지 않습니다.')
+    sessionStorage.setItem(DEV_KEY, '1')
+    useRoomStore.setState({ isDev: true })
+    setCodeOpen(false)
+    setTab('control')
+  }
   // 게임마스터와 대회 종료 후에는 정보·예측 탭이 필요 없다
   const tabs = TABS.filter(
-    ([t]) => !((isGm || room?.stage === 'done') && (t === 'intel' || t === 'predict')) && (t !== 'control' || isGm),
+    ([t]) => !((isGm || room?.stage === 'done') && (t === 'intel' || t === 'predict')) && (t !== 'control' || gmHere),
   )
   // 대회가 끝나 정보·예측 탭이 사라지면 경기 탭으로
   const active = tabs.some(([t]) => t === tab) ? tab : 'match'
@@ -107,15 +139,6 @@ export default function App() {
           >
             {muted ? '🔇' : '🔊'}
           </button>
-          {gmPlays && playing && (
-            <button
-              onClick={() => useRoomStore.setState({ viewAsPlayer: !viewAsPlayer })}
-              className="btn btn-ghost !px-3 !py-1.5 text-sm"
-              aria-label={viewAsPlayer ? '게임마스터 화면으로' : '플레이어 화면으로'}
-            >
-              {viewAsPlayer ? '🎛️ GM' : '⚽ 선수'}
-            </button>
-          )}
         </div>
       )}
       {showRules && <Rules onClose={() => setShowRules(false)} />}
@@ -153,12 +176,16 @@ export default function App() {
               <PredictionPanel key={room.round} />
             </>
           )}
-          {active === 'control' && (
-            <>
-              <GmPlayers />
-              <GmIntel />
-            </>
-          )}
+          {active === 'control' &&
+            (controlOpen ? (
+              <>
+                {isDev && <GmChips />}
+                <GmPlayers />
+                <GmIntel />
+              </>
+            ) : (
+              <p className="panel text-center muted text-sm">🔒 선수로 뛰는 동안 상황실은 잠겨 있어요.</p>
+            ))}
           {active === 'chat' && <Chat />}
         </div>
       )}
@@ -181,6 +208,30 @@ export default function App() {
           <p className="mt-2 text-xs opacity-70">눌러서 채팅 열기</p>
         </button>
       )}
+      {codeOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" role="dialog" aria-label="상황실 마스터 코드">
+          <form
+            className="cctv w-full max-w-xs space-y-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void unlock()
+            }}
+          >
+            <p className="font-bold">🛠 상황실 마스터 코드</p>
+            <input type="password" autoFocus className="input" value={code} onChange={(e) => setCode(e.target.value)} />
+            <p className="text-xs opacity-80">열면 이 방은 전체 랭킹에 반영되지 않아요.</p>
+            {codeMsg && <p className="cctv-red">{codeMsg}</p>}
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setCodeOpen(false)} className="cctv-btn flex-1">
+                취소
+              </button>
+              <button disabled={!code} className="cctv-btn flex-1">
+                열기
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
       {playing && (
         <nav
           className="fixed bottom-0 inset-x-0 z-30 border-t border-[var(--panel-line)] bg-[var(--panel)] backdrop-blur pb-[env(safe-area-inset-bottom)]"
@@ -190,7 +241,13 @@ export default function App() {
             {tabs.map(([t, icon, label]) => (
               <button
                 key={t}
-                onClick={() => setTab(t)}
+                onClick={() => (t === 'control' && !controlOpen ? tapControl() : setTab(t))}
+                onPointerDown={() => {
+                  if (t === 'control' && !controlOpen) press.current = window.setTimeout(askCode, 700)
+                }}
+                onPointerUp={() => clearTimeout(press.current)}
+                onPointerLeave={() => clearTimeout(press.current)}
+                onContextMenu={(e) => t === 'control' && e.preventDefault()}
                 className={`flex-1 py-2 flex flex-col items-center text-xs font-bold relative transition ${active === t ? 'gold' : 'muted opacity-75'}`}
                 aria-current={active === t ? 'page' : undefined}
               >
@@ -199,7 +256,7 @@ export default function App() {
                 <span
                   className={`leading-none rounded-full transition-transform ${active === t ? 'text-2xl scale-110 bg-[var(--gold)]/20 px-2.5 py-1 -mt-1' : 'text-xl'}`}
                 >
-                  {icon}
+                  {t === 'control' && !controlOpen ? '🔒' : icon}
                 </span>
                 {label}
                 {t === 'chat' && unread > 0 && active !== 'chat' && (
