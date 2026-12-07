@@ -25,7 +25,8 @@ export default function Lobby() {
   const pingRoom = room && room.is_public && room.gm_id === userId ? room.id : null
   useEffect(() => {
     if (!pingRoom) return
-    const ping = () => void supabase.rpc('gm_ping', { p_room: pingRoom })
+    // rpc 는 then 을 불러야 실제로 보낸다 (그냥 버리면 요청이 안 나간다)
+    const ping = () => void supabase.rpc('gm_ping', { p_room: pingRoom }).then(() => {})
     ping()
     const t = setInterval(ping, 30000)
     return () => clearInterval(t)
