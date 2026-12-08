@@ -246,7 +246,7 @@ begin
   end if;
   select case min(stage) filter (where stage not in ('3P', 'F')) when 'R32' then '32강' when 'R16' then '16강' when 'QF' then '8강'
                          when 'SF' then '4강' end into sname from calc_m;
-  update calc_m set lbl = case stage when '3P' then '3위전' when 'F' then '결승' else sname || ' ' || slot || '경기' end;
+  update calc_m set lbl = case stage when '3P' then '3위전' when 'F' then '결승' else sname || ' ' || slot || '경기' end where true;
 
   -- 대륙별 합: 그 대륙 팀이 2경기 이상에 나오는 대륙만
   select c into v_cont from (
