@@ -53,6 +53,12 @@ export default function ResultReport() {
   const penOf = rounds.map((r) => chip(myPenalties.filter((p) => p.game_round === r).reduce((n, p) => n + Math.abs(p.amount), 0)))
   const net = rounds.map((_, i) => chip(betNet[i] - penOf[i]))
   const penTotal = chip(penOf.reduce((n, v) => n + v, 0))
+  // 감점 이유별 합계 (예: 배팅 불참 (전반 전) ×9 −9). 서버 reason 글을 그대로 쓴다
+  const penBy = new Map<string, { n: number; sum: number }>()
+  for (const p of myPenalties) {
+    const k = penBy.get(p.reason) ?? { n: 0, sum: 0 }
+    penBy.set(p.reason, { n: k.n + 1, sum: chip(k.sum + Math.abs(p.amount)) })
+  }
   const sign = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v)}`
   const max = Math.max(1, ...net.map(Math.abs))
   const W = 300
@@ -131,6 +137,29 @@ export default function ResultReport() {
               </span>
             ))}
           </div>
+          {/* 막대를 누르지 않아도 감점이 있었던 라운드와 이유가 보이게 */}
+          {penTotal > 0 && (
+            <>
+              <div className="flex text-[10px] text-[var(--danger)] tabular-nums" aria-hidden="true">
+                {penOf.map((v, i) => (
+                  <span key={i} className="flex-1 text-center">
+                    {v > 0 ? `−${v}` : ''}
+                  </span>
+                ))}
+              </div>
+              <ul className="mt-1 text-xs space-y-0.5">
+                {[...penBy].map(([reason, { n, sum }]) => (
+                  <li key={reason} className="flex justify-between">
+                    <span className="muted">
+                      ⚠️ {reason}
+                      {n > 1 ? ` ×${n}` : ''}
+                    </span>
+                    <span className="text-[var(--danger)] tabular-nums">−{sum}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
 

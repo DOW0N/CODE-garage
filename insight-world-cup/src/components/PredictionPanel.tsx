@@ -12,6 +12,7 @@ export default function PredictionPanel() {
   const [pickedThird, setThird] = useState(myPrediction?.third ?? '')
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  const [busy, setBusy] = useState(false) // 서버 응답이 늦어도 눌렀다는 걸 보여 준다
   if (!room) return null
 
   const short = roundOffset(room) > 0 // 16강 버전
@@ -31,7 +32,9 @@ export default function PredictionPanel() {
     : 0
 
   const save = async () => {
+    setBusy(true)
     const err = await setPrediction(champion, third)
+    setBusy(false)
     setError(err)
     setSaved(!err)
   }
@@ -76,8 +79,8 @@ export default function PredictionPanel() {
             🥉 3위
             {select(third, setThird)}
           </label>
-          <button disabled={!champion || !third || champion === third || cost > myChips} onClick={save} className="btn btn-gold w-full">
-            {myPrediction ? '예측 바꾸기' : '예측 저장'}
+          <button disabled={busy || !champion || !third || champion === third || cost > myChips} onClick={save} className="btn btn-gold w-full">
+            {busy ? '저장 중...' : myPrediction ? '예측 바꾸기' : '예측 저장'}
             {cost > 0 && ` (−${cost}칩)`}
           </button>
           {champion && champion === third && <p className="text-sm text-[var(--danger)]">우승국과 3위는 서로 달라야 합니다.</p>}
