@@ -82,6 +82,10 @@ function MatchRow({ m, onBet, pending }: { m: Match; onBet?: (pick: string) => v
   const settled = matchBets.length > 0 && matchBets[0].payout !== null
   const done = m.ft_home !== null
   const score = done ? `${m.ft_home} : ${m.ft_away}` : m.h1_home !== null ? `${m.h1_home} : ${m.h1_away}` : 'vs'
+  // 핸디캡 (056): 인기 팀(fav)이 hcap골 차 이상으로 이겨야 fav 배팅 적중, 아니면 상대(dog) 배팅 적중
+  const fav = m.hcap > 0 ? m.hcap_team : null
+  const dog = fav === m.home ? m.away : m.home
+  const covered = fav && done ? (fav === m.home ? m.ft_home! - m.ft_away! : m.ft_away! - m.ft_home!) >= m.hcap : null
   return (
     <li className="rounded-xl border border-[var(--line)] bg-[var(--field)] p-2.5">
       <div className="text-xs muted flex justify-between">
@@ -128,6 +132,17 @@ function MatchRow({ m, onBet, pending }: { m: Match; onBet?: (pick: string) => v
           <span className="muted">하프타임 배당</span>
           <span>{Number(m.half_away_odds)}배</span>
         </div>
+      )}
+      {fav && (
+        <p className="mt-1 text-center text-xs rounded-md border border-[var(--line)] px-1.5 py-1">
+          ⚖️ 핸디캡 {m.hcap}골: <b>{COUNTRIES[fav].name}</b>에 걸면 {m.hcap}골 차 이상으로 이겨야 적중, 그 밖에는 <b>{COUNTRIES[dog].name}</b> 배팅이 적중
+          {covered !== null && (
+            <>
+              {' '}
+              → 결과: <b className="gold">{COUNTRIES[covered ? fav : dog].name}</b> 배팅 적중
+            </>
+          )}
+        </p>
       )}
       {odds && open && (
         <div className="mt-1" aria-label={`걸린 칩 ${COUNTRIES[m.home].name} ${hc}칩, ${COUNTRIES[m.away].name} ${ac}칩`}>
