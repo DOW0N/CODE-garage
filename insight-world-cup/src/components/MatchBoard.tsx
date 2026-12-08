@@ -59,7 +59,7 @@ function goalLog(m: Match) {
 function MatchRow({ m, onBet, pending }: { m: Match; onBet?: (pick: string) => void; pending?: string | null }) {
   const info = useRoomStore((x) => x.countryInfo)
   const [open, setOpen] = useState(false) // 대륙·감독·걸린 칩 비율·골 기록은 눌러야 펼친다
-  // 최종 배당이 나오면 최종, 아니면 하프타임 배당. 전반 전에는 비공개
+  // 경기가 끝나면 전반 전 배당(+ 하프타임 배당 한 줄 더), 하프타임에는 하프타임 배당. 전반 전에는 비공개 (052)
   const final = m.final_home_odds !== null
   const odds = final
     ? { home: m.final_home_odds, away: m.final_away_odds }
@@ -114,13 +114,21 @@ function MatchRow({ m, onBet, pending }: { m: Match; onBet?: (pick: string) => v
         {odds ? (
           <>
             <span>{Number(odds.home)}배</span>
-            <span className="text-xs muted self-center">{final ? '최종 배당' : '하프타임 배당'}</span>
+            <span className="text-xs muted self-center">{final ? '전반 전 배당' : '하프타임 배당'}</span>
             <span>{Number(odds.away)}배</span>
           </>
         ) : (
           <span className="w-full text-center muted font-normal text-xs">🔒 배당 비공개 (하프타임에 공개)</span>
         )}
       </div>
+      {/* 하프타임 배팅은 하프타임 배당으로 정산되므로 경기가 끝나도 같이 보여 준다 (결승은 하프타임 배팅 없음) */}
+      {final && m.stage !== 'F' && m.half_home_odds !== null && (
+        <div className="flex justify-between text-xs gold opacity-80">
+          <span>{Number(m.half_home_odds)}배</span>
+          <span className="muted">하프타임 배당</span>
+          <span>{Number(m.half_away_odds)}배</span>
+        </div>
+      )}
       {odds && open && (
         <div className="mt-1" aria-label={`걸린 칩 ${COUNTRIES[m.home].name} ${hc}칩, ${COUNTRIES[m.away].name} ${ac}칩`}>
           {hc + ac > 0 ? (
@@ -140,7 +148,7 @@ function MatchRow({ m, onBet, pending }: { m: Match; onBet?: (pick: string) => v
               </div>
             </>
           ) : (
-            <p className="text-[11px] muted text-center">아직 걸린 칩이 없어 양쪽 2배</p>
+            <p className="text-[11px] muted text-center">아직 걸린 칩이 없어 인기 기본 배당 그대로</p>
           )}
         </div>
       )}
@@ -489,7 +497,7 @@ export default function MatchBoard() {
                   <Chip size={16} />
                 </span>
               ))}
-              <span className="muted font-normal text-xs">(배당은 후반 종료 후 확정)</span>
+              <span className="muted font-normal text-xs">{room.stage === 'half' ? '(지금 보이는 하프타임 배당으로 정산)' : '(전반 전 배당은 경기 끝나고 공개)'}</span>
             </p>
           )}
           <ul className="space-y-2">

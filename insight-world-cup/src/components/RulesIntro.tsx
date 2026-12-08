@@ -19,7 +19,7 @@ export default function RulesIntro({ roomId, short }: { roomId: string; short: b
   const lines = [
     `${short ? '16강' : '32강'} 월드컵 개막! ⚽ ${short ? 6 : 10}라운드 동안 승부를 펼쳐. 규칙을 짧게 알려 줄게!`,
     `🏆 우승국과 🥉 3위를 예측해! ${short ? '8강 하프타임까지' : '16강 시작 전까지'} 무료로 바꿀 수 있어. 안 하면 −${NO_PREDICTION_PENALTY}칩!`,
-    '👟 라운드마다 전반 전·하프타임에 이길 것 같은 팀에 칩을 걸어. 한 번에 최대 3칩!',
+    '👟 라운드마다 전반 전·하프타임에 이길 것 같은 팀에 칩을 걸어. 한 번에 최대 5칩!',
     `🔍 정보 카드(S ${CARD_PRICES.S}·A ${CARD_PRICES.A}·B ${CARD_PRICES.B}칩)로 숨은 실력을 읽어 봐. 카드에 쓴 칩은 점수에서 손해가 아니야!`,
     `💰 최종 점수 = 우승국 ${PREDICTION_POINTS.champion}점 + 3위 ${PREDICTION_POINTS.third}점 + 남은 칩 + 카드에 쓴 칩. 1등을 노려 봐!`,
   ]

@@ -1,5 +1,5 @@
-// 서버(supabase/009_bets.sql)에도 같은 규칙이 있다. 바꿀 때는 둘 다 바꾼다.
-export const MAX_BET_PER_WINDOW = 3 // 배팅 기회(전반 전, 하프타임)마다 최대 칩
+// 서버(supabase/052_name_odds.sql)에도 같은 규칙이 있다. 바꿀 때는 둘 다 바꾼다.
+export const MAX_BET_PER_WINDOW = 5 // 배팅 기회(전반 전, 하프타임)마다 최대 칩
 
 export interface Bet {
   id: number
