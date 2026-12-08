@@ -70,7 +70,7 @@ export const useRoomStore = create<RoomState>((set, get) => {
       supabase.rpc('card_stock', { p_room: roomId }),
       supabase
         .from('matches')
-        .select('stage, slot, game_round, home, away, h1_home, h1_away, ft_home, ft_away, late_goal, winner, half_home_odds, half_away_odds, final_home_odds, final_away_odds, upset, half_home_chips, half_away_chips, final_home_chips, final_away_chips, half_event, half_event_team')
+        .select('stage, slot, game_round, home, away, h1_home, h1_away, ft_home, ft_away, late_goal, winner, half_home_odds, half_away_odds, final_home_odds, final_away_odds, upset, half_home_chips, half_away_chips, final_home_chips, final_away_chips, half_event, half_event_team, hcap, hcap_team')
         .eq('room_id', roomId)
         .order('game_round')
         .order('slot'),

@@ -26,6 +26,9 @@ export interface Match {
   ft_away: number | null
   late_goal: boolean // 후반 추가시간 결승골로 끝났는지
   winner: string | null
+  // 핸디캡 (056): hcap_team(인기 팀)이 hcap골 차 이상으로 이겨야 그 팀 배팅이 맞는다. 0이면 핸디캡 없음
+  hcap: number
+  hcap_team: string | null
   // 배당 (승패와 무관, 사람들이 어디에 걸었는지로만 정해진다)
   half_home_odds: number | null // 하프타임에 공개: 인기 + 전반 스코어·사건 + 전반 전 배팅 쏠림. 하프타임 배팅은 이 배당으로 정산 (052)
   half_away_odds: number | null
