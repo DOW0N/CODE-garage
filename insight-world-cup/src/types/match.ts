@@ -27,9 +27,9 @@ export interface Match {
   late_goal: boolean // 후반 추가시간 결승골로 끝났는지
   winner: string | null
   // 배당 (승패와 무관, 사람들이 어디에 걸었는지로만 정해진다)
-  half_home_odds: number | null // 하프타임에 공개: 전반 전 배팅 누적
+  half_home_odds: number | null // 하프타임에 공개: 인기 + 전반 스코어·사건 + 전반 전 배팅 쏠림. 하프타임 배팅은 이 배당으로 정산 (052)
   half_away_odds: number | null
-  final_home_odds: number | null // 후반 종료 후 최종: 전체 배팅 누적, 이 배당으로 정산
+  final_home_odds: number | null // 경기 끝나고 공개하는 전반 전 배당: 인기 + 전반 전 배팅 쏠림. 전반 전 배팅은 이 배당으로 정산 (052)
   final_away_odds: number | null
   // 배당을 정한 순간 팀별로 걸린 칩 (배당 옆 비율 막대용)
   half_home_chips: number | null
