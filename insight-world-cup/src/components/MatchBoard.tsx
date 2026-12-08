@@ -15,7 +15,8 @@ import { LAST_ROUND, STAGE_NAMES, roundOffset, type Match } from '../types/match
 
 const CONTINENT_ICON: Record<string, string> = { 유럽: '🌍', 아프리카: '🌍', 아시아: '🌏', 남미: '🌎', 북중미: '🌎' }
 
-function Team({ code, bold }: { code: string; bold: boolean }) {
+// rank: FIFA 랭킹 (계산 퀴즈 카드를 풀 때 바로 보이게 이름 옆에 늘 표시)
+function Team({ code, bold, rank }: { code: string; bold: boolean; rank?: number | null }) {
   const c = COUNTRIES[code]
   return (
     <span className={`flex items-center gap-1 font-semibold min-w-0 ${bold ? 'text-[var(--win)]' : ''}`}>
@@ -24,6 +25,7 @@ function Team({ code, bold }: { code: string; bold: boolean }) {
         <Jersey kit={c.kit} code={code} />
       </span>
       <span className="truncate">{c.name}</span>
+      {rank != null && <span className="shrink-0 text-[11px] font-normal muted tabular-nums">{rank}위</span>}
     </span>
   )
 }
@@ -94,18 +96,17 @@ function MatchRow({ m, onBet, pending }: { m: Match; onBet?: (pick: string) => v
         </span>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1">
-        <Team code={m.home} bold={m.winner === m.home} />
+        <Team code={m.home} bold={m.winner === m.home} rank={info[m.home]?.fifa_rank} />
         <span className="font-title text-xl text-center tabular-nums">{score}</span>
         <span className="justify-self-end min-w-0 max-w-full">
-          <Team code={m.away} bold={m.winner === m.away} />
+          <Team code={m.away} bold={m.winner === m.away} rank={info[m.away]?.fifa_rank} />
         </span>
         {/* 대륙·감독·FIFA 랭킹 (공개 정보) */}
         {open && [m.home, m.away].map((c, i) =>
           info[c] ? (
             <span key={c} className={`text-[11px] muted ${i ? 'col-start-3 justify-self-end' : 'col-start-1'}`}>
               {CONTINENT_ICON[info[c].continent] ?? ''} {info[c].continent} · {info[c].coach_local ? '자국 감독' : '외국인 감독'}
-              {info[c].fifa_rank != null && ` · FIFA ${info[c].fifa_rank}위`}
-            </span>
+                          </span>
           ) : null,
         )}
       </div>

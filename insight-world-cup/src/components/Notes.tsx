@@ -36,6 +36,11 @@ export default function Notes() {
     .map((code) => ({ code, n: clues(code).length }))
     .sort((a, b) => Number(losers.has(a.code)) - Number(losers.has(b.code)) || b.n - a.n)
     .map((x) => x.code)
+  // 단서·표시·메모가 있거나 이번 라운드에 경기하는 나라만 펼치고, 나머지는 접어 둔다 (32개국을 다 펼치면 너무 길다)
+  const [showAll, setShowAll] = useState(false)
+  const playing = new Set(matches.filter((m) => m.game_round === room?.round && !m.winner).flatMap((m) => [m.home, m.away]))
+  const main = codes.filter((c) => clues(c).length > 0 || notes[c]?.mark || notes[c]?.text || playing.has(c))
+  const rest = codes.filter((c) => !main.includes(c))
   const update = (code: string, patch: Partial<Note>) =>
     setNotes((n) => ({ ...n, [code]: { ...(n[code] ?? { mark: '', text: '' }), ...patch } }))
 
@@ -44,7 +49,7 @@ export default function Notes() {
       <h2 className="font-title text-xl">📝 나라별 단서 · 메모</h2>
       <p className="muted text-xs">산 카드의 단서가 나라별로 자동으로 모입니다. 표시와 메모는 이 휴대폰에만 저장되고 아무도 볼 수 없습니다.</p>
       <ul className="space-y-1.5">
-        {codes.map((code) => {
+        {(showAll ? [...main, ...rest] : main).map((code) => {
           const n = notes[code] ?? { mark: '', text: '' }
           const out = losers.has(code)
           return (
@@ -87,6 +92,11 @@ export default function Notes() {
           )
         })}
       </ul>
+      {rest.length > 0 && (
+        <button onClick={() => setShowAll(!showAll)} className="btn btn-ghost w-full !py-1.5 text-sm" aria-expanded={showAll}>
+          {showAll ? '접기 ▲' : `단서 없는 다른 나라 ${rest.length}개 보기 ▼`}
+        </button>
+      )}
     </section>
   )
 }
