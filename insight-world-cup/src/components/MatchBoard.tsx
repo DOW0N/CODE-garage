@@ -384,14 +384,14 @@ export default function MatchBoard() {
               {[2, 1, 3].map((place) => {
                 const r = ranking.filter((x) => x.rank === podium[place - 1])
                 const h = place === 1 ? 'h-24' : place === 2 ? 'h-16' : 'h-11'
+                if (!r.length) return <div key={place} /> // 공동 순위로 자리가 비면 단상 없이 비워 둔다
                 return (
                   <div key={place}>
-                    <p className="font-bold text-sm truncate">{r.map((x) => x.nickname).join(', ') || '-'}</p>
-                    {r[0] && (
-                      <p className="text-xs gold">
-                        {r[0].score}점
-                      </p>
-                    )}
+                    {/* 공동이 많으면 "사람1 외 4명" (이름은 아래 최종 순위표에 다 나온다) */}
+                    <p className="font-bold text-sm truncate">{r.length > 2 ? `${r[0].nickname} 외 ${r.length - 1}명` : r.map((x) => x.nickname).join(', ')}</p>
+                    <p className="text-xs gold">
+                      {r[0].score}점{r.length > 1 && ' · 공동'}
+                    </p>
                     <div
                       className={`${h} anim-rise rounded-t-lg mt-1 flex items-start justify-center pt-1 font-title text-2xl ${place === 1 ? 'bg-gradient-to-b from-[#f8dc86] to-[#c48a17] text-[#1d1505]' : place === 2 ? 'bg-gradient-to-b from-[#e5e8ee] to-[#9aa3b2] text-[#1d1505]' : 'bg-gradient-to-b from-[#e3a36b] to-[#9a5b2e] text-[#1d1505]'}`}
                     >
