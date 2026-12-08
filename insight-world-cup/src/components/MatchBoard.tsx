@@ -490,14 +490,14 @@ export default function MatchBoard() {
               : left === 0 && (room.stage === 'result' ? ' · 다음 라운드 준비 중...' : ' · 경기 진행 중...')}
           </p>
           {betting && (
-            <p className="text-sm font-bold flex items-center gap-1">
-              이번 배팅 기회
+            <p className="text-sm font-bold flex flex-wrap items-center gap-1">
+              <span className="whitespace-nowrap">이번 배팅 기회</span>
               {Array.from({ length: MAX_BET_PER_WINDOW }, (_, i) => (
                 <span key={i} className={i < MAX_BET_PER_WINDOW - usedNow ? '' : 'opacity-25'}>
                   <Chip size={16} />
                 </span>
               ))}
-              <span className="muted font-normal text-xs">{room.stage === 'half' ? '(지금 보이는 하프타임 배당으로 정산)' : '(전반 전 배당은 경기 끝나고 공개)'}</span>
+              <span className="muted font-normal text-xs basis-full">{room.stage === 'half' ? '(지금 보이는 하프타임 배당으로 정산)' : '(전반 전 배당은 경기 끝나고 공개)'}</span>
             </p>
           )}
           <ul className="space-y-2">
