@@ -1,6 +1,6 @@
 import { useRoomStore } from '../store/roomStore'
 import { chip } from '../types/bet'
-import { PREDICTION_POINTS } from '../types/prediction'
+import { PREDICTION_RANGE } from '../types/prediction'
 
 // 내 점수란: 지금까지의 점수와 아직 받을 수 있는 예측 점수 (순위는 대회가 끝난 뒤 최종 발표에서만)
 export default function ScoreCard() {
@@ -36,8 +36,8 @@ export default function ScoreCard() {
         </tbody>
       </table>
       <p className="text-xs muted">
-        우승국 적중 +{PREDICTION_POINTS.champion}점, 3위 적중 +{PREDICTION_POINTS.third}점 (3위로 찍은 팀이 4강에 오르면 먼저 +
-        {PREDICTION_POINTS.thirdSemi}점). 4강 전에 바꿔서 맞히면 절반이고 부분 점수는 없습니다. 순위는 대회가 끝나면 공개됩니다.
+        우승국 적중 {PREDICTION_RANGE.champion}점, 3위 적중 {PREDICTION_RANGE.third}점 (인기 없는 팀일수록 큼. 3위로 찍은 팀이 4강에 오르면 먼저 그
+        점수의 40%). 4강 전에 바꿔서 맞히면 절반이고 부분 점수는 없습니다. 순위는 대회가 끝나면 공개됩니다.
       </p>
     </section>
   )

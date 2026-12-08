@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
 import { COUNTRIES } from '../data/countries'
 import { useRoomStore } from '../store/roomStore'
 import { roundOffset } from '../types/match'
-import { CHANGE_COST, CHANGE_ROUND, PREDICTION_POINTS, NO_PREDICTION_PENALTY } from '../types/prediction'
+import { CHANGE_COST, CHANGE_ROUND, PREDICTION_RANGE, NO_PREDICTION_PENALTY } from '../types/prediction'
 
 // 최종 예측: 우승국 + 3위. 32강 버전은 16강 시작 전, 16강 버전은 8강 하프타임까지 무료. 4강 전반 전에 변경(항목당 3칩)
 export default function PredictionPanel() {
@@ -13,6 +14,15 @@ export default function PredictionPanel() {
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false) // 서버 응답이 늦어도 눌렀다는 걸 보여 준다
+  // 팀마다 맞히면 받는 점수 (인기 없는 팀일수록 큼, 서버 053)
+  const [pts, setPts] = useState<Record<string, { champ: number; third: number }>>({})
+  const roomId = room?.id
+  useEffect(() => {
+    if (!roomId) return
+    void supabase.rpc('prediction_points', { p_room: roomId }).then(({ data }) =>
+      setPts(Object.fromEntries(((data ?? []) as { code: string; champ: number; third: number }[]).map((r) => [r.code, { champ: Number(r.champ), third: Number(r.third) }]))),
+    )
+  }, [roomId])
   if (!room) return null
 
   const short = roundOffset(room) > 0 // 16강 버전
@@ -39,7 +49,7 @@ export default function PredictionPanel() {
     setSaved(!err)
   }
 
-  const select = (value: string, onChange: (v: string) => void) => (
+  const select = (value: string, onChange: (v: string) => void, kind: 'champ' | 'third') => (
     <select
       className="input"
       value={value}
@@ -52,6 +62,7 @@ export default function PredictionPanel() {
       {alive.map((c) => (
         <option key={c} value={c}>
           {COUNTRIES[c].name}
+          {pts[c] ? ` (맞히면 +${pts[c][kind]})` : ''}
         </option>
       ))}
     </select>
@@ -68,16 +79,16 @@ export default function PredictionPanel() {
         <>
           <p className="text-sm muted">
             {firstWindow
-              ? `${short ? '8강 하프타임 배팅까지' : '16강 시작 전까지'} 무료로 몇 번이든 바꿀 수 있습니다. 예측하지 않으면 ${short ? '4강' : '16강'} 시작 때 −${NO_PREDICTION_PENALTY}칩. 맞히면 우승국 +${PREDICTION_POINTS.champion}점, 3위 +${PREDICTION_POINTS.third}점. 3위로 찍은 팀이 4강에만 올라도 +${PREDICTION_POINTS.thirdSemi}점 (4강 전에 바꾸면 절반, 부분 점수 없음).`
-              : `4강 시작 전 마지막 변경 기회입니다. 바꾸는 항목당 ${CHANGE_COST}칩, 그대로 두면 무료. 바꾼 항목은 맞혀도 점수가 절반입니다 (우승국 ${PREDICTION_POINTS.champion / 2}점, 3위 ${PREDICTION_POINTS.third / 2}점).`}
+              ? `${short ? '8강 하프타임 배팅까지' : '16강 시작 전까지'} 무료로 몇 번이든 바꿀 수 있습니다. 예측하지 않으면 ${short ? '4강' : '16강'} 시작 때 −${NO_PREDICTION_PENALTY}칩. 맞히면 인기 없는 팀일수록 점수가 큽니다 (우승국 ${PREDICTION_RANGE.champion}점, 3위 ${PREDICTION_RANGE.third}점, 팀 이름 옆 숫자). 3위로 찍은 팀이 4강에만 올라도 그 점수의 40% (4강 전에 바꾸면 절반, 부분 점수 없음).`
+              : `4강 시작 전 마지막 변경 기회입니다. 바꾸는 항목당 ${CHANGE_COST}칩, 그대로 두면 무료. 바꾼 항목은 맞혀도 점수가 절반입니다 (팀 이름 옆 숫자의 절반).`}
           </p>
           <label className="block text-sm">
             🏆 우승국
-            {select(champion, setChampion)}
+            {select(champion, setChampion, 'champ')}
           </label>
           <label className="block text-sm">
             🥉 3위
-            {select(third, setThird)}
+            {select(third, setThird, 'third')}
           </label>
           <button disabled={busy || !champion || !third || champion === third || cost > myChips} onClick={save} className="btn btn-gold w-full">
             {busy ? '저장 중...' : myPrediction ? '예측 바꾸기' : '예측 저장'}

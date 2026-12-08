@@ -12,7 +12,6 @@ import GoalCelebration from './GoalCelebration'
 import Jersey from './Jersey'
 import { MAX_BET_PER_WINDOW, chip, settledChips, type Bet } from '../types/bet'
 import { LAST_ROUND, STAGE_NAMES, roundOffset, type Match } from '../types/match'
-import { PREDICTION_POINTS } from '../types/prediction'
 
 const CONTINENT_ICON: Record<string, string> = { 유럽: '🌍', 아프리카: '🌍', 아시아: '🌏', 남미: '🌎', 북중미: '🌎' }
 
@@ -226,6 +225,7 @@ export default function MatchBoard() {
     useRoomStore()
   // 시상대 1·2·3번째 자리의 순위: 공동 2위가 있으면 그다음 순위(4위)가 세 번째 자리에 선다
   const podium = [...new Set(ranking.map((x) => x.rank))].sort((a, b) => a - b).slice(0, 3)
+  const thirdWinner = matches.find((x) => x.stage === '3P')?.winner // 3위 예측 적중 vs 4강 진출 부분 점수 구분
   const [noticeText, setNoticeText] = useState('')
   const [splashUntil, setSplashUntil] = useState(0)
   const [now, setNow] = useState(() => Date.now())
@@ -429,7 +429,7 @@ export default function MatchBoard() {
                     {r.champion ? `${COUNTRIES[r.champion].name} · ${COUNTRIES[r.third!].name}` : '예측 없음'}
                     <span className="block text-xs muted">
                       {r.champ_pts > 0 ? `🏆 +${r.champ_pts}` : '🏆 ✗'} ·{' '}
-                      {r.third_pts === PREDICTION_POINTS.thirdSemi ? `🥉 4강 진출 +${r.third_pts}` : r.third_pts > 0 ? `🥉 +${r.third_pts}` : '🥉 ✗'}
+                      {r.third_pts > 0 && r.third !== thirdWinner ? `🥉 4강 진출 +${r.third_pts}` : r.third_pts > 0 ? `🥉 +${r.third_pts}` : '🥉 ✗'}
                     </span>
                   </td>
                   <td className="text-right whitespace-nowrap">

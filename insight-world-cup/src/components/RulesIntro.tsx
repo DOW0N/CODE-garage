@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CARD_PRICES } from '../types/card'
-import { NO_PREDICTION_PENALTY, PREDICTION_POINTS } from '../types/prediction'
+import { NO_PREDICTION_PENALTY, PREDICTION_RANGE } from '../types/prediction'
 
 const STEP = 2000 // 한 장면 2초 × 5장면 = 10초
 
@@ -21,7 +21,7 @@ export default function RulesIntro({ roomId, short }: { roomId: string; short: b
     `🏆 우승국과 🥉 3위를 예측해! ${short ? '8강 하프타임까지' : '16강 시작 전까지'} 무료로 바꿀 수 있어. 안 하면 −${NO_PREDICTION_PENALTY}칩!`,
     '👟 라운드마다 전반 전·하프타임에 이길 것 같은 팀에 칩을 걸어. 한 번에 최대 5칩!',
     `🔍 정보 카드(S ${CARD_PRICES.S}·A ${CARD_PRICES.A}·B ${CARD_PRICES.B}칩)로 숨은 실력을 읽어 봐. 카드에 쓴 칩은 점수에서 손해가 아니야!`,
-    `💰 최종 점수 = 우승국 ${PREDICTION_POINTS.champion}점 + 3위 ${PREDICTION_POINTS.third}점 + 남은 칩 + 카드에 쓴 칩. 1등을 노려 봐!`,
+    `💰 최종 점수 = 우승국(${PREDICTION_RANGE.champion}점) + 3위(${PREDICTION_RANGE.third}점) 예측 + 남은 칩 + 카드에 쓴 칩. 인기 없는 팀을 맞힐수록 점수가 커!`,
   ]
   const done = step < 0 || step >= lines.length
 

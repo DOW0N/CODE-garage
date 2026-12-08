@@ -20,7 +20,8 @@ export interface FinalTitle {
   detail: string // 예: '7장 수집'
 }
 
-export const PREDICTION_POINTS = { champion: 50, third: 25, thirdSemi: 10 } // 16강 전 예측을 유지해서 맞히면 (4강 전에 바꿔서 맞히면 절반). thirdSemi: 3위로 찍은 팀이 4강에 오르면
+// 예측 점수는 고른 팀의 인기 순위로 정해진다 (서버 053 pred_points). 화면 안내용 범위
+export const PREDICTION_RANGE = { champion: '20~80', third: '15~35' }
 
 // 최종 점수 = 우승국 점수 + 3위 점수 + 남은 칩 + 정보 투자 (서버 027_no_picks.sql)
 export interface RankRow {
