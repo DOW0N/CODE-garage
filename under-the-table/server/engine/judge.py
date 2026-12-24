@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from itertools import permutations
 
 import config
-from engine.cases import contains_keyword, squash
+from engine.cases import RuleError, contains_keyword, squash
 from engine.checks import check_question
 from engine.llm import LLMUnavailable
 from engine.matcher import meaning_differs, normalize
@@ -28,6 +28,8 @@ class Reply:
     score: float | None = None
     penalty: int = 0
     candidates: list[str] = field(default_factory=list)
+    question: str | None = None  # 실제로 답한 질문 (후보를 골랐으면 그 후보)
+    log_id: int | None = None  # 이의 제기에 쓴다
 
 
 @dataclass
@@ -47,6 +49,9 @@ def _keywords_found(case: dict, words: list[str]) -> int:
     return max(sum(i in fit for i, fit in zip(order, fits)) for order in permutations(range(len(case["keywords"]))))
 
 
+SAVED = ("mode", "history", "learned", "solved", "wrong_options_left", "_offer", "_options", "_keywords_ok", "_fallback")
+
+
 class Game:
     """한 플레이어의 한 판. 타이머는 갖지 않고, 판정마다 더할 패널티(분)만 돌려준다."""
 
@@ -56,6 +61,7 @@ class Game:
         self.matcher = copy.copy(matcher)
         self.mode = "A" if llm.available() else "B"
         self.history: list[dict] = []
+        self.learned: list[dict] = []  # 이 판에서 LLM이 답해 사전에 더한 질문
         self.solved = False
         self.wrong_options_left = config.MAX_WRONG_OPTIONS
         self._offer = None  # 보여준 후보: (질문, 유사도, 후보 목록)
@@ -63,23 +69,44 @@ class Game:
         self._keywords_ok = False
         self._fallback = False
 
+    def dump(self) -> dict:
+        return {name: getattr(self, name) for name in SAVED}
+
+    def restore(self, state: dict) -> None:
+        for name in SAVED:
+            setattr(self, name, state[name])
+        for entry in self.learned:
+            self.matcher.add(entry)
+
     @property
     def failed(self) -> bool:
         return self.wrong_options_left == 0
+
+    @property
+    def candidates(self) -> list[str]:
+        return [c["q"] for c in self._offer[2]] if self._offer else []
+
+    @property
+    def options(self) -> list[str]:
+        return [o["text"] for o in self._options or []]
+
+    @property
+    def fallback(self) -> bool:
+        return self._fallback
 
     def _penalty(self, minutes: int) -> int:
         return 0 if self.case["difficulty"] == "tutorial" else minutes
 
     def _require_open(self) -> None:
         if self.solved:
-            raise ValueError("이미 해결한 사건입니다")
+            raise RuleError("이미 해결한 사건입니다")
         if self.failed:
-            raise ValueError("발의 기회를 모두 썼습니다")
+            raise RuleError("발의 기회를 모두 썼습니다")
         if self._options is not None:
-            raise ValueError("진상 문장을 먼저 골라 주세요")
+            raise RuleError("진상 문장을 먼저 골라 주세요")
 
-    def _log(self, question, answer, route, score, fact_ids=()) -> None:
-        self.store.log(case_id=self.case["id"], player_id=self.player_id, question=question, answer=answer,
+    def _log(self, question, answer, route, score, fact_ids=()) -> int:
+        return self.store.log(case_id=self.case["id"], player_id=self.player_id, question=question, answer=answer,
                        route=route, score=score, fact_ids=list(fact_ids))
 
     def _drop_offer(self) -> None:
@@ -111,7 +138,7 @@ class Game:
             if found.candidates:
                 self._offer = question, found.score, found.candidates
                 return Reply("candidates", "혹시 이런 걸 물어보신 겁니까?", score=found.score,
-                             candidates=[c["q"] for c in found.candidates])
+                             candidates=self.candidates)
             self._log(question, None, "unresolved", found.score)
             return Reply("unresolved", REPHRASE, route="unresolved", score=found.score)
         if result["claims"] > config.MAX_CLAIMS:
@@ -120,6 +147,7 @@ class Game:
                  "status": "pending", "source": "llm_live"}
         if self.store.add_pending(self.case["id"], self.player_id, entry):
             self.matcher.add(entry)
+            self.learned.append(entry)
         return self._answer(question, result["answer"], result["fact_ids"], "llm", found.score)
 
     def choose(self, index: int | None) -> Reply:
@@ -129,18 +157,19 @@ class Game:
             self._drop_offer()
             return Reply("notice", REPHRASE)
         if self._offer is None or not 0 <= index < len(self._offer[2]):
-            raise ValueError("보여드린 질문 중에서 골라 주세요")
+            raise RuleError("보여드린 질문 중에서 골라 주세요")
         question, score, candidates = self._offer
         self._offer = None
         entry = candidates[index]
         return self._answer(entry["q"], entry["answer"], entry["fact_ids"], "candidate", score, typed=question)
 
     def _answer(self, question, answer, fact_ids, route, score, typed=None) -> Reply:
-        self._log(typed or question, answer, route, score, fact_ids)
+        log_id = self._log(typed or question, answer, route, score, fact_ids)
         if self._already_asked(question, answer):
-            return Reply("repeat", answer, answer, route, score)
+            return Reply("repeat", answer, answer, route, score, question=question, log_id=log_id)
         self.history.append({"q": question, "answer": answer})
-        return Reply("answer", answer, answer, route, score, self._penalty(config.QUESTION_PENALTY_MIN))
+        return Reply("answer", answer, answer, route, score, self._penalty(config.QUESTION_PENALTY_MIN),
+                     question=question, log_id=log_id)
 
     def _already_asked(self, question: str, answer: str) -> bool:
         # 답까지 같을 때만 반복으로 본다. 유사도만으로는 "열었나요"와 "찢었나요"를 구별하지 못한다
@@ -160,9 +189,9 @@ class Game:
         """A모드. LLM이 멈췄으면 LLMUnavailable을 내고, 그 발의만 lock_keywords로 이어 간다."""
         self._require_open()
         if self.mode != "A":
-            raise ValueError("이 판은 키워드와 진상 문장으로 발의합니다")
+            raise RuleError("이 판은 키워드와 진상 문장으로 발의합니다")
         if not 0 < len(text.strip()) <= config.MAX_ANSWER_CHARS:
-            raise ValueError(f"진상은 1~{config.MAX_ANSWER_CHARS}자로 써 주세요")
+            raise RuleError(f"진상은 1~{config.MAX_ANSWER_CHARS}자로 써 주세요")
         self._drop_offer()
         try:
             result = self.llm.judge_answer(self.case, text, self.history)
@@ -179,18 +208,18 @@ class Game:
         """B모드 1단계. 키워드를 확정해야 진상 후보를 볼 수 있고, 본 뒤에는 되돌릴 수 없다."""
         self._require_open()
         if self.mode != "B" and not self._fallback:
-            raise ValueError("이 판은 자유 문장으로 발의합니다")
+            raise RuleError("이 판은 자유 문장으로 발의합니다")
         count = len(self.case["keywords"])
         if len(words) > count or any(len(w.strip()) > config.MAX_KEYWORD_CHARS for w in words):
-            raise ValueError(f"키워드는 {count}개까지, 각각 {config.MAX_KEYWORD_CHARS}자까지 쓸 수 있습니다")
+            raise RuleError(f"키워드는 {count}개까지, 각각 {config.MAX_KEYWORD_CHARS}자까지 쓸 수 있습니다")
         self._drop_offer()
         self._keywords_ok = _keywords_found(self.case, words) == count
         self._options = random.sample(self.case["truth_options"], 4)
-        return [o["text"] for o in self._options]
+        return self.options
 
     def submit_option(self, index: int) -> Verdict:
         if self._options is None or not 0 <= index < len(self._options):
-            raise ValueError("진상 문장을 골라 주세요")
+            raise RuleError("진상 문장을 골라 주세요")
         correct = self._options[index]["correct"]
         self._options, self._fallback = None, False
         if not correct:

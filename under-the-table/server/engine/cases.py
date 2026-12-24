@@ -1,4 +1,5 @@
 import json
+import os
 import re
 
 import config
@@ -6,6 +7,10 @@ import config
 ANSWERS = ("네", "아니오", "그럴 수도 있습니다", "중요하지 않습니다")
 REQUIRED = ("id", "title", "difficulty", "problem", "truth", "facts", "irrelevant", "keywords",
             "causal_chain", "truth_options", "characters", "hints", "judge_tests")
+
+
+class RuleError(ValueError):
+    """플레이어에게 그대로 보여줘도 되는 안내. 다른 오류는 내용을 화면에 내보내지 않는다."""
 
 
 def load_case(case_id: str) -> dict:
@@ -23,8 +28,24 @@ def load_case(case_id: str) -> dict:
     return case
 
 
+def questions_path(case_id: str):
+    return config.CASES_DIR / f"{case_id}_questions.json"
+
+
 def load_questions(case_id: str) -> list[dict]:
-    return json.loads((config.CASES_DIR / f"{case_id}_questions.json").read_text(encoding="utf-8"))
+    return json.loads(questions_path(case_id).read_text(encoding="utf-8"))
+
+
+def write_safely(path, text: str) -> None:
+    """쓰다가 멈춰도 원래 파일이 깨지지 않게 한다."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    part.write_text(text, encoding="utf-8")
+    os.replace(part, path)
+
+
+def save_questions(path, entries: list[dict]) -> None:
+    write_safely(path, "[\n" + ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in entries) + "\n]\n")
 
 
 def public_view(case: dict) -> dict:

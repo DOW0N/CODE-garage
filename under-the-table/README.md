@@ -1,6 +1,6 @@
 # 언더 더 테이블: 미스터리 케이스
 
-테이블 아래 숨겨진 진실을, 질문 하나로 파헤치는 추리게임. 지금은 판정 엔진과 미니게임 2종까지 만들었고 터미널에서 플레이할 수 있다.
+테이블 아래 숨겨진 진실을, 질문 하나로 파헤치는 추리게임. 지금은 판정 엔진, 미니게임 2종, 서버까지 만들었다. 화면은 아직 없고 터미널에서 플레이할 수 있다.
 
 ## 실행
 ```bash
@@ -14,13 +14,37 @@ cd server
 ../.venv/bin/python -m tools.measure --route llm             # LLM 경로 정확도 (키 필요)
 ../.venv/bin/python -m tools.make_questions case_001         # LLM으로 질문 사전 늘리기 (키 필요)
 ```
+서버는 이렇게 켠다.
+```bash
+ADMIN_PASSWORD=길고-추측하기-어려운-값 ../.venv/bin/uvicorn app:create_app --factory --port 8000
+```
 Gemini 키는 환경 변수 `GEMINI_API_KEY`로 넣는다. 없으면 LLM 없이 동작한다.
+`ADMIN_PASSWORD`가 없으면 관리자 API는 항상 거절한다.
+
+## API
+게임 요청은 `{"reply": 이번 결과, "game": 판 전체 상태}`를 돌려준다. 규칙에 어긋나면 400, 같은 판에 요청이 겹치면 409이며 `detail`에 안내 문구가 있다.
+
+| 요청 | 내용 |
+|---|---|
+| `GET /api/cases` | 사건 목록, 내 상태와 기록, 1위 기록 |
+| `POST /api/cases/{사건}/games` | 시작. 끝나지 않은 판이 있으면 이어서 한다 |
+| `GET /api/games/{판}` | 현재 상태 |
+| `POST /api/games/{판}/ask` `{question}` | 질문 |
+| `POST …/choose` `{index}` | 후보 질문 고르기 (`null`은 고르지 않음) |
+| `POST …/submit` `{text}` | A모드 정답 발의 |
+| `POST …/keywords` `{words}`, `…/option` `{index}` | B모드 정답 발의 1, 2단계 |
+| `POST …/hint`, `…/minigame` `{answer}` | 힌트 요청, 미니게임 답 |
+| `POST …/give-up`, `…/dispute` `{log_id, reason}` | 포기, 이의 제기 |
+| `GET /api/admin/status`, `unresolved`, `pending`, `disputes`, `metrics` | 관리자 조회 (`Authorization: Bearer 비밀번호`) |
+| `POST /api/admin/questions` `{case_id, q, answer, fact_ids}` | 검수한 답을 `verified`로 사전에 저장 |
 
 ## 구조
 | 위치 | 내용 |
 |---|---|
 | `server/config.py` | 설정값 전부 |
 | `server/cases/` | 사건 파일과 질문 사전 (**진상 포함**, 프론트엔드로 옮기지 않는다) |
+| `server/app.py` | API |
+| `server/engine/session.py` | 타이머, 패널티 합산, 힌트, 판 저장 |
 | `server/engine/judge.py` | 한 판의 질문 판정과 정답 발의 |
 | `server/engine/matcher.py` | 질문 사전 검색과 안전 규칙 |
 | `server/engine/minigames.py` | 미니게임 2종(암호 해독, 금고 열기)과 힌트 문장 |
@@ -36,4 +60,8 @@ Gemini 키는 환경 변수 `GEMINI_API_KEY`로 넣는다. 없으면 LLM 없이 
 같은 뜻으로 볼 낱말은 `engine/matcher.py`의 `SYNONYMS`에 추가한다.
 
 ## 공개 전 확인
+- 기록 DB(`server/data/`)와 질문 사전(`server/cases/`)은 서버가 직접 고쳐 쓴다. 다시 배포해도 지워지지 않는 디스크에 둔다.
+- 서버는 프로세스 하나로 띄운다. 여러 개면 관리자가 고친 사전이 다른 프로세스에 반영되지 않는다.
+- HTTPS로 공개한다. 프록시 뒤라면 uvicorn에 `--proxy-headers`를 붙여야 쿠키가 HTTPS 전용으로 나간다.
+
 임베딩 모델 `jhgan/ko-sroberta-multitask`는 소개 페이지에 라이선스가 적혀 있지 않다. 공개 서비스에 쓰기 전에 확인해야 한다.

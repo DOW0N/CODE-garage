@@ -10,6 +10,7 @@ QUESTION_PENALTY_MIN = 1
 WRONG_ANSWER_PENALTY_MIN = 5
 MAX_WRONG_OPTIONS = 2  # B모드에서 틀린 진상 문장을 이만큼 고르면 실패로 끝난다
 
+HINT_UNLOCK_SEC = 600
 MINIGAME_SECONDS = 60
 SAFE_TRIES = 8
 MAX_HINT_SYLLABLES = 12  # 암호로 나오므로 1분 안에 풀 수 있는 길이로 쓴다
@@ -31,3 +32,7 @@ LLM_TIMEOUT_SEC = 5
 LLM_MAKE_TIMEOUT_SEC = 120  # 질문 사전 제작용
 LLM_DAILY_CALLS = 200
 LLM_RETRY_SEC = 600
+
+# 관리자 지표에서 검토 대상으로 표시하는 기준
+REVIEW_RATE = 0.20  # 포기율이나 이의 제기율
+UNRESOLVED_RATE = 0.10

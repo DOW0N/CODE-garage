@@ -3,6 +3,7 @@ import random
 import time
 
 import config
+from engine.cases import RuleError
 from engine.matcher import normalize
 
 INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
@@ -35,6 +36,9 @@ class Minigame:
         self.now, self.deadline = now, now() + config.MINIGAME_SECONDS
         self._status = "playing"  # playing | won | lost
 
+    def dump(self) -> dict:
+        return {"kind": self.kind, "state": {k: v for k, v in vars(self).items() if k != "now"}}
+
     @property
     def status(self) -> str:
         if self._status == "playing" and self.now() > self.deadline:
@@ -46,7 +50,7 @@ class Minigame:
 
     def submit(self, text: str) -> dict:
         if self._status != "playing":
-            raise ValueError("이미 끝난 미니게임입니다")
+            raise RuleError("이미 끝난 미니게임입니다")
         if self.status == "lost":
             return {"status": "lost"}
         return self._check(text)
@@ -114,7 +118,7 @@ class Safe(Minigame):
     def _check(self, text: str) -> dict:
         guess = text.strip()
         if len(guess) != 3 or len(set(guess)) != 3 or not set(guess) <= set("0123456789"):
-            raise ValueError("서로 다른 숫자 3개를 입력해 주세요")
+            raise RuleError("서로 다른 숫자 3개를 입력해 주세요")
         strikes, balls = score(self.secret, guess)
         self.history.append({"guess": guess, "strikes": strikes, "balls": balls})
         left = config.SAFE_TRIES - len(self.history)
@@ -127,3 +131,10 @@ def new_minigame(case: dict, level: int, rng=random.SystemRandom(), now=time.tim
     if rng.random() < 0.5:
         return Cipher(hint_text(case, level), rng, now)
     return Safe(rng, now)
+
+
+def restore_minigame(data: dict, now=time.time) -> Minigame:
+    """dump()로 저장한 미니게임을 이어 간다."""
+    game = object.__new__({"cipher": Cipher, "safe": Safe}[data["kind"]])
+    vars(game).update(data["state"], now=now)
+    return game

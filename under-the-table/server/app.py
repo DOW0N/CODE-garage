@@ -1,0 +1,226 @@
+"""게임 서버: uvicorn app:create_app --factory"""
+import hmac
+import json
+import os
+import re
+import threading
+import time
+import uuid
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+import config
+from engine.cases import (ANSWERS, RuleError, load_case, load_questions, public_view, questions_path, save_questions)
+from engine.embed import embed as real_embed
+from engine.judge import Game
+from engine.llm import LLM
+from engine.matcher import Matcher, normalize
+from engine.session import Session
+from engine.store import Store
+
+YEAR = 365 * 24 * 3600
+
+
+# 길이 상한은 과한 요청을 막는 용도다. 게임 규칙에 따른 제한과 안내는 엔진이 한다
+class Question(BaseModel):
+    question: str = Field(max_length=1000)
+
+
+class Choice(BaseModel):
+    index: int | None
+
+
+class Text(BaseModel):
+    text: str = Field(max_length=2000)
+
+
+class Words(BaseModel):
+    words: list[Annotated[str, Field(max_length=100)]] = Field(max_length=10)
+
+
+class Option(BaseModel):
+    index: int
+
+
+class Answer(BaseModel):
+    answer: str = Field(max_length=200)
+
+
+class Dispute(BaseModel):
+    log_id: int = Field(ge=1, lt=2**63)
+    reason: str = Field(default="", max_length=500)
+
+
+class Reviewed(BaseModel):
+    case_id: str
+    q: str = Field(min_length=2, max_length=config.MAX_QUESTION_CHARS)
+    answer: str
+    fact_ids: list[int]
+
+
+def player(request: Request, response: Response) -> str:
+    """로그인 없이 익명 쿠키로 구분한다."""
+    found = request.cookies.get("player", "")
+    if re.fullmatch(r"[0-9a-f]{32}", found):
+        return found
+    new = uuid.uuid4().hex
+    response.set_cookie("player", new, max_age=YEAR, httponly=True, samesite="lax", secure=request.url.scheme == "https")
+    return new
+
+
+def admin(request: Request) -> None:
+    password = os.environ.get("ADMIN_PASSWORD", "")
+    # 헤더는 latin-1로 읽히므로 원래 바이트로 되돌려 비교한다
+    given = request.headers.get("authorization", "").encode("latin-1")
+    if not password or not hmac.compare_digest(given, f"Bearer {password}".encode()):
+        raise HTTPException(401, "관리자 비밀번호가 필요합니다")
+
+
+Player = Annotated[str, Depends(player)]
+
+
+def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastAPI:
+    app = FastAPI(title="언더 더 테이블", openapi_url=None)
+    store = Store(db_path or config.DB_PATH, now)
+    llm = llm or LLM(store, now=now)
+    cases = {p.stem: load_case(p.stem) for p in sorted(config.CASES_DIR.glob("case_???.json"))}
+    matchers = {case_id: Matcher(case, load_questions(case_id), embed) for case_id, case in cases.items()}
+    dictionary_lock = threading.Lock()
+
+    @app.exception_handler(RuleError)
+    def broken_rule(request, error):
+        return JSONResponse({"detail": str(error)}, 400)
+
+    def session(row: dict) -> Session:
+        case_id = row["case_id"]
+        return Session(row, json.loads(row["state"]), Game(cases[case_id], matchers[case_id], llm, store, row["player_id"]), now)
+
+    def find(game_id: str, player_id: str) -> Session:
+        row = store.game(game_id, player_id)
+        if row is None or row["case_id"] not in cases:
+            raise HTTPException(404, "없는 판입니다")
+        return session(row)
+
+    def act(game_id: str, player_id: str, action) -> dict:
+        current = find(game_id, player_id)
+        reply = action(current)
+        if not store.save_game(current.row, current.dump()):
+            raise HTTPException(409, "다른 요청을 처리하는 중입니다. 다시 시도해 주세요")
+        return {"reply": reply, "game": current.view()}
+
+    # --- 플레이어 ---
+
+    @app.get("/api/cases")
+    def list_cases(player_id: Player):
+        mine, best = store.player_games(player_id), store.best_records()
+
+        def item(case):
+            games = [g for g in mine if g["case_id"] == case["id"]]
+            results = {g["result"] for g in games}
+            status = ("playing" if None in results else "solved" if "solved" in results
+                      else "gave_up" if games else "unsolved")
+            ranked = case["difficulty"] != "tutorial"
+            return {**public_view(case), "status": status,
+                    "my_record": min((g["seconds"] for g in games if g["result"] == "solved"), default=None),
+                    "best_record": best.get(case["id"]) if ranked else None}
+        return {"cases": [item(case) for case in cases.values()]}
+
+    @app.post("/api/cases/{case_id}/games")
+    def start(case_id: str, player_id: Player):
+        if case_id not in cases:
+            raise HTTPException(404, "없는 사건입니다")
+        game = Game(cases[case_id], matchers[case_id], llm, store, player_id)
+        return {"game": session(store.start_game(player_id, case_id, game.mode, {"game": game.dump()})).view()}
+
+    @app.get("/api/games/{game_id}")
+    def show(game_id: str, player_id: Player):
+        return {"game": find(game_id, player_id).view()}
+
+    @app.post("/api/games/{game_id}/ask")
+    def ask(game_id: str, body: Question, player_id: Player):
+        return act(game_id, player_id, lambda s: s.ask(body.question))
+
+    @app.post("/api/games/{game_id}/choose")
+    def choose(game_id: str, body: Choice, player_id: Player):
+        return act(game_id, player_id, lambda s: s.choose(body.index))
+
+    @app.post("/api/games/{game_id}/submit")
+    def submit(game_id: str, body: Text, player_id: Player):
+        return act(game_id, player_id, lambda s: s.submit(body.text))
+
+    @app.post("/api/games/{game_id}/keywords")
+    def keywords(game_id: str, body: Words, player_id: Player):
+        return act(game_id, player_id, lambda s: s.keywords(body.words))
+
+    @app.post("/api/games/{game_id}/option")
+    def option(game_id: str, body: Option, player_id: Player):
+        return act(game_id, player_id, lambda s: s.option(body.index))
+
+    @app.post("/api/games/{game_id}/hint")
+    def hint(game_id: str, player_id: Player):
+        return act(game_id, player_id, Session.hint)
+
+    @app.post("/api/games/{game_id}/minigame")
+    def minigame(game_id: str, body: Answer, player_id: Player):
+        return act(game_id, player_id, lambda s: s.answer_minigame(body.answer))
+
+    @app.post("/api/games/{game_id}/give-up")
+    def give_up(game_id: str, player_id: Player):
+        return act(game_id, player_id, Session.give_up)
+
+    @app.post("/api/games/{game_id}/dispute")
+    def dispute(game_id: str, body: Dispute, player_id: Player):
+        find(game_id, player_id)
+        if not store.dispute(body.log_id, player_id, body.reason):
+            raise HTTPException(404, "이의를 제기할 답변을 찾지 못했습니다")
+        return {"ok": True}
+
+    # --- 관리자 ---
+
+    def unknown(case_id: str, question: str) -> bool:
+        """검수가 끝난(사전에 있는) 질문은 할 일 목록에서 뺀다."""
+        return case_id in cases and normalize(question) not in {normalize(e["q"]) for e in matchers[case_id].entries}
+
+    @app.get("/api/admin/status", dependencies=[Depends(admin)])
+    def llm_status():
+        return {"llm_available": llm.available(), "calls_today": store.llm_calls_today(), "daily_limit": config.LLM_DAILY_CALLS}
+
+    @app.get("/api/admin/unresolved", dependencies=[Depends(admin)])
+    def unresolved():
+        return {"unresolved": [u for u in store.unresolved() if unknown(u["case_id"], u["question"])]}
+
+    @app.get("/api/admin/pending", dependencies=[Depends(admin)])
+    def pending():
+        return {"pending": [{"case_id": c, **e} for c in cases for e in store.pending(c) if unknown(c, e["q"])]}
+
+    @app.get("/api/admin/disputes", dependencies=[Depends(admin)])
+    def disputes():
+        return {"disputes": store.disputes()}
+
+    @app.get("/api/admin/metrics", dependencies=[Depends(admin)])
+    def metrics():
+        def item(case_id):
+            m = store.case_metrics(case_id)
+            return {"case_id": case_id, **m,
+                    "needs_review": max(m["give_up_rate"] or 0, m["dispute_rate"] or 0) > config.REVIEW_RATE,
+                    "needs_questions": m["routes"].get("unresolved", 0) > config.UNRESOLVED_RATE}
+        return {"metrics": [item(case_id) for case_id in cases]}
+
+    @app.post("/api/admin/questions", dependencies=[Depends(admin)])
+    def review_question(body: Reviewed):
+        """미해결 질문에 답을 달거나 검수 전 답변을 확정한다. 이미 있는 질문이면 답을 바꾼다."""
+        if body.case_id not in cases:
+            raise HTTPException(404, "없는 사건입니다")
+        if body.answer not in ANSWERS or not set(body.fact_ids) <= set(range(1, len(cases[body.case_id]["facts"]) + 1)):
+            raise HTTPException(400, "답변이나 사실 번호가 올바르지 않습니다")
+        entry = {"q": body.q, "answer": body.answer, "fact_ids": body.fact_ids, "status": "verified", "source": "manual"}
+        with dictionary_lock:
+            entries = [e for e in load_questions(body.case_id) if normalize(e["q"]) != normalize(body.q)] + [entry]
+            save_questions(questions_path(body.case_id), entries)
+            matchers[body.case_id] = Matcher(cases[body.case_id], entries, embed)
+        return {"entry": entry}
+
+    return app
