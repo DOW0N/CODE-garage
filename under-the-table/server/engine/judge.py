@@ -83,6 +83,7 @@ class Game:
     def ask(self, question: str) -> Reply:
         self._require_open()
         self._drop_offer()
+        self._fallback = False
         question = question.strip()
         problem = check_question(question)
         if problem:

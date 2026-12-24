@@ -25,6 +25,43 @@ SUBJECT = re.compile(r"([가-힣]{2,}?)(?:이|가|은|는)(?=\s)")
 OBJECT = re.compile(r"([가-힣]{2,}?)(?:을|를)(?=\s)")
 
 
+# 뜻이 같은 낱말. 여기에 없는 낱말이 다르면 다른 질문으로 본다. 틀린 답보다 "다시 묻기"가 낫기 때문이다
+SYNONYMS = {w: group[0] for group in (g.split() for g in (
+    "위층 윗집 위층집", "관객 청중 손님", "공연 연주회 음악회 콘서트", "피아니스트 연주자", "목적 목표", "때문 탓",
+    "잠들 잠들어 잠든 자 잠자", "죽 죽어 죽은 사망", "쓰 써 쓴", "펴 편", "새 샌", "젖 젖어 젖은", "알 아", "나 난",
+    "기쁘 기뻐 기쁜 기뻐해", "치 쳐 친", "오 와 온",
+)) for w in group}
+FILLER = set("혹시 정말 정말로 진짜 진짜로 실제 실제로 그 이 저 그날 그때 모두 전부 다 것 게 거 걸 건 사람 상태 중 있 있어 하 해 한 되 돼 안 못 않 않아 "
+             "아니 없 없어 명 개 번 마리".split())
+FINAL = re.compile(r"(?:이었|였)?(?:나요|습니까|한가요|인가요|은가요|던가요|가요|을까요|까요|이에요|예요|어요|아요|죠|니|냐|야|어|요)$")
+PARTICLE = re.compile(r"들?(?:에서는|에서|에게|한테|으려고|려고|다가|면서|으로|까지|부터|이나|이|가|은|는|을|를|의|에|로|와|과|도|만|던|고|지)$|들$")
+
+
+def _stem(word: str) -> str:
+    for ending in (PARTICLE, re.compile(r"(?:했|하|한|해|이었|였)$")):
+        shorter = ending.sub("", word)
+        word = shorter or word
+    code = ord(word[-1]) - 0xAC00
+    if 0 <= code < 11172:
+        lead, vowel, final = code // 588, code // 28 % 21, code % 28
+        if final == 20:  # 과거형 받침 ㅆ: 샜 → 새
+            final = 0
+        if len(word) > 1 and vowel == 6 and final == 0:  # 열려 → 열리
+            vowel = 20
+        if len(word) > 1 and vowel == 20 and final == 4:  # 열린 → 열리
+            final = 0
+        word = word[:-1] + chr(0xAC00 + (lead * 21 + vowel) * 28 + final)
+    return SYNONYMS.get(word, word)
+
+
+def _content(text: str) -> set[str]:
+    words = re.sub(r"[?？!.,~]", " ", re.sub(r"\d+", " ", COUNTED.sub(" ", text))).split()
+    if words:
+        words[-1] = FINAL.sub("", words[-1])
+    stems = {_stem(w) for w in words if w}
+    return stems - FILLER
+
+
 def normalize(text: str) -> str:
     return re.sub(r"[\s?？!.,~]", "", text)
 
@@ -49,6 +86,8 @@ def meaning_differs(a: str, b: str) -> bool:
         sides = [(bool(left.search(t)), bool(right.search(t))) for t in (a, b)]
         if set(sides) == {(True, False), (False, True)}:
             return True
+    if _content(a) != _content(b):
+        return True
     return bool(set(SUBJECT.findall(a)) & set(OBJECT.findall(b)) or set(OBJECT.findall(a)) & set(SUBJECT.findall(b)))
 
 
@@ -78,22 +117,21 @@ class Matcher:
         top = float(scores[order[0]])
         if top < config.SIM_B:
             return Match("low", top)
-        # 가장 비슷한 무리 안에서 뜻이 다르다는 표시가 없는 질문만 답변 후보로 본다
-        near = [self.entries[i] for i in order if scores[i] >= top - config.CONFLICT_MARGIN]
-        same = [e for e in near if not meaning_differs(question, e["q"])]
-        if top >= config.SIM_A and same and len({e["answer"] for e in same}) == 1:
-            return Match("high", top, same[0])
+        same = [i for i in order if scores[i] >= config.SIM_A and not meaning_differs(question, self.entries[i]["q"])]
+        if same and len({self.entries[i]["answer"] for i in same}) == 1:
+            return Match("high", float(scores[same[0]]), self.entries[same[0]])
         return Match("mid", top, candidates=self._candidates(question, scores, order))
 
     def _candidates(self, question: str, scores, order) -> list[dict]:
         said = contains_keyword(self.case, question)
+        hints = [w for w in self.case.get("spoilers", []) if w not in question]
         picked = []
         for i in order:
             entry = self.entries[i]
             if scores[i] < config.SIM_B or len(picked) == config.CANDIDATE_COUNT:
                 break
             # 검수 전 질문은 다른 플레이어의 글이고, 새 키워드가 든 질문은 공짜 힌트가 된다
-            if entry["status"] == "pending" or contains_keyword(self.case, entry["q"]) - said:
+            if entry["status"] == "pending" or contains_keyword(self.case, entry["q"]) - said or any(w in entry["q"] for w in hints):
                 continue
             # 말투만 다른 같은 질문으로 세 칸을 채우지 않는다
             if any(self.entries[j]["answer"] == entry["answer"] and self.vectors[i] @ self.vectors[j] >= config.SIM_SAME

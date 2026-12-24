@@ -20,7 +20,6 @@ CANDIDATE_COUNT = 3
 SIM_A = 0.80  # 이상이면 사전 답변으로 확정
 SIM_B = 0.50  # 이상이면 후보 질문으로 제시
 SIM_SAME = 0.85  # 이상이면 같은 질문의 다른 말투로 본다 (반복 질문, 후보 중복 제거)
-CONFLICT_MARGIN = 0.10  # 1위와 이 차이 안에 답이 다른 질문이 있으면 확정하지 않는다
 
 LLM_MODEL = "gemini-3.8-flash"
 LLM_TIMEOUT_SEC = 5

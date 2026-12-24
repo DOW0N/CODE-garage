@@ -15,6 +15,7 @@ def pick(game, options, correct):
     ([" 수면 ", "불면증 "], RIGHT, "정답", 0),
     (["수면장애", "잠"], RIGHT, "정답", 0),
     (["불면증", "불면"], RIGHT, "키워드 부족", 5),
+    (["수면장애", "수면장애"], RIGHT, "키워드 부족", 5),
     (["불면증", ""], RIGHT, "키워드 부족", 5),
     (["불면증"], RIGHT, "키워드 부족", 5),
     (["수면장애", "피아노"], RIGHT, "키워드 부족", 5),
@@ -62,6 +63,7 @@ def test_keyword_boxes_are_limited(setup, words):
     ("모두 잠들었다", ("키워드 부족", True, [0]), "키워드 부족", 5),
     ("모두 잠들었다", ("정답", True, [0]), "키워드 부족", 5),
     ("불면증 환자가 모두 잠들었다", ("키워드 부족", True, [0, 1]), "정답", 0),
+    ("수면장애 환자를 위한 연주회였다", ("키워드 부족", True, [1]), "키워드 부족", 5),
     ("불면증 환자가 화가 났다", ("키워드 부족", False, [1]), "오답", 5),
     ("불면증 환자가 모두 잠들었고 불이 났다", ("오답", True, []), "오답", 5),
 ])
@@ -82,6 +84,16 @@ def test_mode_a_falls_back_for_one_submission_only(setup):
     options = game.lock_keywords(["불면증", "잠"])
     assert game.submit_option(pick(game, options, WRONG)).mode == "B"
     assert game.mode == "A"
+    with pytest.raises(ValueError):
+        game.lock_keywords(["불면증", "잠"])
+
+
+def test_fallback_ends_when_the_player_goes_back_to_asking(setup):
+    game, llm, _ = setup()
+    llm.fail = True
+    with pytest.raises(LLMUnavailable):
+        game.submit_text("모두 잠들었다")
+    game.ask("바다가 정말 넓었나요?")
     with pytest.raises(ValueError):
         game.lock_keywords(["불면증", "잠"])
 

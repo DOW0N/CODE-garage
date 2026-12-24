@@ -43,5 +43,7 @@ def test_keyword_is_found_through_synonyms_and_spacing():
     case = load_case("case_001")
     assert contains_keyword(case, "관객이 불면 증이 있었나요?") == {0}
     assert contains_keyword(case, "관객들이 잠들었나요?") == {1}
+    # "수면" inside "수면장애" is not a second keyword
+    assert contains_keyword(case, "수면장애 환자를 위한 연주회였다") == {0}
     # a one-letter keyword must not match inside another word
     assert contains_keyword(case, "잠시 뒤 나갔나요?") == set()

@@ -21,10 +21,25 @@ def test_meaning_differs(a, b):
 
 
 @pytest.mark.parametrize("a,b", [
+    ("평범한 연주회였나요?", "특별한 연주회였나요?"), ("관객이 의사였나요?", "관객이 환자였나요?"),
+    ("관객이 우울증 환자였나요?", "관객이 불면증 환자였나요?"), ("관객이 모두 잠든 척했나요?", "관객이 모두 잠들었나요?"),
+    ("관객이 연주를 듣기 전에 잠들었나요?", "관객이 연주를 듣다가 잠들었나요?"),
+    ("위층에서 물이 안 넘쳤나요?", "윗집이 물을 안 잠갔나요?"), ("옆집에서 물이 넘쳤나요?", "윗집에서 물이 넘쳤나요?"),
+    ("침실 천장에서 물이 샜나요?", "거실 천장에서 물이 샜나요?"),
+    ("거실은 위층 사람의 집인가요?", "위층은 다른 사람의 집인가요?"),
+    ("여자가 우산을 썼나요?", "여자가 숨으려고 우산을 썼나요?"),
+])
+def test_one_changed_word_is_a_different_question(a, b):
+    assert meaning_differs(a, b) and meaning_differs(b, a)
+
+
+@pytest.mark.parametrize("a,b", [
+    ("천장에서 물이 샜나요?", "천장에서 물이 새고 있었어?"), ("관객들이 실망했나요?", "관객이 실망한 건가요?"),
+    ("윗집에서 물이 넘쳤나요?", "위층에서 물이 넘쳤어요?"), ("청중이 화가 났나요?", "관객이 화가 났나요?"),
     ("돈이 들어 있었나요?", "돈이 들었나요?"), ("안방에 있었나요?", "안방에 있나요?"),
     ("세 명이 있었나요?", "3명이 있었나요?"), ("두 사람은 아는 사이였나요?", "둘이 알던 사이야?"),
     ("관객이 모두 잠들었나요?", "관객이 잠들었나요?"),
-    ("거실에서 우산을 썼나요?", "거실 안에 있을 때 우산을 썼나요?"),
+    ("거실에서 우산을 썼나요?", "거실에서 우산을 쓰고 있었나요?"),
 ])
 def test_meaning_is_the_same(a, b):
     assert not meaning_differs(a, b) and not meaning_differs(b, a)
@@ -69,12 +84,12 @@ def test_opposite_question_is_not_confirmed():
 
 
 def test_unrelated_same_polarity_match_does_not_replace_the_closest():
-    m = matcher([(entry("문이 열렸나요?"), HIGH + config.CONFLICT_MARGIN), (entry("창이 안 열렸나요?", "아니오"), HIGH - 0.01)])
+    m = matcher([(entry("문이 열렸나요?"), HIGH + 0.1), (entry("창이 안 열렸나요?", "아니오"), HIGH)])
     assert m.lookup("문이 안 열렸나요?").level == "mid"
 
 
 def test_close_rivals_with_different_answers_are_not_confirmed():
-    m = matcher([(entry("봉투를 열었나요?"), HIGH), (entry("봉투를 찢었나요?", "아니오"), HIGH - config.CONFLICT_MARGIN / 2)])
+    m = matcher([(entry("봉투를 열었나요?"), HIGH), (entry("봉투를 찢었나요?", "아니오"), HIGH - 0.02)])
     assert m.lookup("봉투를 뜯었나요?").level == "mid"
 
 
@@ -87,6 +102,17 @@ def test_rival_that_clearly_means_something_else_is_ignored():
 def test_identical_text_is_confirmed_even_with_rivals():
     m = matcher([(entry("봉투를 열었나요?"), HIGH), (entry("봉투를 찢었나요?", "아니오"), HIGH)])
     assert m.lookup("봉투를  열었나요").level == "high"
+
+
+def test_same_words_with_different_answers_are_not_confirmed():
+    m = matcher([(entry("문이 열렸나요?"), HIGH), (entry("문이 열려 있었나요?", "아니오"), HIGH)])
+    assert m.lookup("혹시 문이 열렸나요?").level == "mid"
+
+
+def test_candidates_do_not_hint_at_the_truth():
+    m = matcher([(entry("관객이 곯아떨어졌나요?"), MID), (entry("관객이 울었나요?"), MID)])
+    m.case = {**CASE, "spoilers": ["곯아"]}
+    assert [c["q"] for c in m.lookup("관객이 뭔가 했나요?").candidates] == ["관객이 울었나요?"]
 
 
 def test_low():

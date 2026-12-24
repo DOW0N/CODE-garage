@@ -40,9 +40,12 @@ def squash(text: str) -> str:
 
 
 def contains_keyword(case: dict, text: str) -> set[int]:
-    text = squash(text)
-    return {
-        i for i, keyword in enumerate(case["keywords"])
+    text, found = squash(text), set()
+    words = [(squash(w), i) for i, k in enumerate(case["keywords"]) for w in [k["word"], *k["synonyms"]]]
+    # 긴 낱말부터 찾아 지운다. "수면장애" 속의 "수면"을 다른 키워드로 세지 않기 위해서다
+    for word, i in sorted(words, key=lambda pair: -len(pair[0])):
         # 한 글자 낱말은 "잠시" 같은 다른 낱말에 걸리므로 문장 안에서는 찾지 않는다
-        if any(len(squash(w)) > 1 and squash(w) in text for w in [keyword["word"], *keyword["synonyms"]])
-    }
+        if len(word) > 1 and word in text:
+            found.add(i)
+            text = text.replace(word, " ")
+    return found

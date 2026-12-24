@@ -102,7 +102,7 @@ class LLM:
                 # shortcut: httpx는 연결·읽기 단계마다 제한을 따로 재므로 최악의 경우 5초를 넘을 수 있다, 실제로 늦어지면 별도 스레드로 전체 시간을 끊는다
                 response = self.post(URL, json=body, timeout=left,
                                      headers={"Authorization": f"Bearer {os.environ['GEMINI_API_KEY']}"})
-            except httpx.HTTPError as error:
+            except (httpx.HTTPError, UnicodeError) as error:
                 raise LLMUnavailable(type(error).__name__) from None
             if 400 <= response.status_code < 500:
                 # 할당량 초과나 키 문제는 바로 다시 불러도 풀리지 않는다
@@ -113,6 +113,6 @@ class LLM:
                 result = json.loads(response.json()["choices"][0]["message"]["content"])
                 if set(result) == set(schema["properties"]) and valid(result):
                     return result
-            except (ValueError, KeyError, IndexError, TypeError):
+            except (ValueError, KeyError, IndexError, TypeError, RecursionError):
                 pass
         raise LLMUnavailable("쓸 수 있는 응답을 받지 못했습니다")

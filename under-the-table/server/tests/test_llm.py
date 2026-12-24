@@ -72,7 +72,7 @@ def test_refusals_pause_the_llm(make, status):
     assert llm.available()
 
 
-@pytest.mark.parametrize("failure", [httpx.ReadTimeout("slow"), httpx.ConnectError("down"), 503])
+@pytest.mark.parametrize("failure", [UnicodeEncodeError("ascii", "키", 0, 1, "x"), httpx.ReadTimeout("slow"), httpx.ConnectError("down"), 503])
 def test_passing_failures_affect_only_this_question(make, failure):
     llm, server = make(failure)
     with pytest.raises(LLMUnavailable):

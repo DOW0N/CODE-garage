@@ -4,6 +4,8 @@
 """
 import argparse
 import json
+import os
+import time
 
 import config
 from engine.cases import load_case, load_questions
@@ -13,10 +15,27 @@ from engine.matcher import normalize
 from engine.store import Store
 
 
+def _write(path, text: str) -> None:
+    """쓰다가 멈춰도 원래 파일이 깨지지 않게 한다."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    part.write_text(text, encoding="utf-8")
+    os.replace(part, path)
+
+
+def finish(path, progress, existing: list[dict], accepted: list[dict]):
+    """사전에 합치고 진행 파일을 보관한다. 도중에 멈춰 다시 실행해도 중복되지 않는다."""
+    seen = {normalize(e["q"]) for e in existing}
+    merged = existing + [e for e in accepted if normalize(e["q"]) not in seen]
+    _write(path, "[\n" + ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in merged) + "\n]\n")
+    done = progress.with_name(f"{progress.stem}_{time.time_ns()}.done.json")
+    progress.rename(done)
+    return done
+
+
 def make_questions(case: dict, llm, existing: list[dict], progress, count: int = 100) -> tuple[list, list]:
     def save():
-        progress.parent.mkdir(parents=True, exist_ok=True)
-        progress.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+        _write(progress, json.dumps(state, ensure_ascii=False, indent=2))
 
     if progress.exists():
         state = json.loads(progress.read_text(encoding="utf-8"))
@@ -59,11 +78,8 @@ def main():
     left = len(json.loads(progress.read_text(encoding="utf-8"))["todo"])
     if left:
         raise SystemExit(f"{len(accepted)}개 완료, {left}개 남음. 할당량이 돌아오면 다시 실행하세요")
-    path = config.CASES_DIR / f"{args.case_id}_questions.json"
-    lines = ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in existing + accepted)
-    path.write_text(f"[\n{lines}\n]\n", encoding="utf-8")
-    progress.rename(progress.with_suffix(".done.json"))
-    print(f"{len(accepted)}개 추가. 답이 갈려 직접 확인할 질문 {len(review)}개: {progress.with_suffix('.done.json')}")
+    done = finish(config.CASES_DIR / f"{args.case_id}_questions.json", progress, existing, accepted)
+    print(f"{len(accepted)}개 추가. 답이 갈려 직접 확인할 질문 {len(review)}개: {done}")
 
 
 if __name__ == "__main__":

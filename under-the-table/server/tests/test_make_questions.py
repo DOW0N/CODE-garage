@@ -2,7 +2,7 @@ import json
 
 from engine.cases import load_case
 from engine.llm import LLMUnavailable
-from tools.make_questions import make_questions
+from tools.make_questions import finish, make_questions
 
 CASE = load_case("case_001")
 
@@ -48,3 +48,18 @@ def test_it_resumes_after_the_quota_runs_out(tmp_path):
     accepted, _ = make_questions(CASE, second, [], progress)
     assert [e["q"] for e in accepted] == ["피아노가 낡았나요?", "조명이 어두웠나요?"]
     assert second.generated == 0
+
+
+def test_finishing_twice_neither_duplicates_nor_loses_anything(tmp_path):
+    questions, progress = tmp_path / "q.json", tmp_path / "p.json"
+    old = [{"q": "관객이 있었나요?"}]
+    new = [{"q": "피아노가 낡았나요?"}]
+    progress.write_text('{"review": [1]}')
+    first = finish(questions, progress, old, new)
+    assert json.loads(questions.read_text(encoding="utf-8")) == old + new
+    # killed before the progress file was moved, then run again
+    progress.write_text('{"review": [2]}')
+    second = finish(questions, progress, old + new, new)
+    assert json.loads(questions.read_text(encoding="utf-8")) == old + new
+    assert (first.read_text(), second.read_text()) == ('{"review": [1]}', '{"review": [2]}')
+    assert not progress.exists()
