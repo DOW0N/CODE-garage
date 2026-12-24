@@ -1,0 +1,16 @@
+{
+  "name": "언더 더 테이블: 미스터리 케이스",
+  "short_name": "언더 더 테이블",
+  "description": "예, 아니오로만 답하는 경감에게 물어 사건의 진상을 밝히는 추리 게임",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1b1517",
+  "theme_color": "#1b1517",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -184,6 +184,36 @@ def test_hint_opens_after_ten_minutes_and_a_win_unlocks_the_text(world):
     p.post("hint", 400)
 
 
+def test_tutorial_hints_open_at_once(world):
+    p = world.player().start("case_000")
+    assert p.state()["hint_opens_in"] == 0
+    p.post("hint")
+
+
+def test_built_web_app_is_served_without_hiding_the_api(world, tmp_path, monkeypatch):
+    (tmp_path / "dist").mkdir()
+    (tmp_path / "dist" / "index.html").write_text("<p>game</p>")
+    monkeypatch.setattr(config, "WEB_DIR", tmp_path / "dist")
+    world.restart()
+    http = TestClient(world.app)
+    assert http.get("/").text == "<p>game</p>"
+    assert http.get("/api/cases").status_code == 200 and http.get("/api/nope").status_code == 404
+    assert http.get("/..%2f..%2fserver/cases/case_001.json").status_code == 404
+
+
+def test_admin_sees_the_facts_to_review_against(world):
+    assert TestClient(world.app).get("/api/admin/facts").status_code == 401
+    facts = TestClient(world.app).get("/api/admin/facts", headers=ADMIN).json()["facts"]
+    assert facts["case_001"] == CASE["facts"]
+
+
+def test_the_problem_is_hidden_until_the_timer_starts(world):
+    p = world.player()
+    assert CASE["problem"] not in p.http.get("/api/cases").text
+    p.start()
+    assert p.state()["case"]["problem"] == CASE["problem"]
+
+
 def test_no_hints_once_the_options_are_shown(world):
     p = world.player().start()
     world.t += config.HINT_UNLOCK_SEC

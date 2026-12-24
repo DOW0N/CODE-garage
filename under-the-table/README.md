@@ -1,6 +1,6 @@
 # 언더 더 테이블: 미스터리 케이스
 
-테이블 아래 숨겨진 진실을, 질문 하나로 파헤치는 추리게임. 지금은 판정 엔진, 미니게임 2종, 서버까지 만들었다. 화면은 아직 없고 터미널에서 플레이할 수 있다.
+테이블 아래 숨겨진 진실을, 질문 하나로 파헤치는 추리게임. 지금은 판정 엔진, 미니게임 2종, 서버, 화면까지 만들었다. 장면 그림과 사건 4개가 남았다.
 
 ## 실행
 ```bash
@@ -14,10 +14,13 @@ cd server
 ../.venv/bin/python -m tools.measure --route llm             # LLM 경로 정확도 (키 필요)
 ../.venv/bin/python -m tools.make_questions case_001         # LLM으로 질문 사전 늘리기 (키 필요)
 ```
-서버는 이렇게 켠다.
+게임은 이렇게 켠다. `web/dist`가 있으면 서버가 화면까지 함께 내보낸다. http://localhost:8000 에서 플레이하고, 관리자 화면은 http://localhost:8000/#/admin 이다.
 ```bash
+(cd ../web && npm install && npm run build)
 ADMIN_PASSWORD=길고-추측하기-어려운-값 ../.venv/bin/uvicorn app:create_app --factory --port 8000
 ```
+화면을 고칠 때는 서버를 켜 둔 채 `web/`에서 `npm run dev`를 쓴다. 화면 테스트는 `npm test`다.
+
 Gemini 키는 환경 변수 `GEMINI_API_KEY`로 넣는다. 없으면 LLM 없이 동작한다.
 `ADMIN_PASSWORD`가 없으면 관리자 API는 항상 거절한다.
 
@@ -35,7 +38,7 @@ Gemini 키는 환경 변수 `GEMINI_API_KEY`로 넣는다. 없으면 LLM 없이 
 | `POST …/keywords` `{words}`, `…/option` `{index}` | B모드 정답 발의 1, 2단계 |
 | `POST …/hint`, `…/minigame` `{answer}` | 힌트 요청, 미니게임 답 |
 | `POST …/give-up`, `…/dispute` `{log_id, reason}` | 포기, 이의 제기 |
-| `GET /api/admin/status`, `unresolved`, `pending`, `disputes`, `metrics` | 관리자 조회 (`Authorization: Bearer 비밀번호`) |
+| `GET /api/admin/status`, `facts`, `unresolved`, `pending`, `disputes`, `metrics` | 관리자 조회 (`Authorization: Bearer 비밀번호`) |
 | `POST /api/admin/questions` `{case_id, q, answer, fact_ids}` | 검수한 답을 `verified`로 사전에 저장 |
 
 ## 구조
@@ -43,6 +46,7 @@ Gemini 키는 환경 변수 `GEMINI_API_KEY`로 넣는다. 없으면 LLM 없이 
 |---|---|
 | `server/config.py` | 설정값 전부 |
 | `server/cases/` | 사건 파일과 질문 사전 (**진상 포함**, 프론트엔드로 옮기지 않는다) |
+| `web/src/` | 화면. `text.ts`에 NPC 대사와 안내 문구가 있다 |
 | `server/app.py` | API |
 | `server/engine/session.py` | 타이머, 패널티 합산, 힌트, 판 저장 |
 | `server/engine/judge.py` | 한 판의 질문 판정과 정답 발의 |

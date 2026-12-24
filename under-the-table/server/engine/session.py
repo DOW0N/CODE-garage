@@ -115,6 +115,8 @@ class Session:
         return {"kind": "minigame", **result}
 
     def _hint_opens_in(self) -> int:
+        if self.game.case["difficulty"] == "tutorial":
+            return 0
         return max(0, config.HINT_UNLOCK_SEC - self.elapsed)
 
     # --- 화면 ---

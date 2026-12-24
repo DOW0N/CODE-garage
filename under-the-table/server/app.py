@@ -10,6 +10,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import config
@@ -123,7 +124,8 @@ def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastA
             status = ("playing" if None in results else "solved" if "solved" in results
                       else "gave_up" if games else "unsolved")
             ranked = case["difficulty"] != "tutorial"
-            return {**public_view(case), "status": status,
+            # 상황 문장은 판을 시작해 타이머가 흐를 때 공개한다
+            return {**{k: case[k] for k in ("id", "title", "difficulty")}, "status": status,
                     "my_record": min((g["seconds"] for g in games if g["result"] == "solved"), default=None),
                     "best_record": best.get(case["id"]) if ranked else None}
         return {"cases": [item(case) for case in cases.values()]}
@@ -188,6 +190,10 @@ def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastA
     def llm_status():
         return {"llm_available": llm.available(), "calls_today": store.llm_calls_today(), "daily_limit": config.LLM_DAILY_CALLS}
 
+    @app.get("/api/admin/facts", dependencies=[Depends(admin)])
+    def facts():
+        return {"facts": {case_id: case["facts"] for case_id, case in cases.items()}}
+
     @app.get("/api/admin/unresolved", dependencies=[Depends(admin)])
     def unresolved():
         return {"unresolved": [u for u in store.unresolved() if unknown(u["case_id"], u["question"])]}
@@ -222,5 +228,8 @@ def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastA
             save_questions(questions_path(body.case_id), entries)
             matchers[body.case_id] = Matcher(cases[body.case_id], entries, embed)
         return {"entry": entry}
+
+    if config.WEB_DIR.is_dir():
+        app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True))
 
     return app

@@ -1,0 +1,101 @@
+import { useCallback, useEffect, useState } from 'react'
+import { api, type CaseItem, type Difficulty, type Game } from './api.ts'
+import { caseNumber, clock, DIFFICULTY, STATUS } from './text.ts'
+import { Modal, TableScene } from './ui.tsx'
+
+export default function CaseList() {
+  const [cases, setCases] = useState<CaseItem[]>()
+  const [error, setError] = useState('')
+  const [filter, setFilter] = useState<Difficulty | 'all'>('all')
+  const [chosen, setChosen] = useState<CaseItem>()
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(() => {
+    api<{ cases: CaseItem[] }>('/cases').then(
+      (data) => {
+        setCases(data.cases)
+        setError('')
+      },
+      (e: Error) => setError(e.message),
+    )
+  }, [])
+  useEffect(load, [load])
+
+  async function start(item: CaseItem) {
+    setBusy(true)
+    try {
+      const { game } = await api<{ game: Game }>(`/cases/${item.id}/games`, {})
+      window.location.hash = `/game/${game.id}`
+    } catch (e) {
+      setChosen(undefined)
+      setError((e as Error).message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="list">
+      <header className="hero">
+        <TableScene />
+        <div>
+          <h1>언더 더 테이블</h1>
+          <p>예, 아니오로만 답하는 경감에게 물어 사건의 진상을 밝히세요.</p>
+        </div>
+      </header>
+      <div className="filters" role="group" aria-label="난이도">
+        {(['all', 'tutorial', 'easy', 'medium', 'hard'] as const).map((d) => (
+          <button key={d} aria-pressed={filter === d} onClick={() => setFilter(d)}>
+            {d === 'all' ? '전체' : DIFFICULTY[d]}
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p className="alert" role="alert">
+          {error} <button onClick={load}>다시 불러오기</button>
+        </p>
+      )}
+      {!cases && !error && <p className="muted">사건 파일을 가져오는 중입니다.</p>}
+      <ul className="cases">
+        {cases
+          ?.filter((c) => filter === 'all' || c.difficulty === filter)
+          .map((c) => (
+            <li key={c.id}>
+              <button className="paper" disabled={busy} onClick={() => (c.status === 'playing' ? start(c) : setChosen(c))}>
+                <span className="case-top">
+                  <span>{caseNumber(c.id)}</span>
+                  <span>{DIFFICULTY[c.difficulty]}</span>
+                </span>
+                <strong>{c.title}</strong>
+                <span className={`stamp ${c.status}`}>{STATUS[c.status]}</span>
+                <span className="case-records">
+                  <span>내 기록 {c.my_record === null ? '없음' : clock(c.my_record)}</span>
+                  {c.difficulty !== 'tutorial' && <span>1위 {c.best_record === null ? '없음' : clock(c.best_record)}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+      </ul>
+      {cases && !cases.some((c) => filter === 'all' || c.difficulty === filter) && (
+        <p className="muted">이 난이도의 사건은 아직 없습니다.</p>
+      )}
+      {chosen && (
+        <Modal title={chosen.title} onClose={() => setChosen(undefined)}>
+          <h2>{chosen.title}</h2>
+          <p>시작하면 사건이 공개되고 타이머가 흐릅니다. 화면을 닫아도 멈추지 않습니다.</p>
+          {chosen.difficulty === 'tutorial' ? (
+            <p>튜토리얼은 패널티가 없습니다. 편하게 물어보세요.</p>
+          ) : (
+            <p>질문 하나에 1분, 틀린 발의에 5분이 기록에 더해집니다.</p>
+          )}
+          {chosen.status !== 'unsolved' && <p>1위 기록에는 첫 플레이만 올라갑니다.</p>}
+          <div className="actions">
+            <button onClick={() => setChosen(undefined)}>돌아가기</button>
+            <button className="primary" disabled={busy} onClick={() => start(chosen)}>
+              수사 시작
+            </button>
+          </div>
+        </Modal>
+      )}
+    </main>
+  )
+}

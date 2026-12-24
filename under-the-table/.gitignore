@@ -4,3 +4,5 @@ __pycache__/
 server/models/
 server/data/
 .env
+web/node_modules/
+web/dist/

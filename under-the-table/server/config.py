@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 CASES_DIR = ROOT / "cases"
 MODEL_DIR = ROOT / "models" / "ko-sroberta-multitask"
+WEB_DIR = ROOT.parent / "web" / "dist"  # npm run build 결과
 DB_PATH = ROOT / "data" / "game.db"
 
 QUESTION_PENALTY_MIN = 1
