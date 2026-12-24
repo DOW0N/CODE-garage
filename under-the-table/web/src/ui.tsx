@@ -30,6 +30,21 @@ export function Modal({ title, onClose, className = '', children }: {
   )
 }
 
+/** 중절모와 깃을 세운 외투의 검은 윤곽 */
+export function Broker() {
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="52" r="46" fill="#c9a04e" opacity=".35" />
+      <path d="M8 120q4-34 36-40l16 10 16-10q32 6 36 40Z" fill="#141012" />
+      <path d="M42 48h36v22q-6 16-18 16T42 70Z" fill="#141012" />
+      <path d="m36 92 6-24 18 24-10 14ZM84 92l-6-24-18 24 10 14Z" fill="#251d20" stroke="#c9a04e" strokeWidth="1.5" />
+      <path d="M38 40q2-26 12-26 6 0 10 4 4-4 10-4 10 0 12 26Z" fill="#141012" />
+      <path d="M38 32h44v8H38z" fill="#8a2232" />
+      <ellipse cx="60" cy="43" rx="38" ry="7" fill="#141012" />
+    </svg>
+  )
+}
+
 /** 갓등이 비추는 탁자. 8단계에서 사건 그림이 들어오기 전까지 장면 자리에 쓴다. */
 export function TableScene() {
   return (

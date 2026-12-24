@@ -62,6 +62,12 @@ export function shareText(game: Game): string {
   return `[언더 더 테이블] ${game.case.title}\n기록 ${record} · 질문 ${game.questions}개 · 힌트 ${game.hints.length}개`
 }
 
+/** 진상에서 키워드가 나온 자리를 나눈다. 홀수 번째 조각이 키워드다. */
+export function splitKeywords(truth: string, keywords: string[]): string[] {
+  const longest = keywords.toSorted((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  return truth.split(new RegExp(`(${longest.join('|')})`))
+}
+
 /** 튜토리얼에서 지금 할 일을 알려준다. */
 export function coach(game: Game): string | null {
   if (game.case.difficulty !== 'tutorial' || game.result) return null

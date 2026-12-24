@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ANSWERS, type Game } from './api.ts'
-import { clock, coach, say, shareText } from './text.ts'
+import { clock, coach, say, shareText, splitKeywords } from './text.ts'
 
 const game = {
   case: { title: '거실의 우산', difficulty: 'tutorial', keyword_count: 1 },
@@ -21,6 +21,11 @@ test('shared result never carries the truth', () => {
   assert.match(solved, /01:15 · 질문 4개 · 힌트 1개/)
   assert.doesNotMatch(solved, /비밀/)
   assert.match(shareText({ ...game, result: 'gave_up', record_seconds: 75 }), /기록 포기/)
+})
+
+test('keywords are marked inside the truth, longer ones first', () => {
+  assert.deepEqual(splitKeywords('불면증이라 잠을 못 잔다', ['잠', '불면증']), ['', '불면증', '이라 ', '잠', '을 못 잔다'])
+  assert.deepEqual(splitKeywords('없다', ['잠']), ['없다'])
 })
 
 test('coach follows the tutorial and stays out of real cases', () => {

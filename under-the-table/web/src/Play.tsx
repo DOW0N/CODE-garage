@@ -196,6 +196,9 @@ export default function Play({ id }: { id: string }) {
     )
 
   const count = game.case.keyword_count
+  const total = clock(game.elapsed_seconds + passed + game.penalty_minutes * 60)
+  const costs = game.case.difficulty !== 'tutorial'
+  const wrongCost = costs && <p className="cost">틀리거나 키워드가 부족하면 기록에 5분이 더해집니다.</p>
   const slots = Array.from({ length: count }, (_, i) => words[i] ?? '')
   const setWord = (i: number, value: string) => setWords(slots.map((w, j) => (i === j ? value : w)))
   const byKeywords = game.mode === 'B' || game.fallback
@@ -208,10 +211,11 @@ export default function Play({ id }: { id: string }) {
     <main className="play">
       <header className="bar">
         <a href="#/" className="pill">사건 목록</a>
-        <span className="pill" role="timer" aria-label="걸린 시간">
-          {clock(game.elapsed_seconds + passed)}
+        <span className="pill title">{game.case.title}</span>
+        <span className="pill" role="timer" aria-label="기록 (패널티 포함)">
+          {total}
+          {game.penalty_minutes > 0 && <small>패널티 {game.penalty_minutes}분 포함</small>}
         </span>
-        <span className="pill">패널티 +{game.penalty_minutes}분</span>
       </header>
 
       <div className="scene"><TableScene /></div>
@@ -257,6 +261,7 @@ export default function Play({ id }: { id: string }) {
           onChange={(e) => setQuestion(e.target.value)}
         />
         <button className="primary" disabled={busy}>{busy ? '확인 중' : '질문'}</button>
+        <small>{question.length}/100자{costs && <span className="cost"> · 답을 들으면 +1분</span>}</small>
       </form>
 
       <section className="tools">
@@ -267,7 +272,7 @@ export default function Play({ id }: { id: string }) {
           ))}
         </fieldset>
         <div className="buttons">
-          <button className="primary" onClick={() => { setError(''); setPanel('answer') }}>정답 발의</button>
+          <button className="danger" onClick={() => { setError(''); setPanel('answer') }}>정답 발의</button>
           {minigame?.status === 'playing' && minigameLeft > 0 ? (
             <button onClick={() => { setBroker(broker || line('broker')); setPanel('minigame') }}>미니게임 계속 ({minigameLeft}초)</button>
           ) : (
@@ -286,6 +291,7 @@ export default function Play({ id }: { id: string }) {
         <Modal title="진상 고르기" className="wide">
           <h2>진상을 고르세요</h2>
           <p>남은 기회 {game.wrong_options_left}번. 키워드는 이미 확정되었습니다.</p>
+          {wrongCost}
           <div className="candidates">
             {game.options.map((o, i) => (
               <button key={o} disabled={busy} onClick={() => void propose('option', { index: i })}>{o}</button>
@@ -299,6 +305,7 @@ export default function Play({ id }: { id: string }) {
           {byKeywords ? (
             <form onSubmit={(e) => { e.preventDefault(); void propose('keywords', { words: slots }) }}>
               <p>핵심 키워드를 적으면 진상 후보 4개가 나옵니다. 제출한 뒤에는 키워드를 고칠 수 없고, 후보 하나를 꼭 골라야 합니다.</p>
+              {wrongCost}
               {slots.map((w, i) => (
                 <label key={i}>
                   키워드 {i + 1}
@@ -308,12 +315,13 @@ export default function Play({ id }: { id: string }) {
               {errorLine}
               <div className="actions">
                 <button type="button" onClick={() => setPanel(null)}>더 조사하기</button>
-                <button className="primary" disabled={busy}>키워드 확정</button>
+                <button className="danger" disabled={busy}>키워드 확정</button>
               </div>
             </form>
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); void propose('submit', { text }) }}>
               <p>무슨 일이 왜 일어났는지 이어지게 적어 주세요. 핵심 키워드 {count}개가 들어가야 합니다.</p>
+              {wrongCost}
               <label>
                 사건의 진상
                 <textarea required rows={6} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} />
@@ -321,7 +329,7 @@ export default function Play({ id }: { id: string }) {
               {errorLine}
               <div className="actions">
                 <button type="button" onClick={() => setPanel(null)}>더 조사하기</button>
-                <button className="primary" disabled={busy}>{busy ? '확인 중' : '발의하기'}</button>
+                <button className="danger" disabled={busy}>{busy ? '확인 중' : '발의하기'}</button>
               </div>
             </form>
           )}
@@ -341,6 +349,7 @@ export default function Play({ id }: { id: string }) {
       {newHint > 0 && (
         <Modal title={`${newHint}번째 힌트`} className="hint-stage" onClose={() => setNewHint(0)}>
           <TableScene />
+          <div className="hint-top"><span className="pill">{game.case.title}</span><span className="pill">{total}</span></div>
           <p className="broker-line"><b>브로커</b> {broker}</p>
           <div className="hint-box">
             <h2>{newHint}번째 힌트</h2>

@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import type { Minigame as Data } from './api.ts'
-import { Modal } from './ui.tsx'
+import { Broker, Modal } from './ui.tsx'
 
 export default function Minigame({ data, secondsLeft, line, error, busy, onAnswer, onRetry, onClose }: {
   data: Data
@@ -24,9 +24,12 @@ export default function Minigame({ data, secondsLeft, line, error, busy, onAnswe
   return (
     <Modal title="브로커의 미니게임" className="minigame" onClose={onClose}>
       <h2>{data.kind === 'safe' ? '금고 열기' : '암호 해독'}</h2>
-      <p className="speech">
-        <b>브로커</b> <span aria-live="polite">{line}</span>
-      </p>
+      <div className="broker">
+        <Broker />
+        <p className="speech">
+          <b>브로커</b> <span aria-live="polite">{line}</span>
+        </p>
+      </div>
       {playing && (
         <div className="countdown">
           <span role="timer">남은 시간 {secondsLeft}초</span>

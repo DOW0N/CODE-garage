@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react'
 import type { Game } from './api.ts'
-import { clock, shareText } from './text.ts'
+import { clock, shareText, splitKeywords } from './text.ts'
 import { TableScene } from './ui.tsx'
 
 export default function Result({ game, speech, children }: { game: Game; speech: string; children: ReactNode }) {
@@ -36,7 +36,7 @@ export default function Result({ game, speech, children }: { game: Game; speech:
           <div><dt>힌트</dt><dd>{game.hints.length}개</dd></div>
         </dl>
         <h2>사건의 진상</h2>
-        <p>{game.truth}</p>
+        <p>{splitKeywords(game.truth!, game.keywords!).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))}</p>
         <p className="muted">핵심 키워드: {game.keywords!.join(', ')}</p>
         <div className="actions">
           <button onClick={() => void share()}>결과 공유</button>

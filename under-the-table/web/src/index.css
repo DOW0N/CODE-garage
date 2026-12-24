@@ -41,6 +41,9 @@ legend { padding: 0; margin-bottom: 6px; color: var(--soft); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 .ask { display: flex; gap: 8px; }
 .ask button { flex: none; }
+.play > .ask { flex-wrap: wrap; row-gap: 2px; }
+.play > .ask input { flex: 1; }
+.play > .ask small { flex-basis: 100%; color: var(--soft); font-size: 14px; }
 
 /* 종이 카드와 도장 */
 .paper { background: var(--paper); color: var(--ink); }
@@ -55,7 +58,17 @@ legend { padding: 0; margin-bottom: 6px; color: var(--soft); }
 .stamp.playing { color: #7a5510; }
 .stamp.big { font-size: clamp(26px, 7vw, 40px); border-width: 4px; padding: 2px 18px; }
 
-.speech { background: var(--green); color: #fff; padding: 14px 16px; border-left: 5px solid var(--gold); }
+/* 경감과 브로커의 대사 상자는 힌트 상자와 같은 칠판 바탕과 이중 테두리를 쓴다 */
+.speech, .hint-box {
+  color: #fff; border: 2px solid #d9ddd6; outline: 1px solid var(--gold); outline-offset: -7px;
+  background: repeating-linear-gradient(97deg, #ffffff08 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(8deg, #ffffff06 0 2px, transparent 2px 11px), rgb(31 59 51 / .93);
+}
+.speech { padding: 16px 18px; }
+.speech.yes, .speech.no, .speech.maybe, .speech.skip { border-left-width: 6px; }
+mark { background: none; color: var(--wine); font-weight: 900; }
+.cost { color: var(--pink); }
+.broker { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; }
 .speech b { color: var(--gold-light); margin-right: 6px; }
 .speech em { font-style: normal; font-weight: 700; color: var(--pink); white-space: nowrap; }
 .yes { border-left-color: var(--yes); } .no { border-left-color: var(--no); }
@@ -84,7 +97,7 @@ body:has(.hero) { overflow-x: clip; }
 
 /* 수사 화면: 좁으면 한 줄, 넓으면 왼쪽 장면과 대화, 오른쪽 사건 자료 */
 .play {
-  max-width: 1280px; margin: 0 auto; padding: 0 16px 96px; display: grid; gap: 14px; align-items: start;
+  max-width: 1280px; margin: 0 auto; padding: 0 16px 120px; display: grid; gap: 14px; align-items: start;
   grid-template: 'scene' 'card' 'talk' 'tools' 'record' / minmax(0, 1fr);
 }
 .bar { position: fixed; inset: 0 0 auto; z-index: 2; display: flex; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; pointer-events: none; }
@@ -94,6 +107,9 @@ body:has(.hero) { overflow-x: clip; }
   text-decoration: none; font-variant-numeric: tabular-nums;
 }
 .bar .pill:first-child { margin-right: auto; }
+.bar .title { overflow: hidden; text-overflow: ellipsis; display: block; line-height: 42px; flex: 0 1 auto; }
+.pill small { margin-left: 8px; font-weight: 400; color: var(--pink); font-size: 14px; }
+@media (max-width: 600px) { .bar .title { display: none; } }
 .pill[role=timer] { font-weight: 700; color: var(--gold-light); }
 .scene { grid-area: scene; height: 150px; }
 .case-card { grid-area: card; padding: 18px; display: grid; gap: 10px; }
@@ -161,7 +177,6 @@ dialog.hint-stage {
 .broker-line b { color: var(--gold-light); margin-right: 6px; }
 .hint-box {
   width: min(760px, calc(100% - 20px)); padding: 18px clamp(34px, 9vw, 92px) 22px; text-align: center;
-  border: 2px solid #d9ddd6; outline: 1px solid var(--gold); outline-offset: -8px;
   background:
     radial-gradient(circle at 0 50%, transparent 0 14px, #c9a04e55 15px 16px, transparent 17px) 0 50% / 90px 100% no-repeat,
     radial-gradient(circle at 100% 50%, transparent 0 14px, #c9a04e55 15px 16px, transparent 17px) 100% 50% / 90px 100% no-repeat,
@@ -172,7 +187,8 @@ dialog.hint-stage {
     rgb(31 59 51 / .93);
   animation: hint .35s .5s cubic-bezier(.2, .9, .3, 1.2) backwards;
 }
-.hint-box h2 { color: #eadfc6; font-size: 18px; margin-bottom: 6px; }
+.hint-box h2 { color: #eadfc6; font-size: 18px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #eadfc666; }
+.hint-top { position: absolute !important; top: 14px; display: flex; gap: 8px; }
 .hint-box p { color: #fff; font-weight: 900; font-size: clamp(19px, 4.6vw, 30px); line-height: 1.35; text-wrap: balance; }
 @keyframes hint { from { opacity: 0; transform: scale(.6); } }
 
