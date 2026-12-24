@@ -26,7 +26,7 @@ class FakeLLM:
 
 def fake_embed(texts):
     """Similarity is set by a tag in the text: 가깝 = close to the stored question, 중간 = middling."""
-    rows = {"가깝": (1.0, 0.0), "중간": (0.9, np.sqrt(1 - 0.81))}
+    rows = {"가깝": (1.0, 0.0), "중간": (0.6, 0.8)}
     return np.array([rows.get(t[:2], (0.0, 1.0)) for t in texts])
 
 

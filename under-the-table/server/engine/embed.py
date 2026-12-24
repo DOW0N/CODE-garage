@@ -19,8 +19,7 @@ def _load():
 
 def embed(texts: list[str]) -> np.ndarray:
     tokenizer, session = _load()
-    # e5 모델은 문장 앞에 "query: "를 붙여 학습되었다
-    encoded = tokenizer.encode_batch([f"query: {t}" for t in texts], padding=None)
+    encoded = tokenizer.encode_batch(list(texts), padding=None)
     width = max(len(e.ids) for e in encoded)
     ids = np.array([e.ids + [PAD_ID] * (width - len(e.ids)) for e in encoded], dtype=np.int64)
     mask = (ids != PAD_ID).astype(np.int64)

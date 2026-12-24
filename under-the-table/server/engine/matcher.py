@@ -15,6 +15,8 @@ OPPOSITES = [tuple(map(re.compile, pair)) for pair in [
     (r"올라", r"내려"), (r"맑", r"흐리|흐렸|비가"), (r"알고|알았", r"모르|몰랐"), (r"좋", r"나쁘|나빴|싫"),
     (r"많", r"적었|적은"), (r"처음|시작", r"마지막|끝"), (r"켜|켰", r"끄|껐|꺼"),
 ]]
+# "~해서, ~지만, ~는 바람에"로 이어진 질문은 주장이 둘이라, 한쪽만 맞는 질문으로 확정하면 안 된다. "거실에서"는 뺀다
+JOINED = re.compile(r"(?<![에디])서(?=[\s,])|지만(?=[\s,])|바람에(?=\s)")
 NUMBERS = {"한": 1, "하나": 1, "혼자": 1, "두": 2, "둘": 2, "세": 3, "셋": 3, "네": 4, "넷": 4, "다섯": 5,
            "여섯": 6, "일곱": 7, "여덟": 8, "아홉": 9, "열": 10}
 COUNTED = re.compile(r"(?:^|\s)(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s?(?=명|개|번|사람|시|살|층|마리|대|장|잔|달|곳)"
@@ -40,7 +42,8 @@ def _glued_negation(a: str, b: str) -> bool:
 
 def meaning_differs(a: str, b: str) -> bool:
     negated = [bool(NEGATION.search(a)) ^ _glued_negation(a, b), bool(NEGATION.search(b)) ^ _glued_negation(b, a)]
-    if negated[0] != negated[1] or _numbers(a) != _numbers(b) or bool(SOME.search(a)) != bool(SOME.search(b)):
+    if negated[0] != negated[1] or _numbers(a) != _numbers(b) or any(
+            bool(p.search(a)) != bool(p.search(b)) for p in (SOME, JOINED)):
         return True
     for left, right in OPPOSITES:
         sides = [(bool(left.search(t)), bool(right.search(t))) for t in (a, b)]
@@ -93,7 +96,7 @@ class Matcher:
             if entry["status"] == "pending" or contains_keyword(self.case, entry["q"]) - said:
                 continue
             # 말투만 다른 같은 질문으로 세 칸을 채우지 않는다
-            if any(self.entries[j]["answer"] == entry["answer"] and self.vectors[i] @ self.vectors[j] >= config.SIM_A
+            if any(self.entries[j]["answer"] == entry["answer"] and self.vectors[i] @ self.vectors[j] >= config.SIM_SAME
                    for j in picked):
                 continue
             picked.append(i)

@@ -1,10 +1,8 @@
-import json
-
 import numpy as np
 import pytest
 
 import config
-from engine.cases import ANSWERS, load_case
+from engine.cases import ANSWERS, load_case, load_questions
 from engine.matcher import Matcher, meaning_differs, normalize
 
 
@@ -16,6 +14,7 @@ from engine.matcher import Matcher, meaning_differs, normalize
     ("세 명이 있었나요?", "네 명이 있었나요?"), ("3명인가요?", "4명인가요?"),
     ("남자가 여자를 때렸나요?", "여자가 남자를 때렸나요?"),
     ("관객이 모두 잠들었나요?", "관객이 절반만 잠들었나요?"),
+    ("아래층에서 물이 넘쳐서 거실이 젖었나요?", "거실 바닥이 젖었나요?"),
 ])
 def test_meaning_differs(a, b):
     assert meaning_differs(a, b) and meaning_differs(b, a)
@@ -25,6 +24,7 @@ def test_meaning_differs(a, b):
     ("돈이 들어 있었나요?", "돈이 들었나요?"), ("안방에 있었나요?", "안방에 있나요?"),
     ("세 명이 있었나요?", "3명이 있었나요?"), ("두 사람은 아는 사이였나요?", "둘이 알던 사이야?"),
     ("관객이 모두 잠들었나요?", "관객이 잠들었나요?"),
+    ("거실에서 우산을 썼나요?", "거실 안에 있을 때 우산을 썼나요?"),
 ])
 def test_meaning_is_the_same(a, b):
     assert not meaning_differs(a, b) and not meaning_differs(b, a)
@@ -69,7 +69,7 @@ def test_opposite_question_is_not_confirmed():
 
 
 def test_unrelated_same_polarity_match_does_not_replace_the_closest():
-    m = matcher([(entry("문이 열렸나요?"), HIGH + 0.03), (entry("창이 안 열렸나요?", "아니오"), HIGH - 0.01)])
+    m = matcher([(entry("문이 열렸나요?"), HIGH + config.CONFLICT_MARGIN), (entry("창이 안 열렸나요?", "아니오"), HIGH - 0.01)])
     assert m.lookup("문이 안 열렸나요?").level == "mid"
 
 
@@ -110,7 +110,7 @@ def test_added_question_is_found():
 @pytest.mark.parametrize("case_id", ["case_000", "case_001"])
 def test_question_dictionary(case_id):
     case = load_case(case_id)
-    entries = json.loads((config.CASES_DIR / f"{case_id}_questions.json").read_text(encoding="utf-8"))
+    entries = load_questions(case_id)
     questions = [normalize(e["q"]) for e in entries]
     assert len(entries) >= 100 and len(set(questions)) == len(questions)
     assert not set(questions) & {normalize(t["question"]) for t in case["judge_tests"]}

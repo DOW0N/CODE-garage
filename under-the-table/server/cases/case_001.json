@@ -195,6 +195,174 @@
     {
       "question": "겨울에 열린 공연인가요?",
       "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "관객이 전부 꿈을 꾸고 있었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객들이 평소에 잠을 잘 못 잤나요?",
+      "expected": "네"
+    },
+    {
+      "question": "연주자가 바란 결과였나요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객을 편하게 잠들게 하려는 공연이었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객이 박수를 칠 상황이 아니었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "피아니스트의 연주가 효과가 있었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "피아니스트가 관객이 잠든 걸 좋아했나요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객이 연주자를 미워했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "피아노가 고장 났나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객이 다 집에 갔나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "박수 소리가 너무 작았나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "피아니스트가 상을 받았나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "무대에 문제가 생겼나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객이 모두 어린이였나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "피아니스트가 연주를 틀렸나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "불면증 환자들이 모두 깨어 있었나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "관객이 잠들어서 공연이 실패했나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "피아니스트의 키가 컸나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "저녁에 열린 공연인가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "피아니스트가 결혼했나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "공연장 의자가 빨간색이었나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "연주가 한 시간 넘게 걸렸나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "관객 모두가 자는 중이었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객은 도움이 필요한 사람들이었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "박수가 안 나온 게 당연한 상황인가요?",
+      "expected": "네"
+    },
+    {
+      "question": "연주회가 치료와 관련이 있나요?",
+      "expected": "네"
+    },
+    {
+      "question": "피아니스트의 목표가 이루어졌나요?",
+      "expected": "네"
+    },
+    {
+      "question": "공연이 끝났을 때 다들 자고 있었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객이 피아니스트를 무시했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객이 기절했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "피아니스트가 거짓말을 했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "피아노 소리가 안 났나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객이 박수 치는 법을 몰랐나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객이 모두 피아니스트의 가족이었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "공연이 중간에 끊겼나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객이 벌을 받는 중이었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객이 감동해서 모두 잠들었나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "건강한 사람들을 재우려고 연 공연인가요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "피아니스트가 외국인인가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "피아노가 흰색이었나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "비 오는 날의 공연인가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "무대가 넓었나요?",
+      "expected": "중요하지 않습니다"
     }
   ]
 }

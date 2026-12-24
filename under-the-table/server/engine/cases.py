@@ -23,6 +23,10 @@ def load_case(case_id: str) -> dict:
     return case
 
 
+def load_questions(case_id: str) -> list[dict]:
+    return json.loads((config.CASES_DIR / f"{case_id}_questions.json").read_text(encoding="utf-8"))
+
+
 def public_view(case: dict) -> dict:
     return {
         **{key: case[key] for key in ("id", "title", "difficulty", "problem")},

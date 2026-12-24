@@ -174,6 +174,174 @@
     {
       "question": "여자의 나이가 중요한가요?",
       "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "윗집에서 시작된 문제인가요?",
+      "expected": "네"
+    },
+    {
+      "question": "거실 천장이 새고 있었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "여자가 머리 위에서 떨어지는 걸 막으려 했나요?",
+      "expected": "네"
+    },
+    {
+      "question": "위층 사람이 물을 넘치게 했나요?",
+      "expected": "네"
+    },
+    {
+      "question": "집 안에서 젖을 일이 있었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "위층 이웃을 만나러 갔나요?",
+      "expected": "네"
+    },
+    {
+      "question": "욕실이 관련 있나요?",
+      "expected": "네"
+    },
+    {
+      "question": "여자가 우산을 잃어버렸나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 춤을 추고 있었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "위층에 불이 났나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 이사를 하던 중이었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자의 집 수도관이 터졌나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "바깥 날씨가 나빴나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 위층 사람에게 선물을 주러 갔나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "거실 창문이 깨졌나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 비를 막으려고 거실에서 우산을 썼나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "아래층에서 물이 넘쳐서 거실이 젖었나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "여자의 머리가 길었나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "우산 손잡이가 나무였나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "거실에 텔레비전이 있었나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "여자는 부자인가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "아침에 일어난 일인가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "우산이 없었으면 여자가 젖었을까요?",
+      "expected": "네"
+    },
+    {
+      "question": "위층 집 물이 아래로 샜나요?",
+      "expected": "네"
+    },
+    {
+      "question": "여자는 위층 사람 탓에 불편했나요?",
+      "expected": "네"
+    },
+    {
+      "question": "거실에 물방울이 떨어졌나요?",
+      "expected": "네"
+    },
+    {
+      "question": "여자가 이웃에게 상황을 설명하려 했나요?",
+      "expected": "네"
+    },
+    {
+      "question": "수도와 관련된 문제인가요?",
+      "expected": "네"
+    },
+    {
+      "question": "여자가 외출하려던 참이었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 우산을 훔쳤나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "위층에 범인이 있나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "눈이 내렸나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 천장을 부수려고 했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 위층 사람을 때리러 갔나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "거실에 다른 사람이 있었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 숨바꼭질을 하고 있었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "위층에서 불이 나서 거실에 물이 샜나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "여자가 젖지 않으려고 부엌에서 우산을 썼나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "여자는 키가 큰가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "우산은 선물 받은 건가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "거실에 소파가 있나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "여자는 한국 사람인가요?",
+      "expected": "중요하지 않습니다"
     }
   ]
 }

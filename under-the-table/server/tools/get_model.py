@@ -1,16 +1,16 @@
-"""임베딩 모델(약 490MB)을 받는다: python -m tools.get_model"""
+"""임베딩 모델(약 440MB)을 받는다: python -m tools.get_model"""
 import httpx
 
 import config
 
-BASE = "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/onnx/"
-FILES = {"model.onnx": 470268510, "tokenizer.json": 17082730}
+BASE = "https://huggingface.co/jhgan/ko-sroberta-multitask/resolve/main/"
+FILES = {"onnx/model.onnx": 440390326, "tokenizer.json": 495027}
 
 
 def main():
     config.MODEL_DIR.mkdir(parents=True, exist_ok=True)
     for name, size in FILES.items():
-        target = config.MODEL_DIR / name
+        target = config.MODEL_DIR / name.split("/")[-1]
         if target.exists():
             print(f"{name}: 이미 있습니다")
             continue

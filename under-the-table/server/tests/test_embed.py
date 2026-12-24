@@ -13,8 +13,13 @@ pytestmark = pytest.mark.skipif(
 
 def test_same_meaning_scores_above_unrelated():
     v = embed(["봉투에 돈이 들어 있었나요?", "현금 봉투야?", "남자의 직업은 의사인가요?"])
-    assert v.shape == (3, 384)
+    assert v.shape == (3, 768)
     assert v[0] @ v[0] == pytest.approx(1)
+    assert v[0] @ v[1] > v[0] @ v[2]
+
+
+def test_opposite_scores_below_paraphrase():
+    v = embed(["두 사람은 아는 사이였나요?", "둘이 원래 알던 사이야?", "두 사람은 모르는 사이였나요?"])
     assert v[0] @ v[1] > v[0] @ v[2]
 
 

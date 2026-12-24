@@ -137,7 +137,7 @@ class Game:
         if not past:
             return False
         vectors = self.matcher.embed([question, *past])
-        return bool((vectors[1:] @ vectors[0]).max() >= config.SIM_A)
+        return bool((vectors[1:] @ vectors[0]).max() >= config.SIM_SAME)
 
     # --- 정답 발의 ---
 

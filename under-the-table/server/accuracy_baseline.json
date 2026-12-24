@@ -1,0 +1,14 @@
+{
+  "dict": {
+    "case_000": {
+      "match": 25,
+      "mismatch": 0,
+      "unresolved": 39
+    },
+    "case_001": {
+      "match": 44,
+      "mismatch": 0,
+      "unresolved": 21
+    }
+  }
+}
