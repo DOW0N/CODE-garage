@@ -21,6 +21,15 @@ def test_llm_answers_what_the_dictionary_cannot(setup, routes, question):
         {"q": question, "answer": "네", "fact_ids": [1], "status": "pending", "source": "llm_live"}]
 
 
+def test_an_unreviewed_llm_answer_stays_in_its_own_game(setup):
+    game, llm, store = setup()
+    llm.reply = YES
+    shared = game.shared_matcher
+    game.ask(FAR)
+    assert game.matcher.lookup(FAR).level == "high"
+    assert shared.lookup(FAR).level != "high" and len(shared.entries) == 1
+
+
 def test_llm_sees_the_earlier_answers(setup):
     game, llm, _ = setup()
     llm.reply = YES

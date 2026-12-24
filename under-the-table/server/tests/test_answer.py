@@ -1,5 +1,7 @@
 import pytest
 
+import config
+
 from engine.llm import LLMUnavailable
 
 RIGHT, WRONG = True, False
@@ -32,6 +34,7 @@ def test_options_are_plain_text_and_shuffled(setup):
     game, _, _ = setup(llm_up=False)
     orders = set()
     for _ in range(30):
+        game, _, _ = setup(llm_up=False)
         options = game.lock_keywords(["a", "b"])
         assert sorted(options) == sorted(o["text"] for o in game.case["truth_options"])
         orders.add(tuple(options))
@@ -111,6 +114,25 @@ def test_mode_b_game_has_no_free_text(setup):
     llm.up = True
     with pytest.raises(ValueError):
         game.submit_text("모두 잠들었다")
+
+
+def test_game_is_lost_after_too_many_wrong_options(setup):
+    game, _, _ = setup(llm_up=False)
+    for left in reversed(range(config.MAX_WRONG_OPTIONS)):
+        assert not game.failed
+        game.submit_option(pick(game, game.lock_keywords(["불면증", "잠"]), WRONG))
+        assert game.wrong_options_left == left
+    assert game.failed and not game.solved
+    for action in (lambda: game.ask("문이 열렸나요?"), lambda: game.lock_keywords(["불면증", "잠"])):
+        with pytest.raises(ValueError):
+            action()
+
+
+def test_missing_keywords_do_not_use_up_a_try(setup):
+    game, _, _ = setup(llm_up=False)
+    for _ in range(config.MAX_WRONG_OPTIONS + 1):
+        game.submit_option(pick(game, game.lock_keywords(["불면증"]), RIGHT))
+    assert not game.failed and game.wrong_options_left == config.MAX_WRONG_OPTIONS
 
 
 def test_game_ends_when_solved(setup):

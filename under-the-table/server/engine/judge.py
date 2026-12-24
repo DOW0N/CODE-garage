@@ -1,3 +1,4 @@
+import copy
 import random
 from dataclasses import dataclass, field
 from itertools import permutations
@@ -50,14 +51,21 @@ class Game:
     """한 플레이어의 한 판. 타이머는 갖지 않고, 판정마다 더할 패널티(분)만 돌려준다."""
 
     def __init__(self, case, matcher, llm, store, player_id: str):
-        self.case, self.matcher, self.llm, self.store, self.player_id = case, matcher, llm, store, player_id
+        self.case, self.llm, self.store, self.player_id = case, llm, store, player_id
+        # 검수 전 LLM 답변은 이 판에서만 쓴다. 틀린 답이 다른 판으로 퍼지지 않게 한다
+        self.matcher = copy.copy(matcher)
         self.mode = "A" if llm.available() else "B"
         self.history: list[dict] = []
         self.solved = False
+        self.wrong_options_left = config.MAX_WRONG_OPTIONS
         self._offer = None  # 보여준 후보: (질문, 유사도, 후보 목록)
         self._options = None  # 공개한 진상 후보
         self._keywords_ok = False
         self._fallback = False
+
+    @property
+    def failed(self) -> bool:
+        return self.wrong_options_left == 0
 
     def _penalty(self, minutes: int) -> int:
         return 0 if self.case["difficulty"] == "tutorial" else minutes
@@ -65,6 +73,8 @@ class Game:
     def _require_open(self) -> None:
         if self.solved:
             raise ValueError("이미 해결한 사건입니다")
+        if self.failed:
+            raise ValueError("발의 기회를 모두 썼습니다")
         if self._options is not None:
             raise ValueError("진상 문장을 먼저 골라 주세요")
 
@@ -183,4 +193,6 @@ class Game:
             raise ValueError("진상 문장을 골라 주세요")
         correct = self._options[index]["correct"]
         self._options, self._fallback = None, False
+        if not correct:
+            self.wrong_options_left -= 1
         return self._finish("오답" if not correct else "정답" if self._keywords_ok else "키워드 부족", "B")

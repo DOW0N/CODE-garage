@@ -36,7 +36,10 @@ def setup(tmp_path):
         case, llm, store = load_case(case_id), FakeLLM(), Store(tmp_path / "g.db")
         llm.up = llm_up
         entries = [{"q": stored, "answer": answer, "fact_ids": [1], "status": "auto", "source": "seed"}]
-        return Game(case, Matcher(case, entries, fake_embed), llm, store, "p1"), llm, store
+        shared = Matcher(case, entries, fake_embed)
+        game = Game(case, shared, llm, store, "p1")
+        game.shared_matcher = shared
+        return game, llm, store
     return build
 
 

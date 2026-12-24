@@ -8,6 +8,11 @@ DB_PATH = ROOT / "data" / "game.db"
 
 QUESTION_PENALTY_MIN = 1
 WRONG_ANSWER_PENALTY_MIN = 5
+MAX_WRONG_OPTIONS = 2  # B모드에서 틀린 진상 문장을 이만큼 고르면 실패로 끝난다
+
+MINIGAME_SECONDS = 60
+SAFE_TRIES = 8
+MAX_HINT_SYLLABLES = 12  # 암호로 나오므로 1분 안에 풀 수 있는 길이로 쓴다
 
 MAX_QUESTION_CHARS = 100
 MAX_CLAIMS = 2

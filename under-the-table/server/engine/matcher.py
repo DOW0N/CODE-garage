@@ -106,7 +106,7 @@ class Matcher:
 
     def add(self, entry: dict) -> None:
         self.vectors = np.vstack([self.vectors, self.embed([entry["q"]])])
-        self.entries.append(entry)
+        self.entries = [*self.entries, entry]  # 복사본끼리 목록을 공유하지 않게 새로 만든다
 
     def lookup(self, question: str) -> Match:
         for entry in self.entries:
