@@ -115,3 +115,9 @@ def test_judge_answer(make):
     good = {"verdict": "키워드 부족", "chain_ok": True, "missing_keywords": [0]}
     llm, _ = make({**good, "missing_keywords": [7]}, good)
     assert llm.judge_answer(CASE, "모두 잤다", []) == good
+
+
+def test_generate_questions(make):
+    llm, server = make({"questions": ["피아노가 낡았나요?"]})
+    assert llm.generate_questions(CASE, 30) == ["피아노가 낡았나요?"]
+    assert server.sent[0]["timeout"] > config.LLM_TIMEOUT_SEC

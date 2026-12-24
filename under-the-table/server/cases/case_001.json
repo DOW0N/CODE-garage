@@ -363,6 +363,110 @@
     {
       "question": "무대가 넓었나요?",
       "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "관객들이 눈을 뜨고 있지 않았나요?",
+      "expected": "네"
+    },
+    {
+      "question": "연주가 자장가 역할을 했나요?",
+      "expected": "네"
+    },
+    {
+      "question": "피아니스트는 조용한 객석을 보고 뿌듯했나요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객들이 밤에 힘들어하는 사람들인가요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객이 푹 쉬게 하는 게 목표였나요?",
+      "expected": "네"
+    },
+    {
+      "question": "객석에서 코 고는 소리가 났나요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객이 피아노 소리에 졸렸나요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객이 박수를 안 친 건 일부러가 아니었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "관객들이 휴대폰을 보고 있었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "피아니스트가 관객에게 화를 냈나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객이 전부 외계인이었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "공연장에 독가스가 퍼졌나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "피아니스트가 유령이었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객들이 박수 대신 환호했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "피아니스트가 악보를 잊어버렸나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객이 표를 환불받았나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객이 공연에 늦게 도착했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "피아니스트가 도망쳤나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "관객 중 한 명만 잠들었나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "관객이 잠들어서 공연이 취소되었나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "두통 환자들을 재우려는 공연이었나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "피아니스트가 드레스를 입었나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "공연장에 꽃이 있었나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "피아니스트는 몇 살인지 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "피아노가 오래된 건가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "공연이 토요일이었나요?",
+      "expected": "중요하지 않습니다"
     }
   ]
 }

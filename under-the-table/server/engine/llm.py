@@ -27,6 +27,10 @@ ANSWER_RULES = """너는 추리게임의 판정관이다. 사용자 메시지는
 - verdict: 틀린 내용이 있으면 오답, 인과관계는 맞지만 빠진 키워드가 있으면 키워드 부족, 모두 맞으면 정답"""
 
 
+MAKE_RULES = """너는 추리게임의 질문 목록을 만든다. 플레이어가 이 사건에서 물어볼 만한, 네/아니오로 답할 수 있는 질문을
+"count"개 쓴다. 같은 뜻을 여러 말투로 쓰고, 사실 확인 질문, 틀린 추측, 사건과 무관한 질문, 사실과 거짓이 섞인 질문을 고루 넣는다."""
+
+
 class LLMUnavailable(Exception):
     pass
 
@@ -71,6 +75,13 @@ class LLM:
         return self._ask(ANSWER_RULES, material, {"history": history, "submission": text}, ANSWER_SCHEMA,
                          lambda r: r["verdict"] in VERDICTS and type(r["chain_ok"]) is bool
                          and _ids_ok(r["missing_keywords"], range(len(case["keywords"]))))
+
+    def generate_questions(self, case: dict, count: int) -> list[str]:
+        material = {key: case[key] for key in ("problem", "truth", "facts", "irrelevant")}
+        schema = _schema(questions={"type": "array", "items": {"type": "string"}})
+        return self._ask(MAKE_RULES, material, {"count": count}, schema,
+                         lambda r: isinstance(r["questions"], list) and all(isinstance(q, str) for q in r["questions"]),
+                         timeout=config.LLM_MAKE_TIMEOUT_SEC)["questions"]
 
     def _ask(self, rules: str, material: dict, data: dict, schema: dict, valid, timeout=None) -> dict:
         deadline = self.now() + (timeout or config.LLM_TIMEOUT_SEC)

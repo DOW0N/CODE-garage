@@ -24,5 +24,6 @@ CONFLICT_MARGIN = 0.10  # 1위와 이 차이 안에 답이 다른 질문이 있�
 
 LLM_MODEL = "gemini-3.8-flash"
 LLM_TIMEOUT_SEC = 5
+LLM_MAKE_TIMEOUT_SEC = 120  # 질문 사전 제작용
 LLM_DAILY_CALLS = 200
 LLM_RETRY_SEC = 600

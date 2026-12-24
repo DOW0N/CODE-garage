@@ -342,6 +342,110 @@
     {
       "question": "여자는 한국 사람인가요?",
       "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "여자가 물벼락을 맞기 싫었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "위쪽에서 뭔가 떨어지고 있었나요?",
+      "expected": "네"
+    },
+    {
+      "question": "윗집 사람은 이 일에 책임이 있나요?",
+      "expected": "네"
+    },
+    {
+      "question": "여자는 집주인에게 할 얘기가 있어서 올라갔나요?",
+      "expected": "네"
+    },
+    {
+      "question": "거실이 물바다였나요?",
+      "expected": "네"
+    },
+    {
+      "question": "물 때문에 여자가 곤란했나요?",
+      "expected": "네"
+    },
+    {
+      "question": "이웃집에서 생긴 문제가 원인인가요?",
+      "expected": "네"
+    },
+    {
+      "question": "여자가 위층에 간 건 물 때문인가요?",
+      "expected": "네"
+    },
+    {
+      "question": "여자가 술에 취했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 우산을 팔려고 했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "천장에 거미가 있었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 위층으로 이사하려고 했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 영화를 찍고 있었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "거실에 햇빛이 너무 강했나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "위층에서 노랫소리가 들렸나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 열쇠를 잃어버렸나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 위층 사람과 사귀나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "여자가 화분에 물을 주고 있었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "윗집 세탁실에서 물이 넘쳤나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "여자가 젖지 않으려고 모자를 썼나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "아래층 사람에게 물이 샌다고 알렸나요?",
+      "expected": "그럴 수도 있습니다"
+    },
+    {
+      "question": "여자가 치마를 입었나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "우산에 무늬가 있었나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "여자의 취미가 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "아파트가 오래됐나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "그날이 생일이었나요?",
+      "expected": "중요하지 않습니다"
     }
   ]
 }
