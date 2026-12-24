@@ -1,0 +1,29 @@
+"""임베딩 모델(약 490MB)을 받는다: python -m tools.get_model"""
+import httpx
+
+import config
+
+BASE = "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/onnx/"
+FILES = {"model.onnx": 470268510, "tokenizer.json": 17082730}
+
+
+def main():
+    config.MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    for name, size in FILES.items():
+        target = config.MODEL_DIR / name
+        if target.exists():
+            print(f"{name}: 이미 있습니다")
+            continue
+        part = target.with_suffix(".part")
+        with httpx.stream("GET", BASE + name, follow_redirects=True, timeout=60) as response, part.open("wb") as out:
+            response.raise_for_status()
+            for chunk in response.iter_bytes():
+                out.write(chunk)
+        if part.stat().st_size != size:
+            raise SystemExit(f"{name}: 크기가 다릅니다. 다시 실행하세요")
+        part.rename(target)
+        print(f"{name}: 완료")
+
+
+if __name__ == "__main__":
+    main()
