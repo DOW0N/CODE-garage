@@ -21,7 +21,8 @@ ADMIN_PASSWORD=길고-추측하기-어려운-값 ../.venv/bin/uvicorn app:create
 ```
 화면을 고칠 때는 서버를 켜 둔 채 `web/`에서 `npm run dev`를 쓴다. 화면 테스트는 `npm test`다.
 
-Gemini 키는 환경 변수 `GEMINI_API_KEY`로 넣는다. 없으면 LLM 없이 동작한다.
+Gemini 키는 환경 변수 `GEMINI_API_KEY`로 넣는다. 없으면 LLM 없이 동작한다. 무료 등급은 `gemini-3.5-flash-lite` 기준 분당 15회까지이고, 넘치면 잠시 후보 질문 방식으로 돌아간다.
+Gemini 정확도는 `python -m tools.measure --route llm case_002`로 잰다(사건 하나에 2~3분, 하루 상한 `LLM_DAILY_CALLS`에 포함된다).
 `ADMIN_PASSWORD`가 없으면 관리자 API는 항상 거절한다.
 
 ## API

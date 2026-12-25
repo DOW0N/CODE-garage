@@ -30,5 +30,27 @@
       "mismatch": 0,
       "unresolved": 37
     }
+  },
+  "llm": {
+    "case_002": {
+      "match": 22,
+      "mismatch": 2,
+      "unresolved": 5
+    },
+    "case_003": {
+      "match": 25,
+      "mismatch": 3,
+      "unresolved": 3
+    },
+    "case_004": {
+      "match": 25,
+      "mismatch": 4,
+      "unresolved": 2
+    },
+    "case_005": {
+      "match": 28,
+      "mismatch": 5,
+      "unresolved": 4
+    }
   }
 }
