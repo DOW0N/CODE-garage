@@ -28,6 +28,8 @@ class Server:
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
+        if isinstance(reply, httpx.Response):
+            return reply
         if isinstance(reply, int):
             return httpx.Response(reply, json={"error": "x"})
         content = reply if isinstance(reply, str) else json.dumps(reply, ensure_ascii=False)
@@ -69,6 +71,16 @@ def test_refusals_pause_the_llm(make, status):
         llm.judge_question(CASE, "잤나요?", [])
     assert not llm.available()
     server.clock += config.LLM_RETRY_SEC + 1
+    assert llm.available()
+
+
+def test_a_per_minute_limit_pauses_only_as_long_as_the_server_asks(make):
+    llm, server = make(httpx.Response(429, text='[{"error": {"message": "Quota exceeded. Please retry in 5.4s."}}]'))
+    with pytest.raises(LLMUnavailable):
+        llm.judge_question(CASE, "잤나요?", [])
+    server.clock += 5
+    assert not llm.available()
+    server.clock += 1
     assert llm.available()
 
 

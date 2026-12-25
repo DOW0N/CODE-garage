@@ -2,6 +2,7 @@
 import argparse
 import json
 import sys
+import time
 
 import config
 from engine.cases import load_case, load_questions
@@ -23,6 +24,7 @@ def measure(case: dict, route: str, matcher=None, llm=None) -> dict:
                 if found.level == "high":
                     got, via = found.entry["answer"], f"{found.entry['q']} ({found.score:.3f})"
             else:
+                time.sleep(60 / config.LLM_PER_MINUTE)
                 try:
                     got = llm.judge_question(case, question, [])["answer"]
                 except LLMUnavailable:
