@@ -26,6 +26,10 @@ Gemini 정확도는 `python -m tools.measure --route llm case_002`로 잰다(사
 `ADMIN_PASSWORD`가 없으면 관리자 API는 항상 거절한다.
 접속 주소 하나당 1분에 60번(`REQUESTS_PER_MINUTE`)까지만 받는다. 호스팅 서비스의 프록시 뒤에서 켤 때는 `uvicorn`에 `--proxy-headers --forwarded-allow-ips`로 그 프록시 주소를 알려야 한다. 그러지 않으면 모든 사람이 한 주소로 세어진다.
 
+## 친구와 시험하기 (윈도우)
+`게임켜기.bat`을 두 번 누르면 파이썬과 모델까지 알아서 받고, 게임을 켠 뒤 임시 인터넷 주소를 보여준다. 이 저장소에서 바로 켜려면 먼저 `web/dist`를 만들어야 한다.
+Gemini 키와 관리자 비밀번호는 `server/data/`에 저장된다. 키를 바꾸려면 `gemini_key.txt`를 지우고 다시 켠다. 주소는 켤 때마다 바뀐다.
+
 ## API
 게임 요청은 `{"reply": 이번 결과, "game": 판 전체 상태}`를 돌려준다. 규칙에 어긋나면 400, 같은 판에 요청이 겹치면 409이며 `detail`에 안내 문구가 있다.
 
