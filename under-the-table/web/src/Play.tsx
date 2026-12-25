@@ -3,7 +3,7 @@ import { api, ApiError, type Game, type Reply } from './api.ts'
 import Minigame from './Minigame.tsx'
 import Result from './Result.tsx'
 import { caseNumber, clock, coach, DIFFICULTY, line, say } from './text.ts'
-import { Modal, TableScene } from './ui.tsx'
+import { Modal, Scene } from './ui.tsx'
 
 type Panel = 'answer' | 'hints' | 'giveup' | 'minigame' | null
 
@@ -218,7 +218,7 @@ export default function Play({ id }: { id: string }) {
         </span>
       </header>
 
-      <div className="scene"><TableScene /></div>
+      <div className="scene"><Scene game={game} /></div>
 
       <article className="paper case-card">
         <span className="case-top">
@@ -348,7 +348,7 @@ export default function Play({ id }: { id: string }) {
       )}
       {newHint > 0 && (
         <Modal title={`${newHint}번째 힌트`} className="hint-stage" onClose={() => setNewHint(0)}>
-          <TableScene />
+          <Scene game={game} />
           <div className="hint-top"><span className="pill">{game.case.title}</span><span className="pill">{total}</span></div>
           <p className="broker-line"><b>브로커</b> {broker}</p>
           <div className="hint-box">

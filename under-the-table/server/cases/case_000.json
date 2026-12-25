@@ -85,7 +85,13 @@
       "type": "초성"
     }
   ],
-  "images": {},
+  "images": {
+    "scene": {
+      "file": "case_000_scene.webp",
+      "prompt": "Interior of a classic living room on a bright sunny day, blue sky visible through tall windows. A woman in her 30s with a short brown bob and a cream cardigan stands in the middle of the room, calmly holding an open wine-red umbrella above her head. The room is tidy, with a sofa, a side table and a lamp. Her expression is composed and slightly thoughtful. Keep the top of the umbrella close to the upper edge of the frame. Do not show the ceiling above her, water drops, puddles, stains, buckets, rain or any other person.",
+      "image_facts": []
+    }
+  },
   "judge_tests": [
     {
       "question": "혹시 천장이 젖어 있었어?",

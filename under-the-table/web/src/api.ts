@@ -24,7 +24,7 @@ export type Minigame = MinigameBase &
 
 export interface Game {
   id: string
-  case: { id: string; title: string; difficulty: Difficulty; problem: string; keyword_count: number }
+  case: { id: string; title: string; difficulty: Difficulty; problem: string; keyword_count: number; scene: boolean }
   mode: 'A' | 'B'
   fallback: boolean
   elapsed_seconds: number

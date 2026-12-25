@@ -9,12 +9,12 @@ import uuid
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import config
-from engine.cases import (ANSWERS, RuleError, load_case, load_questions, public_view, questions_path, save_questions)
+from engine.cases import (ANSWERS, RuleError, load_case, load_questions, questions_path, save_questions, scene_path)
 from engine.embed import embed as real_embed
 from engine.judge import Game
 from engine.llm import LLM
@@ -140,6 +140,14 @@ def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastA
     @app.get("/api/games/{game_id}")
     def show(game_id: str, player_id: Player):
         return {"game": find(game_id, player_id).view()}
+
+    @app.get("/api/games/{game_id}/scene")
+    def scene(game_id: str, player_id: Player):
+        """그림도 상황 문장처럼 판을 시작한 플레이어에게만 보낸다."""
+        path = scene_path(find(game_id, player_id).game.case)
+        if path is None:
+            raise HTTPException(404, "아직 그림이 없습니다")
+        return FileResponse(path, headers={"Cache-Control": "private, max-age=86400"})
 
     @app.post("/api/games/{game_id}/ask")
     def ask(game_id: str, body: Question, player_id: Player):

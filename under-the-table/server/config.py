@@ -5,6 +5,13 @@ ROOT = Path(__file__).parent
 CASES_DIR = ROOT / "cases"
 MODEL_DIR = ROOT / "models" / "ko-sroberta-multitask"
 WEB_DIR = ROOT.parent / "web" / "dist"  # npm run build 결과
+# 모든 그림 지시문 끝에 그대로 붙이는 시리즈 화풍
+IMAGE_STYLE = ("Style: 1980s-90s retro Japanese shoujo manga / city pop illustration, clean uniform line art, "
+               "flat cel shading with minimal gradients, warm cream, beige and gold base palette with deep wine red "
+               "and teal accents, moderate saturation, detailed classic interior backgrounds (gold moldings, wall "
+               "sconces, checkered floors), cinematic wide-angle composition, 16:9, no text, no logos.")
+# 폰에서는 양옆이 잘리고, 힌트 상자가 아래쪽을 가린다
+IMAGE_LAYOUT = "Keep the main subject near the center of the frame and leave the lower quarter simple and uncluttered."
 DB_PATH = ROOT / "data" / "game.db"
 
 QUESTION_PENALTY_MIN = 1

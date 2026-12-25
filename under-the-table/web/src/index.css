@@ -73,7 +73,7 @@ mark { background: none; color: var(--wine); font-weight: 900; }
 .speech em { font-style: normal; font-weight: 700; color: var(--pink); white-space: nowrap; }
 .yes { border-left-color: var(--yes); } .no { border-left-color: var(--no); }
 .maybe { border-left-color: var(--maybe); } .skip { border-left-color: var(--skip); }
-.table-scene { display: block; width: 100%; height: 100%; }
+.table-scene { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* 사건 목록 */
 .list, .admin { max-width: 1160px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 48px; display: grid; gap: 20px; }
@@ -111,7 +111,7 @@ body:has(.hero) { overflow-x: clip; }
 .pill small { margin-left: 8px; font-weight: 400; color: var(--pink); font-size: 14px; }
 @media (max-width: 600px) { .bar .title { display: none; } }
 .pill[role=timer] { font-weight: 700; color: var(--gold-light); }
-.scene { grid-area: scene; height: 150px; }
+.scene { grid-area: scene; aspect-ratio: 16 / 9; }
 .case-card { grid-area: card; padding: 18px; display: grid; gap: 10px; }
 .case-card h1 { font-size: 26px; }
 .talk { grid-area: talk; scroll-margin: 64px 0 80px; display: grid; gap: 10px; }
@@ -141,7 +141,7 @@ body:has(.hero) { overflow-x: clip; }
     gap: 16px 24px; padding-bottom: 16px;
   }
   .bar { grid-area: bar; position: sticky; top: 0; padding-inline: 0; }
-  .scene { height: auto; aspect-ratio: 16 / 9; max-height: 42vh; width: 100%; }
+  .scene { max-height: 42vh; width: 100%; }
   .play > .ask { grid-area: ask; position: sticky; bottom: 0; padding-inline: 0; }
   .play > .record { max-height: 60vh; overflow-y: auto; }
 }
@@ -197,6 +197,7 @@ dialog.hint-stage {
 .backdrop { position: fixed; inset: 0; z-index: -1; filter: brightness(.35); }
 .result > .paper { padding: clamp(20px, 5vw, 40px); display: grid; gap: 16px; justify-items: start; }
 .result .stamp { animation: hint .35s .2s backwards; }
+.result > .paper { position: relative; }
 .result h1 { font-size: clamp(28px, 6vw, 40px); }
 .result .speech, .result dl, .result .actions { width: 100%; }
 .result dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 12px; margin: 0; border-block: 1px solid #b9a588; padding: 14px 0; }

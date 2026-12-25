@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
+import type { Game } from './api.ts'
 
 /** 브라우저의 dialog를 써서 초점 가두기와 Esc 닫기를 맡긴다. onClose가 없으면 닫을 수 없다. */
 export function Modal({ title, onClose, className = '', children }: {
@@ -45,7 +46,14 @@ export function Broker() {
   )
 }
 
-/** 갓등이 비추는 탁자. 8단계에서 사건 그림이 들어오기 전까지 장면 자리에 쓴다. */
+/** 사건의 장면 그림. 그림이 아직 없거나 받지 못하면 탁자를 보여준다. */
+export function Scene({ game }: { game: Game }) {
+  const [failed, setFailed] = useState(false)
+  if (!game.case.scene || failed) return <TableScene />
+  return <img className="table-scene" src={`/api/games/${game.id}/scene`} alt={`${game.case.title} 장면`} onError={() => setFailed(true)} />
+}
+
+/** 갓등이 비추는 탁자 */
 export function TableScene() {
   return (
     <svg className="table-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

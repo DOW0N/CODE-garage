@@ -91,7 +91,13 @@
       "type": "초성"
     }
   ],
-  "images": {},
+  "images": {
+    "scene": {
+      "file": "case_002_scene.webp",
+      "prompt": "A cozy classic bedroom late at night, lit by one warm bedside lamp. An elderly woman in her 70s with short permed silver hair and a wine-red cardigan sits on the edge of the bed, holding the receiver of a vintage rotary telephone to her ear and listening quietly, with a gentle, attentive expression. A neatly made bed, patterned wallpaper, a dark window with closed curtains. Do not show photographs, paintings, maps, uniforms, badges, mountains, climbing gear or notes anywhere.",
+      "image_facts": []
+    }
+  },
   "judge_tests": [
     {
       "question": "수화기를 드는 사람이 없어야 좋은 건가요?",

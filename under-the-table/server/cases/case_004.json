@@ -112,7 +112,13 @@
       "type": "초성"
     }
   ],
-  "images": {},
+  "images": {
+    "scene": {
+      "file": "case_004_scene.webp",
+      "prompt": "Inside the lamp room at the top of an old lighthouse on a stormy night. A lighthouse keeper in their 60s with a bushy gray beard and a thick navy sweater has one hand on a large brass switch, the great lens beside them just gone dark with a last faint amber glow. Through the tall rain-streaked windows, a single small ship with tiny warm lights rides high waves far out on a dark teal sea. Tense, solemn mood. Do not show the shoreline, rocks, cliffs, a harbor, other ships, flags, a radio, a telephone or any broken equipment.",
+      "image_facts": []
+    }
+  },
   "judge_tests": [
     {
       "question": "불을 끈 건 의도한 행동이었나요?",

@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import type { Game } from './api.ts'
 import { clock, shareText, splitKeywords } from './text.ts'
-import { TableScene } from './ui.tsx'
+import { Scene } from './ui.tsx'
 
 export default function Result({ game, speech, children }: { game: Game; speech: string; children: ReactNode }) {
   const [said] = useState(speech) // 다시 그려져도 대사가 바뀌지 않게 한다
@@ -23,7 +23,7 @@ export default function Result({ game, speech, children }: { game: Game; speech:
 
   return (
     <main className="result">
-      <div className="backdrop"><TableScene /></div>
+      <div className="backdrop"><Scene game={game} /></div>
       <article className="paper">
         <span className={`stamp big ${game.result}`}>{solved ? '사건 해결' : '수사 종료'}</span>
         <h1>{game.case.title}</h1>

@@ -48,11 +48,18 @@ def save_questions(path, entries: list[dict]) -> None:
     write_safely(path, "[\n" + ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in entries) + "\n]\n")
 
 
+def scene_path(case: dict):
+    """장면 그림 파일. 아직 없으면 None이고, 그림 없이도 플레이할 수 있다."""
+    file = case.get("images", {}).get("scene", {}).get("file")
+    path = config.CASES_DIR / "images" / file if file else None
+    return path if path and path.is_file() else None
+
+
 def public_view(case: dict) -> dict:
     return {
         **{key: case[key] for key in ("id", "title", "difficulty", "problem")},
         "keyword_count": len(case["keywords"]),
-        "scene": case.get("images", {}).get("scene", {}).get("file"),
+        "scene": scene_path(case) is not None,
     }
 
 

@@ -102,7 +102,13 @@
       "type": "초성"
     }
   ],
-  "images": {},
+  "images": {
+    "scene": {
+      "file": "case_001_scene.webp",
+      "prompt": "A grand classic concert hall, seen from the side of the stage. A pianist in their 30s with long black hair tied back, wearing a navy concert outfit, walks away from a black grand piano toward the viewer with a bright, satisfied smile. A single warm spotlight falls on the piano, and a wine-red stage curtain frames the scene. Beyond the stage edge the auditorium fades into deep shadow. Do not show any faces, bodies or postures in the audience area, and do not show empty rows clearly.",
+      "image_facts": []
+    }
+  },
   "judge_tests": [
     {
       "question": "사람들이 꿈나라로 간 건가요?",

@@ -21,12 +21,25 @@ def _join(initial: str, rest: int) -> str:
     return chr(0xAC00 + INITIALS.index(initial) * 588 + rest)
 
 
-def hint_text(case: dict, level: int) -> str:
+def cipher_text(case: dict, level: int) -> str:
+    """암호 문제의 원문. 낱자는 암호로 바꿀 수 없어 그대로 드러나므로 초성을 이름으로만 쓴다."""
     hint = next(h for h in case["hints"] if h["level"] == level)
     if "text" in hint:
         return hint["text"]
-    word = case["keywords"][hint["keyword_index"]]["word"]
-    return "초성은 " + " ".join(NAMES[INITIALS.index(_split(c)[0])] for c in word if _split(c)[0])
+    return "초성은 " + " ".join(NAMES[INITIALS.index(c)] for c in _initials(case, hint))
+
+
+def hint_text(case: dict, level: int) -> str:
+    """플레이어에게 보여주는 힌트. 예: 초성은 ㄴ ㅅ(니은 시옷)"""
+    text = cipher_text(case, level)
+    hint = next(h for h in case["hints"] if h["level"] == level)
+    if "text" in hint:
+        return text
+    return f"초성은 {' '.join(_initials(case, hint))}({text.removeprefix('초성은 ')})"
+
+
+def _initials(case: dict, hint: dict) -> list[str]:
+    return [initial for c in case["keywords"][hint["keyword_index"]]["word"] if (initial := _split(c)[0])]
 
 
 class Minigame:
@@ -129,7 +142,7 @@ class Safe(Minigame):
 def new_minigame(case: dict, level: int, rng=random.SystemRandom(), now=time.time) -> Minigame:
     """level번째 힌트를 건 미니게임을 무작위로 낸다."""
     if rng.random() < 0.5:
-        return Cipher(hint_text(case, level), rng, now)
+        return Cipher(cipher_text(case, level), rng, now)
     return Safe(rng, now)
 
 

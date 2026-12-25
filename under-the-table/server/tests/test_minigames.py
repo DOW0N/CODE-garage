@@ -4,7 +4,7 @@ import pytest
 
 import config
 from engine.cases import contains_keyword, load_case
-from engine.minigames import Cipher, Safe, hint_text, new_minigame, score
+from engine.minigames import Cipher, Safe, cipher_text, hint_text, new_minigame, score
 
 CASES = sorted(p.stem for p in config.CASES_DIR.glob("case_???.json"))
 
@@ -19,7 +19,7 @@ class Clock:
 @pytest.mark.parametrize("case_id", CASES)
 def test_hints_are_short_enough_to_decode_and_hide_the_keywords(case_id):
     case = load_case(case_id)
-    texts = [hint_text(case, level) for level in (1, 2, 3)]
+    texts = [cipher_text(case, level) for level in (1, 2, 3)]
     assert len(set(texts)) == 3
     for text in texts:
         assert 0 < len(text.replace(" ", "")) <= config.MAX_HINT_SYLLABLES
@@ -27,8 +27,15 @@ def test_hints_are_short_enough_to_decode_and_hide_the_keywords(case_id):
 
 
 def test_third_hint_spells_the_initials():
-    assert hint_text(load_case("case_000"), 3) == "초성은 니은 시옷"
-    assert hint_text(load_case("case_001"), 3) == "초성은 비읍 미음 지읒"
+    assert hint_text(load_case("case_000"), 3) == "초성은 ㄴ ㅅ(니은 시옷)"
+    assert hint_text(load_case("case_001"), 3) == "초성은 ㅂ ㅁ ㅈ(비읍 미음 지읒)"
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_the_cipher_never_shows_the_initials_it_hides(seed):
+    game = Cipher(cipher_text(load_case("case_001"), 3), random.Random(seed), Clock())
+    assert "ㅂ ㅁ ㅈ" not in str(game.view()) and "비읍" not in game.view()["cipher"]
+    assert game.submit("초성은 비읍 미음 지읒")["status"] == "won"
 
 
 @pytest.mark.parametrize("seed", range(40))

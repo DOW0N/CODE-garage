@@ -46,6 +46,13 @@ def test_the_right_option_does_not_stand_out_and_wins_the_keywords(case_id):
     assert contains_keyword(case, case["truth"]) == set(range(len(case["keywords"])))
 
 
+@pytest.mark.parametrize("case_id", IDS)
+def test_scene_prompt_is_ready_and_its_notes_stay_on_the_server(case_id):
+    scene = load_case(case_id)["images"]["scene"]
+    assert scene["file"] == f"{case_id}_scene.webp" and len(scene["prompt"]) > 100
+    assert scene["prompt"] not in json.dumps(public_view(load_case(case_id)))
+
+
 def test_web_app_knows_every_difficulty():
     source = (config.ROOT.parent / "web" / "src" / "text.ts").read_text(encoding="utf-8")
     names = set(re.findall(r"(\w+):", re.search(r"DIFFICULTY.*?= \{(.*?)\}", source).group(1)))

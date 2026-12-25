@@ -107,7 +107,13 @@
       "type": "초성"
     }
   ],
-  "images": {},
+  "images": {
+    "scene": {
+      "file": "case_003_scene.webp",
+      "prompt": "A formal contest hall in classic style with gold moldings. Near the center, a chef in their 40s with short curly brown hair, a white chef's coat and a wine-red scarf stands with quiet confidence beside a small round table that holds a plain closed silver dome cover. Behind a long judging table right beside the chef, three adult judges, led by an elegant person in their 60s with swept-up gray hair and a teal suit, grimace dramatically with squeezed eyes and hold white napkins to their mouths. Comedic but elegant mood. Keep the dome closed so its contents cannot be seen. Do not show food, bottles, batteries, toys, children, devices, trophies or banners.",
+      "image_facts": []
+    }
+  },
   "judge_tests": [
     {
       "question": "심사위원이 못 먹겠다고 한 게 좋은 평가였나요?",

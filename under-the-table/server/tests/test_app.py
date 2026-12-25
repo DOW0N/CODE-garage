@@ -178,8 +178,9 @@ def test_hint_opens_after_ten_minutes_and_a_win_unlocks_the_text(world):
             world.t += config.MINIGAME_SECONDS + 1
         assert p.post("hint")["game"]["minigame"] == game  # asking again does not deal a new one
         text = ["관객이 온 이유를 찾아라", "관객은 모두 눈을 감았다", "초성은 비읍 미음 지읒"][level - 1]
+        shown = "초성은 ㅂ ㅁ ㅈ(비읍 미음 지읒)" if level == 3 else text
         body = p.post("minigame", answer=text)
-        assert body["reply"]["status"] == "won" and body["game"]["hints"][-1] == text and len(body["game"]["hints"]) == level
+        assert body["reply"]["status"] == "won" and body["game"]["hints"][-1] == shown and len(body["game"]["hints"]) == level
         p.post("minigame", 400, answer=text)
     p.post("hint", 400)
 
@@ -212,6 +213,19 @@ def test_the_problem_is_hidden_until_the_timer_starts(world):
     assert CASE["problem"] not in p.http.get("/api/cases").text
     p.start()
     assert p.state()["case"]["problem"] == CASE["problem"]
+
+
+def test_scene_picture_goes_only_to_the_player_who_started(world, tmp_path):
+    p = world.player().start()
+    url = f"/api/games/{p.game}/scene"
+    assert p.state()["case"]["scene"] is False and p.http.get(url).status_code == 404  # playable without a picture
+    folder = tmp_path / "cases" / "images"
+    folder.mkdir(exist_ok=True)
+    (folder / "case_001_scene.webp").write_bytes(b"picture")
+    assert p.state()["case"]["scene"]
+    assert p.http.get(url).content == b"picture"
+    assert world.player().http.get(url).status_code == 404
+    assert "scene" not in p.http.get("/api/cases").text
 
 
 def test_no_hints_once_the_options_are_shown(world):

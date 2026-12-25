@@ -140,7 +140,13 @@
       "type": "초성"
     }
   ],
-  "images": {},
+  "images": {
+    "scene": {
+      "file": "case_005_scene.webp",
+      "prompt": "A luxurious classic drawing room at night, lit mainly by a large marble fireplace. An elegant woman in her 80s with neatly pinned white hair, a black velvet dress and pearl earrings stands before the fire, holding a large gold-framed painting toward the flames. The painting is seen only from behind, so only the back of its canvas and frame is visible. Her face, lit by the fire, is calm and unreadable. Wine-red curtains, a checkered floor. Do not show the front of the painting, paintbrushes, easels, palettes, letters, other people, or any other painting on the walls.",
+      "image_facts": []
+    }
+  },
   "judge_tests": [
     {
       "question": "이 작품은 거장이 그린 게 아니었나요?",
