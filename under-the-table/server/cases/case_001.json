@@ -106,7 +106,13 @@
     "scene": {
       "file": "case_001_scene.webp",
       "prompt": "A grand classic concert hall, seen from the side of the stage. A pianist in their 30s with long black hair tied back, wearing a navy concert outfit, walks away from a black grand piano toward the viewer with a bright, satisfied smile. A single warm spotlight falls on the piano, and a wine-red stage curtain frames the scene. Beyond the stage edge the auditorium fades into deep shadow. Do not show any faces, bodies or postures in the audience area, and do not show empty rows clearly.",
-      "image_facts": []
+      "image_facts": [
+        "검은 머리를 뒤로 묶은 피아니스트가 남색 정장에 검은 셔츠를 입고 환하게 웃으며 무대에서 걸어 나온다.",
+        "무대 위에는 검은 그랜드 피아노와 의자가 있고 조명 하나가 피아노를 비춘다.",
+        "무대는 와인색 커튼과 벽 전등으로 꾸며져 있다.",
+        "객석 쪽은 어두워서 보이지 않는다.",
+        "그림에는 피아니스트 말고 다른 사람이 보이지 않는다."
+      ]
     }
   },
   "judge_tests": [
@@ -473,6 +479,26 @@
     {
       "question": "공연이 토요일이었나요?",
       "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "붉은 막이 단서인지 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "연주자가 묶은 머리인 게 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "그랜드 피아노인 게 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "연주자가 밝은 표정으로 퇴장했나요?",
+      "expected": "네"
+    },
+    {
+      "question": "불이 꺼져서 관객이 박수를 못 쳤나요?",
+      "expected": "아니오"
     }
   ],
   "spoilers": [

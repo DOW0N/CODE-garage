@@ -216,11 +216,12 @@ def test_the_problem_is_hidden_until_the_timer_starts(world):
 
 
 def test_scene_picture_goes_only_to_the_player_who_started(world, tmp_path):
+    folder = tmp_path / "cases" / "images"
+    shutil.rmtree(folder, ignore_errors=True)
     p = world.player().start()
     url = f"/api/games/{p.game}/scene"
     assert p.state()["case"]["scene"] is False and p.http.get(url).status_code == 404  # playable without a picture
-    folder = tmp_path / "cases" / "images"
-    folder.mkdir(exist_ok=True)
+    folder.mkdir()
     (folder / "case_001_scene.webp").write_bytes(b"picture")
     assert p.state()["case"]["scene"]
     assert p.http.get(url).content == b"picture"

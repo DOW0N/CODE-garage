@@ -219,5 +219,18 @@
   {"q": "관객의 나이가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "피아노의 색이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "피아노가 비싼가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
-  {"q": "피아니스트의 옷이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"}
+  {"q": "피아니스트의 옷이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "커튼이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "커튼 색이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "무대 조명이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "벽에 달린 전등이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "피아노 의자가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "피아니스트의 머리 모양이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "피아니스트의 구두가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "무대 장식이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "무대 바닥이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "피아니스트가 정장을 입었나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "피아노가 검은색인가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "객석이 어두운 게 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "피아니스트가 누군가에게 쫓기고 있었나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"}
 ]
