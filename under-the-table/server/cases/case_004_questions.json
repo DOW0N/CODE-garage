@@ -208,5 +208,10 @@
   {"q": "배가 바위에 부딪혔지만 모두 살았나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2, 7], "status": "auto", "source": "seed"},
   {"q": "배가 방향을 돌리다가 바위에 부딪혔나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2, 6], "status": "auto", "source": "seed"},
   {"q": "배가 원래 가려던 항구에 무사히 들어왔나요?", "answer": "그럴 수도 있습니다", "fact_ids": [6, 7], "status": "auto", "source": "seed"},
-  {"q": "선원 일부만 살아남았나요?", "answer": "그럴 수도 있습니다", "fact_ids": [7], "status": "auto", "source": "seed"}
+  {"q": "선원 일부만 살아남았나요?", "answer": "그럴 수도 있습니다", "fact_ids": [7], "status": "auto", "source": "seed"},
+  {"q": "선장이 등댓불을 항구 불빛으로 착각했나요?", "answer": "아니오", "fact_ids": [6], "status": "auto", "source": "seed"},
+  {"q": "등댓불 때문에 배가 길을 잘못 들었나요?", "answer": "아니오", "fact_ids": [1], "status": "auto", "source": "seed"},
+  {"q": "등댓불이 배를 위험한 곳으로 이끌고 있었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "선장이 불을 꺼 달라고 부탁했나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"},
+  {"q": "배가 항구에 안전하게 들어오게 하려고 불을 껐나요?", "answer": "그럴 수도 있습니다", "fact_ids": [5, 6], "status": "auto", "source": "seed"}
 ]

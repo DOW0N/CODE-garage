@@ -244,5 +244,7 @@
   {"q": "관객이 잠든 척했나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
   {"q": "관객이 공연이 끝난 뒤에 잠들었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
   {"q": "관객이 잠들자 피아니스트가 연주를 멈췄나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
-  {"q": "불면증 치료에 실패했나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2, 5], "status": "auto", "source": "seed"}
+  {"q": "불면증 치료에 실패했나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2, 5], "status": "auto", "source": "seed"},
+  {"q": "관객이 귀가 들리지 않는 사람들이었나요?", "answer": "아니오", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "관객이 손을 쓸 수 없는 상태였나요?", "answer": "그럴 수도 있습니다", "fact_ids": [4], "status": "auto", "source": "seed"}
 ]

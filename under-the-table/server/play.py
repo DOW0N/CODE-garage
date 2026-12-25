@@ -70,7 +70,7 @@ def main():
     case, store = load_case(args.case_id), Store(config.DB_PATH)
     llm = LLM(store)
     if args.no_llm:
-        llm.paused_until = float("inf")
+        llm.available = lambda: False
     game = Game(case, Matcher(case, load_questions(args.case_id), embed), llm, store, "local")
 
     view, total = public_view(case), 0

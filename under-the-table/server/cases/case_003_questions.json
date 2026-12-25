@@ -215,5 +215,9 @@
   {"q": "코팅에 독이 들어서 뱉었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [4, 7], "status": "auto", "source": "seed"},
   {"q": "쓴맛이 약해서 상을 탔나요?", "answer": "그럴 수도 있습니다", "fact_ids": [5], "status": "auto", "source": "seed"},
   {"q": "요리사가 남이 만든 코팅을 냈나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3, 6], "status": "auto", "source": "seed"},
-  {"q": "쓴맛 코팅을 우연히 발견했나요?", "answer": "그럴 수도 있습니다", "fact_ids": [6], "status": "auto", "source": "seed"}
+  {"q": "쓴맛 코팅을 우연히 발견했나요?", "answer": "그럴 수도 있습니다", "fact_ids": [6], "status": "auto", "source": "seed"},
+  {"q": "음식 속에 무언가 숨겨져 있었나요?", "answer": "아니오", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "음식 속에 이물질이 들어 있었나요?", "answer": "아니오", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "독이 든 음식이었나요?", "answer": "아니오", "fact_ids": [7], "status": "auto", "source": "seed"},
+  {"q": "심사위원을 먼저 뱉게 만드는 사람이 이기는 대회였나요?", "answer": "그럴 수도 있습니다", "fact_ids": [1, 4], "status": "auto", "source": "seed"}
 ]

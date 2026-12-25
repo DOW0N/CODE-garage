@@ -1,4 +1,6 @@
 import json
+import threading
+import time
 
 import httpx
 import pytest
@@ -66,7 +68,7 @@ def test_daily_cap_resets_at_pacific_midnight(make, monkeypatch):
 
 @pytest.mark.parametrize("status", [429, 401, 403, 400])
 def test_refusals_pause_the_llm(make, status):
-    llm, server = make(status)
+    llm, server = make(status, status)
     with pytest.raises(LLMUnavailable):
         llm.judge_question(CASE, "잤나요?", [])
     assert not llm.available()
@@ -75,7 +77,8 @@ def test_refusals_pause_the_llm(make, status):
 
 
 def test_a_per_minute_limit_pauses_only_as_long_as_the_server_asks(make):
-    llm, server = make(httpx.Response(429, text='[{"error": {"message": "Quota exceeded. Please retry in 5.4s."}}]'))
+    full = httpx.Response(429, text='[{"error": {"message": "Quota exceeded. Please retry in 5.4s."}}]')
+    llm, server = make(full, full)
     with pytest.raises(LLMUnavailable):
         llm.judge_question(CASE, "잤나요?", [])
     server.clock += 5
@@ -86,10 +89,10 @@ def test_a_per_minute_limit_pauses_only_as_long_as_the_server_asks(make):
 
 @pytest.mark.parametrize("failure", [UnicodeEncodeError("ascii", "키", 0, 1, "x"), httpx.ReadTimeout("slow"), httpx.ConnectError("down")])
 def test_passing_failures_affect_only_this_question(make, failure):
-    llm, server = make(failure)
+    llm, server = make(failure, failure)
     with pytest.raises(LLMUnavailable):
         llm.judge_question(CASE, "잤나요?", [])
-    assert llm.available() and len(server.sent) == 1
+    assert llm.available() and len(server.sent) == 2
 
 
 def test_a_busy_server_is_asked_once_more(make):
@@ -112,6 +115,27 @@ def test_bad_format_is_asked_once_more(make, bad):
     with pytest.raises(LLMUnavailable):
         llm.judge_question(CASE, "잤나요?", [])
     assert len(server.sent) == 2
+
+
+def test_the_backup_model_answers_when_the_first_one_fails(make):
+    for failure in (429, 503, httpx.ReadTimeout("slow")):
+        llm, server = make(failure, GOOD)
+        assert llm.judge_question(CASE, "잤나요?", []) == GOOD
+        assert [s["json"]["model"] for s in server.sent] == list(config.LLM_MODELS) and llm.available()
+
+
+def test_the_backup_model_is_asked_while_the_first_one_hangs(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(config, "LLM_TIMEOUT_SEC", 0.4)
+    never = threading.Event()
+
+    def post(url, json, **kwargs):
+        if json["model"] == config.LLM_MODELS[0]:
+            never.wait(1)
+        return Server(GOOD).post(url)
+    started = time.monotonic()
+    assert LLM(Store(tmp_path / "g.db"), post=post).judge_question(CASE, "잤나요?", []) == GOOD
+    assert 0.2 <= time.monotonic() - started < 0.4
 
 
 def test_both_tries_share_the_time_limit(make):

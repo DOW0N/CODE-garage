@@ -187,5 +187,12 @@
   {"q": "산에 불이 났는지 확인하는 전화인가요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
   {"q": "산에서 실종된 남편을 찾는 전화인가요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
   {"q": "조난된 사람이 할머니의 아들인가요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
-  {"q": "조난된 사람이 구조돼서 안심했나요?", "answer": "그럴 수도 있습니다", "fact_ids": [4, 5], "status": "auto", "source": "seed"}
+  {"q": "조난된 사람이 구조돼서 안심했나요?", "answer": "그럴 수도 있습니다", "fact_ids": [4, 5], "status": "auto", "source": "seed"},
+  {"q": "소방서와 관련이 있나요?", "answer": "아니오", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "경비업체에 거는 전화인가요?", "answer": "아니오", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "옛날에 살던 집에 거는 전화인가요?", "answer": "아니오", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "교도소에 거는 전화인가요?", "answer": "아니오", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "안부를 확인해 주는 서비스에 거는 전화인가요?", "answer": "아니오", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "건물에 아무도 없는지 확인하는 전화인가요?", "answer": "네", "fact_ids": [3, 4], "status": "auto", "source": "seed"},
+  {"q": "빈 가게가 안전한지 확인하는 전화인가요?", "answer": "그럴 수도 있습니다", "fact_ids": [4], "status": "auto", "source": "seed"}
 ]

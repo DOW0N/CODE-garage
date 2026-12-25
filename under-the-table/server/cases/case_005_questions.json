@@ -270,5 +270,11 @@
   {"q": "가난해진 화상을 도우려고 그림을 샀나요?", "answer": "그럴 수도 있습니다", "fact_ids": [7], "status": "auto", "source": "seed"},
   {"q": "위작을 그린 사람을 벌주려고 태웠나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2, 8], "status": "auto", "source": "seed"},
   {"q": "세상에 하나뿐인 진품을 없애려고 태웠나요?", "answer": "그럴 수도 있습니다", "fact_ids": [8], "status": "auto", "source": "seed"},
-  {"q": "노부인은 죄책감이 더 커져서 울었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [9], "status": "auto", "source": "seed"}
+  {"q": "노부인은 죄책감이 더 커져서 울었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [9], "status": "auto", "source": "seed"},
+  {"q": "위작이 범죄의 증거라서 태웠나요?", "answer": "그럴 수도 있습니다", "fact_ids": [8], "status": "auto", "source": "seed"},
+  {"q": "과거의 비밀이 드러날까 봐 태웠나요?", "answer": "아니오", "fact_ids": [5, 8], "status": "auto", "source": "seed"},
+  {"q": "노부인은 위작 때문에 경찰에 쫓겼나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"},
+  {"q": "위작 때문에 누명을 쓴 사람이 있나요?", "answer": "아니오", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "위작 때문에 피해를 본 사람이 있나요?", "answer": "네", "fact_ids": [4], "status": "auto", "source": "seed"},
+  {"q": "노부인은 남을 속이려고 위작을 그렸나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2, 3], "status": "auto", "source": "seed"}
 ]
