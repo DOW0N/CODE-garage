@@ -23,12 +23,12 @@
     "case_004": {
       "match": 0,
       "mismatch": 0,
-      "unresolved": 26
+      "unresolved": 31
     },
     "case_005": {
       "match": 0,
       "mismatch": 0,
-      "unresolved": 32
+      "unresolved": 37
     }
   }
 }

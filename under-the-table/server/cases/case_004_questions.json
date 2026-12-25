@@ -175,5 +175,19 @@
   {"q": "선장이 선물을 줬나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "옛날 일인가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "외국에서 일어난 일인가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
-  {"q": "바다의 이름이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"}
+  {"q": "바다의 이름이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "등대 렌즈의 모양이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "등대지기의 수염이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "등대지기의 스웨터가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "벽에 걸린 등불이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "배의 크기가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "배에 켜진 불빛이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "등대 창문이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "등대 안의 색깔이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "배가 한 척뿐이었나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "등대지기가 직접 레버를 당겼나요?", "answer": "네", "fact_ids": [5], "status": "auto", "source": "seed"},
+  {"q": "레버가 고장 났나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"},
+  {"q": "렌즈가 깨졌나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"},
+  {"q": "등대지기가 실수로 레버를 건드렸나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"},
+  {"q": "등대 안에 다른 사람이 숨어 있었나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"}
 ]

@@ -238,5 +238,17 @@
   {"q": "액자가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "액자도 함께 태웠나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "외국에서 일어난 일인가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
-  {"q": "노부인에게 반려동물이 있나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"}
+  {"q": "노부인에게 반려동물이 있나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "노부인의 드레스가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "노부인의 귀걸이가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "커튼이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "벽에 달린 촛불이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "바닥 무늬가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "액자가 금색인 게 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "노부인의 머리 모양이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "그림 뒷면에 글자가 적혀 있었나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "그림 뒷면에 비밀이 숨겨져 있었나요?", "answer": "아니오", "fact_ids": [8], "status": "auto", "source": "seed"},
+  {"q": "액자 때문에 그림을 샀나요?", "answer": "아니오", "fact_ids": [7], "status": "auto", "source": "seed"},
+  {"q": "불빛에 비춰 보려고 벽난로 앞에 섰나요?", "answer": "아니오", "fact_ids": [8], "status": "auto", "source": "seed"},
+  {"q": "그림을 실수로 벽난로에 떨어뜨렸나요?", "answer": "아니오", "fact_ids": [8], "status": "auto", "source": "seed"}
 ]

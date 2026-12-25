@@ -144,7 +144,13 @@
     "scene": {
       "file": "case_005_scene.webp",
       "prompt": "A luxurious classic drawing room at night, lit mainly by a large marble fireplace. An elegant woman in her 80s with neatly pinned white hair, a black velvet dress and pearl earrings stands before the fire, holding a large gold-framed painting toward the flames. The painting is seen only from behind, so only the back of its canvas and frame is visible. Her face, lit by the fire, is calm and unreadable. Wine-red curtains, a checkered floor. Do not show the front of the painting, paintbrushes, easels, palettes, letters, other people, or any other painting on the walls.",
-      "image_facts": []
+      "image_facts": [
+        "백발을 올린 노부인이 검은 드레스와 진주 귀걸이 차림으로 벽난로 앞에 서 있다.",
+        "노부인은 금색 액자에 든 그림을 두 손으로 들고 있고, 그림은 뒷면만 보인다.",
+        "대리석 벽난로에 불이 활활 타고 있다.",
+        "방에는 와인색 커튼과 촛불 모양의 벽 전등이 있고 창밖은 밤이다.",
+        "그림에는 노부인 말고 다른 사람이 없다."
+      ]
     }
   },
   "judge_tests": [
@@ -274,6 +280,26 @@
     },
     {
       "question": "노부인이 저녁을 먹은 뒤였나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "캔버스 뒤쪽에 지도가 감춰져 있었나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "액자 값이 비싸서 샀나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "검은 옷을 입은 게 상복이라서 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "창밖이 어두운 게 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "방이 화려한 게 중요한가요?",
       "expected": "중요하지 않습니다"
     }
   ],
