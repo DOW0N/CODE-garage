@@ -111,7 +111,13 @@
     "scene": {
       "file": "case_003_scene.webp",
       "prompt": "A formal contest hall in classic style with gold moldings. Near the center, a chef in their 40s with short curly brown hair, a white chef's coat and a wine-red scarf stands with quiet confidence beside a small round table that holds a plain closed silver dome cover. Behind a long judging table right beside the chef, three adult judges, led by an elegant person in their 60s with swept-up gray hair and a teal suit, grimace dramatically with squeezed eyes and hold white napkins to their mouths. Comedic but elegant mood. Keep the dome closed so its contents cannot be seen. Do not show food, bottles, batteries, toys, children, devices, trophies or banners.",
-      "image_facts": []
+      "image_facts": [
+        "갈색 곱슬머리 요리사가 흰 조리복과 와인색 스카프 차림으로 옅게 웃으며 서 있다.",
+        "요리사 옆의 작은 원탁에는 은색 뚜껑을 덮은 접시가 있고, 안은 보이지 않는다.",
+        "긴 탁자에 앉은 심사위원 세 명이 얼굴을 찌푸리고 흰 냅킨을 입에 대고 있다.",
+        "심사위원 앞에는 물잔과 종이가 놓여 있다.",
+        "대회장은 금빛 장식과 벽 전등, 커튼이 있는 넓은 실내다."
+      ]
     }
   },
   "judge_tests": [
@@ -217,6 +223,26 @@
     },
     {
       "question": "요리사는 유학을 다녀왔나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "요리사가 여유 있게 웃은 데 까닭이 있나요?",
+      "expected": "네"
+    },
+    {
+      "question": "접시에 담긴 게 요리였나요?",
+      "expected": "아니오"
+    },
+    {
+      "question": "초록색 옷을 입은 심사위원이 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "손수건 색깔이 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "물컵 개수가 중요한가요?",
       "expected": "중요하지 않습니다"
     }
   ],

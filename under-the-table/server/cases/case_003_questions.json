@@ -181,5 +181,20 @@
   {"q": "작품의 색이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "작품의 이름이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "요리사가 상금을 어디에 썼는지 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
-  {"q": "대회가 매년 열리나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"}
+  {"q": "대회가 매년 열리나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "은색 뚜껑이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "접시가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "냅킨이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "물잔이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "심사위원의 옷이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "스카프가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "요리사의 머리 모양이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "대회장의 장식이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "탁자가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "벽에 달린 전등이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "탁자 위의 종이가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "심사위원들이 물을 마셨나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "뚜껑 안에 든 것이 중요한가요?", "answer": "네", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "뚜껑 안에 음식이 들어 있나요?", "answer": "아니오", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "물에 문제가 있었나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"}
 ]
