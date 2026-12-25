@@ -184,5 +184,19 @@
   {"q": "시간이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "낮이었나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "아침이었나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
-  {"q": "저녁이었나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"}
+  {"q": "저녁이었나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "소파가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "화분이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "벽에 걸린 그림이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "액자가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "전등이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "꽃병이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "탁자가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "커튼 색이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "바닥 무늬가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "여자의 카디건이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "여자의 표정이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "창밖의 나무가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "햇빛이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "햇빛을 가리려고 우산을 폈나요?", "answer": "아니오", "fact_ids": [3], "status": "auto", "source": "seed"}
 ]

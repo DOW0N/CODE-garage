@@ -89,7 +89,14 @@
     "scene": {
       "file": "case_000_scene.webp",
       "prompt": "Interior of a classic living room on a bright sunny day, blue sky visible through tall windows. A woman in her 30s with a short brown bob and a cream cardigan stands in the middle of the room, calmly holding an open wine-red umbrella above her head. The room is tidy, with a sofa, a side table and a lamp. Her expression is composed and slightly thoughtful. Keep the top of the umbrella close to the upper edge of the frame. Do not show the ceiling above her, water drops, puddles, stains, buckets, rain or any other person.",
-      "image_facts": []
+      "image_facts": [
+        "짧은 갈색 단발머리 여자가 거실 한가운데에서 와인색 우산을 펴 들고 서 있다.",
+        "여자는 크림색 카디건과 흰 셔츠, 베이지색 바지를 입었고 표정은 차분하다.",
+        "창밖은 파란 하늘이 보이는 맑은 날이고 햇빛이 거실 바닥에 비친다.",
+        "거실에는 소파와 청록색 쿠션, 탁자, 전등, 꽃병, 화분, 벽에 걸린 풍경화 액자가 있다.",
+        "그림에는 여자 말고 다른 사람이 없다.",
+        "우산 바로 위의 천장은 그림에 나오지 않는다."
+      ]
     }
   },
   "judge_tests": [
@@ -451,6 +458,26 @@
     },
     {
       "question": "그날이 생일이었나요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "창밖이 화창한 날씨인가요?",
+      "expected": "네"
+    },
+    {
+      "question": "꽃병에 단서가 있는지 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "여자가 입은 셔츠 색이 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "여자가 손잡이를 잡고 우산을 받치고 있나요?",
+      "expected": "네"
+    },
+    {
+      "question": "쿠션이 청록색인 게 중요한가요?",
       "expected": "중요하지 않습니다"
     }
   ],
