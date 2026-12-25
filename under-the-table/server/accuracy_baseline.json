@@ -33,24 +33,24 @@
   },
   "llm": {
     "case_002": {
-      "match": 22,
-      "mismatch": 2,
+      "match": 24,
+      "mismatch": 0,
       "unresolved": 5
     },
     "case_003": {
       "match": 25,
-      "mismatch": 3,
-      "unresolved": 3
+      "mismatch": 0,
+      "unresolved": 6
     },
     "case_004": {
-      "match": 25,
+      "match": 23,
       "mismatch": 4,
-      "unresolved": 2
+      "unresolved": 4
     },
     "case_005": {
-      "match": 28,
-      "mismatch": 5,
-      "unresolved": 4
+      "match": 23,
+      "mismatch": 4,
+      "unresolved": 10
     }
   }
 }

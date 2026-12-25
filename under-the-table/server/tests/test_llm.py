@@ -84,12 +84,21 @@ def test_a_per_minute_limit_pauses_only_as_long_as_the_server_asks(make):
     assert llm.available()
 
 
-@pytest.mark.parametrize("failure", [UnicodeEncodeError("ascii", "키", 0, 1, "x"), httpx.ReadTimeout("slow"), httpx.ConnectError("down"), 503])
+@pytest.mark.parametrize("failure", [UnicodeEncodeError("ascii", "키", 0, 1, "x"), httpx.ReadTimeout("slow"), httpx.ConnectError("down")])
 def test_passing_failures_affect_only_this_question(make, failure):
     llm, server = make(failure)
     with pytest.raises(LLMUnavailable):
         llm.judge_question(CASE, "잤나요?", [])
     assert llm.available() and len(server.sent) == 1
+
+
+def test_a_busy_server_is_asked_once_more(make):
+    llm, server = make(503, GOOD)
+    assert llm.judge_question(CASE, "잤나요?", []) == GOOD
+    llm, server = make(503, 503)
+    with pytest.raises(LLMUnavailable):
+        llm.judge_question(CASE, "잤나요?", [])
+    assert llm.available() and len(server.sent) == 2
 
 
 @pytest.mark.parametrize("bad", [

@@ -115,6 +115,8 @@ class LLM:
                 # 할당량 초과나 키 문제는 바로 다시 불러도 풀리지 않는다. 분당 한도면 서버가 알려준 만큼만 쉰다
                 wait = re.search(r"retry in (\d+(?:\.\d+)?)s", response.text)
                 self.paused_until = self.now() + (float(wait[1]) if wait else config.LLM_RETRY_SEC)
+            if response.status_code == 503:  # 혼잡은 금방 풀리기도 한다
+                continue
             if response.status_code != 200:
                 raise LLMUnavailable(f"HTTP {response.status_code}")
             try:
