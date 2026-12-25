@@ -6,7 +6,7 @@ import config
 from engine.cases import contains_keyword, load_case
 from engine.minigames import Cipher, Safe, hint_text, new_minigame, score
 
-CASES = ["case_000", "case_001"]
+CASES = sorted(p.stem for p in config.CASES_DIR.glob("case_???.json"))
 
 
 class Clock:

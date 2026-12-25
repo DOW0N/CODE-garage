@@ -1,6 +1,6 @@
 import type { Difficulty, Game, Reply } from './api.ts'
 
-export const DIFFICULTY: Record<Difficulty, string> = { tutorial: '튜토리얼', easy: '쉬움', medium: '보통', hard: '어려움' }
+export const DIFFICULTY: Record<Difficulty, string> = { tutorial: '튜토리얼', easy: '쉬움', normal: '보통', hard: '어려움' }
 export const STATUS = { solved: '해결', gave_up: '포기', playing: '수사 중', unsolved: '미해결' }
 export const caseNumber = (id: string) => 'No. ' + id.replace('case_', '')
 

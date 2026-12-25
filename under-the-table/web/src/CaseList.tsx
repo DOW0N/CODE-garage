@@ -43,7 +43,7 @@ export default function CaseList() {
         </div>
       </header>
       <div className="filters" role="group" aria-label="난이도">
-        {(['all', 'tutorial', 'easy', 'medium', 'hard'] as const).map((d) => (
+        {(['all', 'tutorial', 'easy', 'normal', 'hard'] as const).map((d) => (
           <button key={d} aria-pressed={filter === d} onClick={() => setFilter(d)}>
             {d === 'all' ? '전체' : DIFFICULTY[d]}
           </button>

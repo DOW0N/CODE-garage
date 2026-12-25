@@ -144,3 +144,14 @@ def test_question_dictionary(case_id):
         assert e["answer"] in ANSWERS and e["status"] == "auto" and e["source"] == "seed"
         assert all(1 <= n <= len(case["facts"]) for n in e["fact_ids"])
         assert e["fact_ids"] or e["answer"] in ("아니오", "중요하지 않습니다"), e["q"]
+
+
+@pytest.mark.parametrize("a, b, same", [
+    ("해적이랑 관련이 있나요?", "해적과 관련이 있나요?", True),
+    ("일부러 불을 끈 건가요?", "일부러 불을 껐나요?", True),
+    ("일부러 태운 건가요?", "일부러 태웠나요?", True),
+    ("일부러 불을 켰나요?", "일부러 불을 껐나요?", False),
+    ("요리사가 뇌물을 받았나요?", "요리사가 뇌물을 줬나요?", False),
+])
+def test_spoken_forms_match_without_blurring_the_meaning(a, b, same):
+    assert meaning_differs(a, b) is not same

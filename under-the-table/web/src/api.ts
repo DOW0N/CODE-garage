@@ -1,6 +1,6 @@
 export type Answer = '네' | '아니오' | '그럴 수도 있습니다' | '중요하지 않습니다'
 export const ANSWERS: Answer[] = ['네', '아니오', '그럴 수도 있습니다', '중요하지 않습니다']
-export type Difficulty = 'tutorial' | 'easy' | 'medium' | 'hard'
+export type Difficulty = 'tutorial' | 'easy' | 'normal' | 'hard'
 
 export interface CaseItem {
   id: string

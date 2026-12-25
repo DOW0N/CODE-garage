@@ -9,6 +9,26 @@
       "match": 6,
       "mismatch": 0,
       "unresolved": 85
+    },
+    "case_002": {
+      "match": 0,
+      "mismatch": 0,
+      "unresolved": 24
+    },
+    "case_003": {
+      "match": 0,
+      "mismatch": 0,
+      "unresolved": 26
+    },
+    "case_004": {
+      "match": 0,
+      "mismatch": 0,
+      "unresolved": 26
+    },
+    "case_005": {
+      "match": 0,
+      "mismatch": 0,
+      "unresolved": 32
     }
   }
 }

@@ -1,10 +1,14 @@
 import json
+import re
 
 import pytest
 
-from engine.cases import ANSWERS, contains_keyword, load_case, public_view
+import config
+from engine.cases import ANSWERS, contains_keyword, load_case, load_questions, public_view
+from engine.checks import check_question
+from engine.matcher import normalize
 
-IDS = ["case_000", "case_001"]
+IDS = sorted(p.stem for p in config.CASES_DIR.glob("case_???.json"))
 FACTS = {"tutorial": (2, 4), "easy": (3, 5), "normal": (5, 7), "hard": (7, 99)}
 KEYWORDS = {"tutorial": (1, 1), "easy": (2, 2), "normal": (3, 3), "hard": (4, 99)}
 
@@ -21,6 +25,31 @@ def test_case_meets_the_content_rules(case_id):
     assert len(case["judge_tests"]) >= 20
     assert {t["expected"] for t in case["judge_tests"]} == set(ANSWERS)
     assert not contains_keyword(case, case["problem"] + case["title"])
+
+
+@pytest.mark.parametrize("case_id", IDS)
+def test_dictionary_is_usable_and_never_repeats_a_judge_test(case_id):
+    case, entries = load_case(case_id), load_questions(case_id)
+    asked = [normalize(e["q"]) for e in entries]
+    assert len(asked) == len(set(asked)) >= 100
+    assert not set(asked) & {normalize(t["question"]) for t in case["judge_tests"]}
+    for e in entries:
+        assert check_question(e["q"]) is None and e["answer"] in ANSWERS, e
+        assert set(e["fact_ids"]) <= set(range(1, len(case["facts"]) + 1)), e
+
+
+@pytest.mark.parametrize("case_id", IDS)
+def test_the_right_option_does_not_stand_out_and_wins_the_keywords(case_id):
+    case = load_case(case_id)
+    lengths = [len(o["text"]) for o in case["truth_options"]]
+    assert max(lengths) <= 1.4 * min(lengths)
+    assert contains_keyword(case, case["truth"]) == set(range(len(case["keywords"])))
+
+
+def test_web_app_knows_every_difficulty():
+    source = (config.ROOT.parent / "web" / "src" / "text.ts").read_text(encoding="utf-8")
+    names = set(re.findall(r"(\w+):", re.search(r"DIFFICULTY.*?= \{(.*?)\}", source).group(1)))
+    assert {load_case(i)["difficulty"] for i in IDS} <= names == set(FACTS)
 
 
 @pytest.mark.parametrize("case_id", IDS)
