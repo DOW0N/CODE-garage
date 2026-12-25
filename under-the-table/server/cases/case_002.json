@@ -95,7 +95,13 @@
     "scene": {
       "file": "case_002_scene.webp",
       "prompt": "A cozy classic bedroom late at night, lit by one warm bedside lamp. An elderly woman in her 70s with short permed silver hair and a wine-red cardigan sits on the edge of the bed, holding the receiver of a vintage rotary telephone to her ear and listening quietly, with a gentle, attentive expression. A neatly made bed, patterned wallpaper, a dark window with closed curtains. Do not show photographs, paintings, maps, uniforms, badges, mountains, climbing gear or notes anywhere.",
-      "image_facts": []
+      "image_facts": [
+        "은발 파마머리 할머니가 침대 끝에 앉아 수화기를 귀에 대고 있다.",
+        "할머니는 와인색 카디건과 흰 블라우스, 짙은 치마를 입었고 표정은 차분하다.",
+        "침대 옆 탁자 위에 검은색 다이얼 전화기와 켜진 전등이 있다.",
+        "커튼은 닫혀 있고 벽에는 꽃무늬 벽지와 벽 전등이 있다.",
+        "그림에는 할머니 말고 다른 사람이 없다."
+      ]
     }
   },
   "judge_tests": [
@@ -194,6 +200,26 @@
     {
       "question": "벽에 거는 전화기인가요?",
       "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "서랍 속 물건이 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "구식 전화기인 게 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "할머니가 자주색 옷을 입은 게 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "커튼을 친 게 단서인지 중요한가요?",
+      "expected": "중요하지 않습니다"
+    },
+    {
+      "question": "수화기 너머에서 신호음만 들렸나요?",
+      "expected": "네"
     }
   ],
   "spoilers": [
