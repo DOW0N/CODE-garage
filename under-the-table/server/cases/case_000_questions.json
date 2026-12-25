@@ -198,5 +198,18 @@
   {"q": "여자의 표정이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "창밖의 나무가 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "햇빛이 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
-  {"q": "햇빛을 가리려고 우산을 폈나요?", "answer": "아니오", "fact_ids": [3], "status": "auto", "source": "seed"}
+  {"q": "햇빛을 가리려고 우산을 폈나요?", "answer": "아니오", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "옆집 욕실에서 물이 넘쳤나요?", "answer": "그럴 수도 있습니다", "fact_ids": [1], "status": "auto", "source": "seed"},
+  {"q": "위층 발코니에서 물이 넘쳤나요?", "answer": "그럴 수도 있습니다", "fact_ids": [1], "status": "auto", "source": "seed"},
+  {"q": "여자의 집 욕실에서 물이 넘쳤나요?", "answer": "그럴 수도 있습니다", "fact_ids": [1], "status": "auto", "source": "seed"},
+  {"q": "윗집이 일부러 물을 흘려보냈나요?", "answer": "그럴 수도 있습니다", "fact_ids": [1], "status": "auto", "source": "seed"},
+  {"q": "눈이 녹은 물이 천장에서 떨어졌나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "물이 거실 벽에서 뿜어 나왔나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "위층에서 페인트가 떨어졌나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "지붕에 구멍이 나서 물이 샜나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "가구가 젖지 않게 하려고 우산을 폈나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "여자가 젖지 않으려고 비옷을 입었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "물이 새는 곳을 고쳐 주려고 위층에 갔나요?", "answer": "그럴 수도 있습니다", "fact_ids": [4], "status": "auto", "source": "seed"},
+  {"q": "물이 샌다고 전화로 알렸나요?", "answer": "그럴 수도 있습니다", "fact_ids": [4], "status": "auto", "source": "seed"},
+  {"q": "물이 샌다고 경찰에 알렸나요?", "answer": "그럴 수도 있습니다", "fact_ids": [4], "status": "auto", "source": "seed"}
 ]

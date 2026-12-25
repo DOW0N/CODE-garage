@@ -38,6 +38,13 @@ def test_llm_sees_the_earlier_answers(setup):
     assert llm.calls[0][1] == [{"q": CLOSE, "answer": "네"}]
 
 
+def test_llm_sees_similar_answered_questions(setup):
+    game, llm, _ = setup()
+    llm.reply = {"answer": "네", "fact_ids": [1], "claims": 1}
+    game.ask("중간쯤 비슷한 질문인가요?")
+    assert llm.examples == [[{"q": "가깝게 문이 열렸나요?", "answer": "네"}]]
+
+
 def test_without_llm_a_middling_match_offers_candidates(setup, routes):
     game, _, store = setup(llm_up=False)
     reply = game.ask(MIDDLE)

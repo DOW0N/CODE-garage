@@ -10,12 +10,13 @@ from engine.store import Store
 
 class FakeLLM:
     def __init__(self):
-        self.up, self.calls, self.reply, self.fail = True, [], None, False
+        self.up, self.calls, self.examples, self.reply, self.fail = True, [], [], None, False
 
     def available(self):
         return self.up
 
-    def judge_question(self, case, question, history):
+    def judge_question(self, case, question, history, examples=()):
+        self.examples.append(list(examples))
         self.calls.append((question, list(history)))
         if self.fail or not self.up:
             raise LLMUnavailable

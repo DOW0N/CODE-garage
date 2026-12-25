@@ -122,6 +122,12 @@ class Matcher:
             return Match("high", float(scores[same[0]]), self.entries[same[0]])
         return Match("mid", top, candidates=self._candidates(question, scores, order))
 
+    def similar(self, question: str) -> list[dict]:
+        """LLM이 판정 기준으로 삼을 비슷한 질문과 답. 검수 전 LLM 답변은 틀릴 수 있어 뺀다."""
+        order = np.argsort(-(self.vectors @ self.embed([question])[0]))
+        reviewed = [self.entries[i] for i in order if self.entries[i]["status"] != "pending"]
+        return [{"q": e["q"], "answer": e["answer"]} for e in reviewed[:config.EXAMPLE_COUNT]]
+
     def _candidates(self, question: str, scores, order) -> list[dict]:
         said = contains_keyword(self.case, question)
         hints = [w for w in self.case.get("spoilers", []) if w not in question]

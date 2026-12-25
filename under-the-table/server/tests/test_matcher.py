@@ -115,6 +115,11 @@ def test_candidates_do_not_hint_at_the_truth():
     assert [c["q"] for c in m.lookup("관객이 뭔가 했나요?").candidates] == ["관객이 울었나요?"]
 
 
+def test_similar_questions_leave_out_unreviewed_ones():
+    m = matcher([(entry("멀다?"), 0.1), (entry("가깝다?", "아니오"), MID), (entry("남의 글?", status="pending"), HIGH)])
+    assert m.similar("새 질문?") == [{"q": "가깝다?", "answer": "아니오"}, {"q": "멀다?", "answer": "네"}]
+
+
 def test_low():
     assert matcher([(entry("문이 열렸나요?"), config.SIM_B - 0.05)]).lookup("바다가 넓나요?").level == "low"
 

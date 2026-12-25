@@ -232,5 +232,17 @@
   {"q": "피아니스트가 정장을 입었나요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "피아노가 검은색인가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "객석이 어두운 게 중요한가요?", "answer": "중요하지 않습니다", "fact_ids": [], "status": "auto", "source": "seed"},
-  {"q": "피아니스트가 누군가에게 쫓기고 있었나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"}
+  {"q": "피아니스트가 누군가에게 쫓기고 있었나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"},
+  {"q": "아이들을 재우려는 공연이었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "동물들을 재우려는 공연이었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "관객을 깨우려는 공연이었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "우울증을 앓는 사람들을 위한 공연이었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [1, 2], "status": "auto", "source": "seed"},
+  {"q": "불면증을 겪는 사람은 피아니스트였나요?", "answer": "그럴 수도 있습니다", "fact_ids": [1], "status": "auto", "source": "seed"},
+  {"q": "불면증 환자들이 연주를 듣고 울었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [1], "status": "auto", "source": "seed"},
+  {"q": "피아니스트가 연주하다가 잠들었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "관객이 술에 취해서 잠들었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "관객이 잠든 척했나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "관객이 공연이 끝난 뒤에 잠들었나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "관객이 잠들자 피아니스트가 연주를 멈췄나요?", "answer": "그럴 수도 있습니다", "fact_ids": [3], "status": "auto", "source": "seed"},
+  {"q": "불면증 치료에 실패했나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2, 5], "status": "auto", "source": "seed"}
 ]

@@ -14,7 +14,7 @@ from engine.store import Store
 BASELINE = config.ROOT / "accuracy_baseline.json"
 
 
-def measure(case: dict, route: str, matcher=None, llm=None) -> dict:
+def measure(case: dict, route: str, matcher, llm=None) -> dict:
     result = {"match": 0, "mismatch": [], "unresolved": 0}
     for test in case["judge_tests"]:
         question, got, via = test["question"], None, None
@@ -26,7 +26,7 @@ def measure(case: dict, route: str, matcher=None, llm=None) -> dict:
             else:
                 time.sleep(60 / config.LLM_PER_MINUTE)
                 try:
-                    got = llm.judge_question(case, question, [])["answer"]
+                    got = llm.judge_question(case, question, [], matcher.similar(question))["answer"]
                 except LLMUnavailable:
                     pass
         if got is None:
@@ -68,10 +68,9 @@ def main() -> int:
         return 2
     counts = {}
     for case_id in args.cases or sorted(p.stem for p in config.CASES_DIR.glob("case_???.json")):
-        case, matcher = load_case(case_id), None
-        if args.route == "dict":
-            from engine.embed import embed
-            matcher = Matcher(case, load_questions(case_id), embed)
+        case = load_case(case_id)
+        from engine.embed import embed
+        matcher = Matcher(case, load_questions(case_id), embed)
         result = measure(case, args.route, matcher, llm)
         rate = accuracy(result)
         print(f"{case_id}: 일치 {result['match']} / 불일치 {len(result['mismatch'])} / 미해결 {result['unresolved']}"

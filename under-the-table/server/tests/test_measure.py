@@ -14,6 +14,9 @@ class FakeMatcher:
         answer = self.answers.get(question)
         return Match("high", 1.0, {"q": question, "answer": answer}) if answer else Match("mid", 0.9)
 
+    def similar(self, question):
+        return []
+
 
 TESTS = [{"question": q, "expected": "네"} for q in ("문이 열렸나요?", "창이 열렸나요?", "불이 켜졌나요?")]
 
@@ -29,9 +32,9 @@ def test_counts_the_three_outcomes():
 def test_llm_route(setup):
     game, llm, _ = setup()
     llm.reply = {"answer": "네", "fact_ids": [], "claims": 1}
-    assert measure({"judge_tests": TESTS}, "llm", llm=llm)["match"] == 3
+    assert measure({"judge_tests": TESTS}, "llm", FakeMatcher({}), llm)["match"] == 3
     llm.fail = True
-    result = measure({"judge_tests": TESTS}, "llm", llm=llm)
+    result = measure({"judge_tests": TESTS}, "llm", FakeMatcher({}), llm)
     assert result["unresolved"] == 3 and accuracy(result) is None
 
 

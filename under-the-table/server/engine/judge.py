@@ -133,7 +133,7 @@ class Game:
         if found.level == "high":
             return self._answer(question, found.entry["answer"], found.entry["fact_ids"], "dict", found.score)
         try:
-            result = self.llm.judge_question(self.case, question, self.history)
+            result = self.llm.judge_question(self.case, question, self.history, self.matcher.similar(question))
         except LLMUnavailable:
             if found.candidates:
                 self._offer = question, found.score, found.candidates
