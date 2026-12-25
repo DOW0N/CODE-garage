@@ -6,6 +6,7 @@ import re
 import threading
 import time
 import uuid
+from collections import Counter
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -90,6 +91,22 @@ def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastA
     cases = {p.stem: load_case(p.stem) for p in sorted(config.CASES_DIR.glob("case_???.json"))}
     matchers = {case_id: Matcher(case, load_questions(case_id), embed) for case_id, case in cases.items()}
     dictionary_lock = threading.Lock()
+
+    requests, minute = Counter(), 0
+
+    @app.middleware("http")
+    async def limit_requests(request: Request, call_next):
+        """쿠키는 지우면 그만이라 접속 주소로 센다. shortcut: 이 프로세스의 메모리에만 센다, 서버를 여러 개로 늘리면 공유 저장소로 옮긴다"""
+        nonlocal minute
+        if request.url.path.startswith("/api/"):
+            if minute != int(now() // 60):
+                minute = int(now() // 60)
+                requests.clear()
+            address = request.client.host if request.client else ""
+            requests[address] += 1
+            if requests[address] > config.REQUESTS_PER_MINUTE:
+                return JSONResponse({"detail": "요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요"}, 429)
+        return await call_next(request)
 
     @app.exception_handler(RuleError)
     def broken_rule(request, error):

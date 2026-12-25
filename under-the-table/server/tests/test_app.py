@@ -229,6 +229,18 @@ def test_scene_picture_goes_only_to_the_player_who_started(world, tmp_path):
     assert "scene" not in p.http.get("/api/cases").text
 
 
+def test_too_many_requests_from_one_address_are_refused_for_a_minute(world, monkeypatch):
+    monkeypatch.setattr(config, "REQUESTS_PER_MINUTE", 3)
+    world.restart()
+    first, other = world.player().http, TestClient(world.app, client=("10.0.0.2", 1))
+    assert [first.get("/api/cases").status_code for _ in range(4)] == [200, 200, 200, 429]
+    assert "잠시" in first.get("/api/cases").json()["detail"]
+    assert world.player().http.get("/api/admin/status").status_code == 429  # 쿠키를 지워도, 비밀번호를 찍어 봐도 같다
+    assert other.get("/api/cases").status_code == 200
+    world.t += 60
+    assert first.get("/api/cases").status_code == 200
+
+
 def test_no_hints_once_the_options_are_shown(world):
     p = world.player().start()
     world.t += config.HINT_UNLOCK_SEC

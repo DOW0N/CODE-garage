@@ -28,6 +28,7 @@ MAX_CLAIMS = 2
 MAX_KEYWORD_CHARS = 15
 MAX_ANSWER_CHARS = 500
 PENDING_PER_PLAYER_PER_DAY = 20
+REQUESTS_PER_MINUTE = 60  # 접속 주소 하나당. 한 집에서 여럿이 해도 걸리지 않을 만큼
 CANDIDATE_COUNT = 3
 EXAMPLE_COUNT = 6  # LLM에 함께 보내는 비슷한 사전 질문 수
 
@@ -40,6 +41,7 @@ LLM_MODEL = "gemini-3.1-flash-lite"  # 큰 모델은 무료 등급이 분당 5�
 LLM_REASONING = "medium"  # low는 사실과 거짓이 섞인 질문을 거의 다 틀리고, high는 5초를 넘기기 쉽다
 LLM_PER_MINUTE = 13  # 무료 등급은 분당 15회. 측정 도구가 이 속도로 부른다
 LLM_TIMEOUT_SEC = 5
+LLM_ANSWER_TIMEOUT_SEC = 10  # 정답 발의는 한 판에 몇 번뿐이라 더 기다린다
 LLM_MAKE_TIMEOUT_SEC = 120  # 질문 사전 제작용
 LLM_DAILY_CALLS = 200
 LLM_RETRY_SEC = 600

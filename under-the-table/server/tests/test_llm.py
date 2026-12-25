@@ -138,6 +138,13 @@ def test_judge_answer(make):
     assert llm.judge_answer(CASE, "모두 잤다", []) == good
 
 
+def test_a_proposal_may_take_longer_than_a_question(make):
+    llm, server = make({"verdict": "정답", "chain_ok": True, "missing_keywords": []}, GOOD)
+    llm.judge_answer(CASE, "모두 잤다", [])
+    llm.judge_question(CASE, "잤나요?", [])
+    assert [round(s["timeout"]) for s in server.sent] == [10, 5]
+
+
 def test_generate_questions(make):
     llm, server = make({"questions": ["피아노가 낡았나요?"]})
     assert llm.generate_questions(CASE, 30) == ["피아노가 낡았나요?"]

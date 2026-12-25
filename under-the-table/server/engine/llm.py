@@ -81,7 +81,8 @@ class LLM:
                     "keywords": [{"id": i, **k} for i, k in enumerate(case["keywords"])]}
         return self._ask(ANSWER_RULES, material, {"history": history, "submission": text}, ANSWER_SCHEMA,
                          lambda r: r["verdict"] in VERDICTS and type(r["chain_ok"]) is bool
-                         and _ids_ok(r["missing_keywords"], range(len(case["keywords"]))))
+                         and _ids_ok(r["missing_keywords"], range(len(case["keywords"]))),
+                         timeout=config.LLM_ANSWER_TIMEOUT_SEC)
 
     def generate_questions(self, case: dict, count: int) -> list[str]:
         material = {key: case[key] for key in ("problem", "truth", "facts", "irrelevant")}
