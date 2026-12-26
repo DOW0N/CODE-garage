@@ -32,6 +32,16 @@
     }
   },
   "llm": {
+    "case_000": {
+      "match": 86,
+      "mismatch": 6,
+      "unresolved": 3
+    },
+    "case_001": {
+      "match": 87,
+      "mismatch": 5,
+      "unresolved": 4
+    },
     "case_002": {
       "match": 24,
       "mismatch": 1,
