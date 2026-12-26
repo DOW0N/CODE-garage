@@ -219,5 +219,10 @@
   {"q": "음식 속에 무언가 숨겨져 있었나요?", "answer": "아니오", "fact_ids": [3], "status": "auto", "source": "seed"},
   {"q": "음식 속에 이물질이 들어 있었나요?", "answer": "아니오", "fact_ids": [3], "status": "auto", "source": "seed"},
   {"q": "독이 든 음식이었나요?", "answer": "아니오", "fact_ids": [7], "status": "auto", "source": "seed"},
-  {"q": "심사위원을 먼저 뱉게 만드는 사람이 이기는 대회였나요?", "answer": "그럴 수도 있습니다", "fact_ids": [1, 4], "status": "auto", "source": "seed"}
+  {"q": "심사위원을 먼저 뱉게 만드는 사람이 이기는 대회였나요?", "answer": "그럴 수도 있습니다", "fact_ids": [1, 4], "status": "auto", "source": "seed"},
+  {"q": "독이 든 음식을 가려내는 대회였나요?", "answer": "아니오", "fact_ids": [1, 2], "status": "auto", "source": "seed"},
+  {"q": "극한 상황에서 살아남는 법을 겨루는 대회였나요?", "answer": "아니오", "fact_ids": [1, 2], "status": "auto", "source": "seed"},
+  {"q": "심사위원들은 독이 있는지 확인하려고 뱉었나요?", "answer": "아니오", "fact_ids": [5, 7], "status": "auto", "source": "seed"},
+  {"q": "심사위원들이 위험해서 뱉었나요?", "answer": "아니오", "fact_ids": [5, 7], "status": "auto", "source": "seed"},
+  {"q": "사고를 막기 위한 대회였나요?", "answer": "네", "fact_ids": [1, 2], "status": "auto", "source": "seed"}
 ]

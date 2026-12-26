@@ -276,5 +276,10 @@
   {"q": "노부인은 위작 때문에 경찰에 쫓겼나요?", "answer": "아니오", "fact_ids": [5], "status": "auto", "source": "seed"},
   {"q": "위작 때문에 누명을 쓴 사람이 있나요?", "answer": "아니오", "fact_ids": [], "status": "auto", "source": "seed"},
   {"q": "위작 때문에 피해를 본 사람이 있나요?", "answer": "네", "fact_ids": [4], "status": "auto", "source": "seed"},
-  {"q": "노부인은 남을 속이려고 위작을 그렸나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2, 3], "status": "auto", "source": "seed"}
+  {"q": "노부인은 남을 속이려고 위작을 그렸나요?", "answer": "그럴 수도 있습니다", "fact_ids": [2, 3], "status": "auto", "source": "seed"},
+  {"q": "노부인이 젊은 시절에 위작을 그렸나요?", "answer": "네", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "노부인이 그림을 위조한 적이 있나요?", "answer": "네", "fact_ids": [2], "status": "auto", "source": "seed"},
+  {"q": "노부인이 사람을 죽인 적이 있나요?", "answer": "아니오", "fact_ids": [], "status": "auto", "source": "seed"},
+  {"q": "노부인이 그림의 옛 주인을 다치게 했나요?", "answer": "아니오", "fact_ids": [4], "status": "auto", "source": "seed"},
+  {"q": "살인 사건의 증거를 없애려고 태웠나요?", "answer": "아니오", "fact_ids": [8], "status": "auto", "source": "seed"}
 ]

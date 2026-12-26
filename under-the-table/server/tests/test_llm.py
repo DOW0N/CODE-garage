@@ -11,7 +11,7 @@ from engine.llm import LLM, LLMUnavailable
 from engine.store import Store
 
 CASE = load_case("case_001")
-GOOD = {"answer": "네", "fact_ids": [3], "claims": 1}
+GOOD = {"guessed": "", "wrong": "", "answer": "네", "fact_ids": [3], "claims": 1}
 NOON = 1_800_000_000
 
 

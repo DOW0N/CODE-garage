@@ -194,5 +194,8 @@
   {"q": "교도소에 거는 전화인가요?", "answer": "아니오", "fact_ids": [2], "status": "auto", "source": "seed"},
   {"q": "안부를 확인해 주는 서비스에 거는 전화인가요?", "answer": "아니오", "fact_ids": [2], "status": "auto", "source": "seed"},
   {"q": "건물에 아무도 없는지 확인하는 전화인가요?", "answer": "네", "fact_ids": [3, 4], "status": "auto", "source": "seed"},
-  {"q": "빈 가게가 안전한지 확인하는 전화인가요?", "answer": "그럴 수도 있습니다", "fact_ids": [4], "status": "auto", "source": "seed"}
+  {"q": "빈 가게가 안전한지 확인하는 전화인가요?", "answer": "그럴 수도 있습니다", "fact_ids": [4], "status": "auto", "source": "seed"},
+  {"q": "전쟁이 났는지 확인하는 전화인가요?", "answer": "아니오", "fact_ids": [2, 4], "status": "auto", "source": "seed"},
+  {"q": "전쟁 때 쓰는 대피소인가요?", "answer": "아니오", "fact_ids": [1, 3], "status": "auto", "source": "seed"},
+  {"q": "할머니는 전쟁을 무서워하나요?", "answer": "아니오", "fact_ids": [], "status": "auto", "source": "seed"}
 ]
