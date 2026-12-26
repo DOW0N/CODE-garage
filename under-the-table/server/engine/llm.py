@@ -25,9 +25,6 @@ QUESTION_RULES = """너는 추리게임의 판정관이다. 사용자 메시지�
 problem에 이미 나온 내용만 맞으면 맞힌 것으로 치지 않는다.
 예) problem "남자가 창문을 깼다", truth "연기를 빼서 고양이를 살리려고 깼다"일 때
 "강아지를 살리려고 깼나요?"는 그럴 수도 있습니다, "화가 나서 창문을 깼나요?"는 아니오.
-"~하거나", "~이나"로 묶은 질문은 묶인 것을 각각 따진다. 하나라도 거짓이면 "네"가 아니다.
-guessed에는 problem에 없고 truth에만 있는 내용 가운데 질문이 맞힌 부분을, wrong에는 질문에서 틀린 부분을 짧게 적는다. 없으면 빈 글로 둔다.
-guessed와 wrong이 모두 있으면 answer는 "그럴 수도 있습니다"이다.
 fact_ids에는 근거가 된 facts의 id를, claims에는 질문에 담긴 주장의 개수를 적는다.
 "examples"는 이 사건에서 이미 판정한 비슷한 질문과 정답이다. 같은 기준으로 판정하되, 낱말 하나만 달라도 답이 달라질 수 있으니 facts와 다시 대조한다.
 "history"는 이전 질문과 답변이다. 이전 답변과 모순되지 않게 판정한다."""
@@ -52,9 +49,7 @@ def _schema(**properties) -> dict:
 
 
 INTEGERS = {"type": "array", "items": {"type": "integer"}}
-# 맞힌 부분과 틀린 부분을 먼저 적게 하면 섞인 질문을 "아니오"로 답하는 일이 줄어든다. 진상이 담기므로 밖으로 내보내지 않는다
-QUESTION_SCHEMA = _schema(guessed={"type": "string"}, wrong={"type": "string"},
-                          fact_ids=INTEGERS, claims={"type": "integer"}, answer={"type": "string", "enum": ANSWERS})
+QUESTION_SCHEMA = _schema(fact_ids=INTEGERS, claims={"type": "integer"}, answer={"type": "string", "enum": ANSWERS})
 ANSWER_SCHEMA = _schema(verdict={"type": "string", "enum": VERDICTS}, chain_ok={"type": "boolean"},
                         missing_keywords=INTEGERS)
 
