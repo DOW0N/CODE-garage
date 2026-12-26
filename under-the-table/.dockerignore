@@ -1,0 +1,9 @@
+.venv
+**/__pycache__
+**/.pytest_cache
+server/models
+server/data
+server/tests
+web/node_modules
+web/dist
+.env

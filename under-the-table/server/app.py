@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import config
-from engine.cases import (ANSWERS, RuleError, load_case, load_questions, questions_path, save_questions, scene_path)
+from engine.cases import (ANSWERS, RuleError, load_case, load_questions, scene_path)
 from engine.embed import embed as real_embed
 from engine.judge import Game
 from engine.llm import LLM
@@ -89,7 +89,13 @@ def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastA
     store = Store(db_path or config.DB_PATH, now)
     llm = llm or LLM(store, now=now)
     cases = {p.stem: load_case(p.stem) for p in sorted(config.CASES_DIR.glob("case_???.json"))}
-    matchers = {case_id: Matcher(case, load_questions(case_id), embed) for case_id, case in cases.items()}
+
+    def build_matcher(case_id: str) -> Matcher:
+        reviewed = store.reviewed(case_id)
+        entries = [e for e in load_questions(case_id) if normalize(e["q"]) not in reviewed]
+        return Matcher(cases[case_id], [*entries, *reviewed.values()], embed)
+
+    matchers = {case_id: build_matcher(case_id) for case_id in cases}
     dictionary_lock = threading.Lock()
 
     requests, minute = Counter(), 0
@@ -249,9 +255,8 @@ def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastA
             raise HTTPException(400, "답변이나 사실 번호가 올바르지 않습니다")
         entry = {"q": body.q, "answer": body.answer, "fact_ids": body.fact_ids, "status": "verified", "source": "manual"}
         with dictionary_lock:
-            entries = [e for e in load_questions(body.case_id) if normalize(e["q"]) != normalize(body.q)] + [entry]
-            save_questions(questions_path(body.case_id), entries)
-            matchers[body.case_id] = Matcher(cases[body.case_id], entries, embed)
+            store.save_reviewed(body.case_id, normalize(body.q), entry)
+            matchers[body.case_id] = build_matcher(body.case_id)
         return {"entry": entry}
 
     if config.WEB_DIR.is_dir():

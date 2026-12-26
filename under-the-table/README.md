@@ -30,6 +30,14 @@ Gemini 정확도는 `python -m tools.measure --route llm case_002`로 잰다(사
 `게임켜기.bat`을 두 번 누르면 파이썬과 모델까지 알아서 받고, 게임을 켠 뒤 임시 인터넷 주소를 보여준다. 이 저장소에서 바로 켜려면 먼저 `web/dist`를 만들어야 한다.
 Gemini 키와 관리자 비밀번호는 `server/data/`에 저장된다. 키를 바꾸려면 `gemini_key.txt`를 지우고 다시 켠다. 주소는 켤 때마다 바뀐다.
 
+## 인터넷 서버에 올리기
+`Dockerfile`이 화면과 모델까지 넣은 이미지를 만든다. 메모리는 약 600MB를 쓴다. 서버는 하나만 켠다(기록이 SQLite 파일이다).
+- 저장 공간(볼륨)을 `/app/server/data`에 붙인다. 없으면 다시 올릴 때 기록과 관리자가 확정한 답이 사라진다.
+- 환경 변수: `GEMINI_API_KEY`, `ADMIN_PASSWORD`. 포트는 `PORT`(기본 8000).
+- Railway는 Root Directory를 `/under-the-table`로, 설정 파일 경로를 `/under-the-table/railway.json`으로 정한다.
+
+폰에서는 첫 화면의 "앱으로 설치"로 홈 화면에 넣는다. 스토어 앱이 아니라 웹 앱이라 인터넷이 있어야 한다.
+
 ## API
 게임 요청은 `{"reply": 이번 결과, "game": 판 전체 상태}`를 돌려준다. 규칙에 어긋나면 400, 같은 판에 요청이 겹치면 409이며 `detail`에 안내 문구가 있다.
 

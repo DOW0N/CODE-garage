@@ -217,3 +217,6 @@ th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #4a3b3c;
 .admin label { display: flex; gap: 8px; align-items: center; min-height: 36px; }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; } }
+
+.install { margin-top: 12px; }
+.steps { list-style: decimal; padding-left: 24px; }

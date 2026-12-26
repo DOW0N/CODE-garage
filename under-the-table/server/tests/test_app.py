@@ -345,7 +345,9 @@ def test_answering_an_unresolved_question_teaches_the_dictionary(world):
     assert p.http.post("/api/admin/questions", json={**body, "fact_ids": [99]}, headers=ADMIN).status_code == 400
     assert p.http.post("/api/admin/questions", json=body, headers=ADMIN).status_code == 200
     assert get("unresolved") == []
-    assert load_questions("case_001")[-1] == {**{k: body[k] for k in ("q", "answer", "fact_ids")}, "status": "verified", "source": "manual"}
+    world.restart()  # 서버를 새로 켜거나 다시 올려도 남는다
+    p.http = TestClient(world.app, cookies=p.http.cookies)
+    assert p.post("ask", question=question)["reply"]["answer"] == "중요하지 않습니다"
     assert world.player().start().post("ask", question=question)["reply"]["answer"] == "중요하지 않습니다"
 
 
@@ -356,13 +358,11 @@ def test_reviewing_a_pending_answer_can_correct_it(world):
     p.post("ask", question="관객이 앉아 있었나요?")
     pending = p.http.get("/api/admin/pending", headers=ADMIN).json()["pending"]
     assert [(e["case_id"], e["q"], e["answer"]) for e in pending] == [("case_001", "관객이 앉아 있었나요?", "네")]
-    before = len(load_questions("case_001"))
     for answer in ("아니오", "중요하지 않습니다"):
         p.http.post("/api/admin/questions", headers=ADMIN,
                     json={"case_id": "case_001", "q": "관객이 앉아 있었나요?", "answer": answer, "fact_ids": []})
     assert p.http.get("/api/admin/pending", headers=ADMIN).json()["pending"] == []
-    assert len(load_questions("case_001")) == before + 1
-    assert load_questions("case_001")[-1]["answer"] == "중요하지 않습니다"
+    assert world.player().start().post("ask", question="관객이 앉아 있었나요?")["reply"]["answer"] == "중요하지 않습니다"
 
 
 def test_status_and_metrics(world):

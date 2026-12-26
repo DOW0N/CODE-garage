@@ -22,6 +22,8 @@ create table if not exists games (
   version integer not null default 0);
 create unique index if not exists one_open_game on games (player_id, case_id) where finished_at is null;
 create table if not exists disputes (log_id integer primary key, at real not null, reason text not null);
+create table if not exists reviewed_questions (
+  case_id text not null, question text not null, entry text not null, primary key (case_id, question));
 create table if not exists llm_calls (day text primary key, count integer not null);
 """
 
@@ -70,6 +72,16 @@ class Store:
     def pending(self, case_id: str) -> list[dict]:
         rows = self.db.execute("select entry from pending_questions where case_id=? order by id", (case_id,))
         return [json.loads(entry) for (entry,) in rows]
+
+    def save_reviewed(self, case_id: str, question: str, entry: dict) -> None:
+        """관리자가 확정한 답. 사건 파일은 서버를 다시 올릴 때 덮이므로 기록과 함께 둔다. question은 정리한 글이다."""
+        with self.db:
+            self.db.execute("insert or replace into reviewed_questions values (?,?,?)",
+                            (case_id, question, json.dumps(entry, ensure_ascii=False)))
+
+    def reviewed(self, case_id: str) -> dict[str, dict]:
+        return {r["question"]: json.loads(r["entry"])
+                for r in self._rows("select question, entry from reviewed_questions where case_id=?", case_id)}
 
     # Gemini의 하루 할당량은 태평양 시간 자정에 초기화된다
     def count_llm_call(self) -> None:
