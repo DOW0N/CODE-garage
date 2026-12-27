@@ -17,7 +17,7 @@ function setup(role: Role | null, seats: number[], seed = 'q') {
   if (rival !== null) s.slots[3].push(rival)
   const left = seats.map(i => {
     const who = s.seats[i].who!
-    s.history.push({ station: 1, who, seat: i })
+    s.history.push({ station: 1, who, seat: i, taken: false })
     s.seats[i].who = null
     return who
   })

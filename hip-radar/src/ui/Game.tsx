@@ -7,14 +7,14 @@ import type { Action, Row, State } from '../game/types.ts'
 import { scanText } from '../game/words.ts'
 import { Car, ROWS } from './Car.tsx'
 import { Hud } from './Hud.tsx'
+import type { Saved } from './storage.ts'
 import { useClock, useVisible } from './useClock.ts'
 
-export type Saved = { state: State; elapsed: number }
-type Props = { initial: Saved; timed: boolean; onSave: (s: Saved) => void; onOver: (s: State) => void }
+type Props = { initial: Saved; timed: boolean; onSave: (s: Saved) => void; onOver: (s: State) => void; onLeave: () => void }
 
 const ARRIVAL_SEC = 1.2
 
-export function Game({ initial, timed, onSave, onOver }: Props) {
+export function Game({ initial, timed, onSave, onOver, onLeave }: Props) {
   const [state, setState] = useState(initial.state)
   const [selected, setSelected] = useState<number | null>(null)
   const [arriving, setArriving] = useState(initial.state.phase === 'over')
@@ -96,7 +96,10 @@ export function Game({ initial, timed, onSave, onOver }: Props) {
   return (
     <main className="game" data-phase={state.phase} data-station={state.station} data-ready={!arriving}>
       <Hud state={state} />
-      <Car view={view} selected={selected} onSelect={setSelected} moving={!arriving && (observing || state.phase === 'move')} jolt={stopShown} />
+      <div className="ride">
+        <Car view={view} selected={selected} onSelect={setSelected} moving={!arriving && (observing || state.phase === 'move')} jolt={stopShown} />
+        <button className="rest" aria-label="쉬기" onClick={() => { onSave({ state: latest.current, elapsed: elapsed() }); onLeave() }}><i aria-hidden="true" /></button>
+      </div>
       {arriving && <Arrival state={state} />}
       <section className="talk" aria-live="polite">
         {seconds < Infinity && !arriving && (timed || player.seat !== null) &&
@@ -158,8 +161,7 @@ function Talk({ state, view, seat, message }: { state: State; view: PlayerView; 
   if (seat) {
     return <>
       <p><b>{ROWS[seat.row]} {seat.slot}번</b> {seat.cues.join(', ')}</p>
-      <p className={seat.signal === 3 ? 'loud' : ''}>{seat.doing}</p>
-      {seat.scan && <p className="scan">{scanText(seat.scan, state.stage)}</p>}
+      {seat.scan ? <p className="scan">{scanText(seat.scan, state.stage)}</p> : <p className={seat.signal === 3 ? 'loud' : ''}>{seat.doing}</p>}
     </>
   }
   return <>

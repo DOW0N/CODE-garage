@@ -66,7 +66,8 @@ export type State = {
   }
   visitor: number | null
   rivals: Rival[]
-  history: { station: number; who: number; seat: number }[]
+  /** 좌석에서 내린 승객. taken은 그 자리에 플레이어가 앉았는지. */
+  history: { station: number; who: number; seat: number; taken: boolean }[]
   ending: 'arrived' | 'exhausted' | null
 }
 

@@ -11,7 +11,7 @@ export function board(d: State): void {
   let off = 0
   d.seats.forEach((seat, i) => {
     if (seat.who === null || !leaving(seat.who)) return
-    d.history.push({ station: d.station, who: seat.who, seat: i })
+    d.history.push({ station: d.station, who: seat.who, seat: i, taken: false })
     seat.who = null
     off++
   })

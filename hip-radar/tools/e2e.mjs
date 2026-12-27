@@ -21,8 +21,9 @@ const [browser, browser3d] = await Promise.all([
   chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }),
 ])
 
-async function open(seed) {
+async function open(seed, setup = () => {}) {
   const page = await browser.newPage({ viewport: { width: 360, height: 740 } })
+  await page.addInitScript(setup)
   page.setDefaultTimeout(5000)
   page.errors = []
   page.on('pageerror', e => page.errors.push(e.message))
@@ -32,11 +33,12 @@ async function open(seed) {
   await page.locator('.big').waitFor()
   await page.clock.pauseAt(60000) // 이제 runFor로만 시간이 간다
   await page.getByRole('button', { name: '연습 모드' }).click()
+  await page.getByRole('button', { name: '출발!' }).click()
   return page
 }
 const phase = page => page.locator('.game').getAttribute('data-phase')
 const station = async page => Number(await page.locator('.game').getAttribute('data-station'))
-const over = page => page.getByRole('heading', { name: '결과' }).isVisible()
+const over = page => page.locator('.result').isVisible()
 /** 안내가 끝나고 다음 단계의 시계가 시작될 때까지 */
 const settle = async page => { for (let i = 0; i < 30 && await page.locator('.arrival').count(); i++) await page.clock.runFor(100) }
 
@@ -63,6 +65,41 @@ const tests = {
     const page = await open('idle')
     for (let i = 0; i < 400 && !await over(page); i++) await page.clock.runFor(1000)
     assert.ok(await over(page))
+    assert.match(await page.locator('.total').innerText(), /^\d+\s*점$/)
+    assert.ok(await page.locator('.review li').count() > 0)
+    return page
+  },
+  async '새로고침해도 이어 할 수 있다'() {
+    const page = await open('resume')
+    await page.getByRole('button', { name: '바로 이동' }).click()
+    for (let i = 0; i < 60 && await station(page) < 1; i++) await page.clock.runFor(500)
+    const before = [await station(page), await page.locator('.meters').innerText()]
+    await page.reload()
+    await page.getByRole('button', { name: /이어하기/ }).click()
+    assert.deepEqual([await station(page), await page.locator('.meters').innerText()], before)
+    await page.getByRole('button', { name: '쉬기' }).click()
+    assert.ok(await page.getByRole('button', { name: /이어하기/ }).isVisible())
+    return page
+  },
+  async '오늘의 출근길은 하루 한 번만 기록된다'() {
+    const page = await open('daily')
+    await page.getByRole('button', { name: '쉬기' }).click()
+    await page.getByRole('button', { name: /오늘의 출근길/ }).click()
+    assert.ok(await page.getByText('진행 중인 판이 사라져요').isVisible())
+    await page.getByRole('button', { name: '출발!' }).click()
+    for (let i = 0; i < 400 && !await over(page); i++) await page.clock.runFor(1000)
+    const score = await page.locator('.total').innerText()
+    await page.getByRole('button', { name: '처음으로' }).click()
+    assert.ok((await page.getByRole('button', { name: /오늘의 출근길/ }).innerText()).includes(score.replace(/\s/g, '')))
+    await page.getByRole('button', { name: /오늘의 출근길/ }).click()
+    assert.ok(await page.getByText('이미 했어요').isVisible())
+    return page
+  },
+  async '저장소가 막혀도 게임을 할 수 있다'() {
+    const page = await open('blocked', () => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('막힘', 'SecurityError') } }) })
+    assert.equal(await phase(page), 'observe')
+    await page.getByRole('button', { name: '쉬기' }).click()
+    assert.ok(await page.getByText('기록이 저장되지 않아요').isVisible())
     return page
   },
   async '강한 신호로 이동하고 앉기를 누르면 앉는다'() {
@@ -152,6 +189,7 @@ tests['3D 객차가 그려지고, 작은 화면에서도 버튼이 44px 이상�
   page.on('pageerror', e => page.errors.push(e.message))
   await page.goto(`${base}?seed=small`)
   await page.getByRole('button', { name: '연습 모드' }).click()
+  await page.getByRole('button', { name: '출발!' }).click()
   await page.locator('.car:not(.flat) canvas').waitFor()
   const bad = await page.evaluate(() => [...document.querySelectorAll('button')].flatMap(b => {
     const r = b.getBoundingClientRect()

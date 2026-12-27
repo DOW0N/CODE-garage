@@ -15,7 +15,7 @@ export function doingOf(signal: Signal, trap: Trap | null, id: number, calling =
   return DOING[signal][id % DOING[signal].length]
 }
 
-const subject = (word: string) => word + ((word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '이' : '가')
+export const subject = (word: string) => word + ((word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '이' : '가')
 
 export function scanText(scan: { stations: number[]; trap: Trap | null }, stage: Stage): string {
   const names = scan.stations.map(i => stage.stations[i]?.name)

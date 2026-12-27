@@ -22,6 +22,8 @@ export function sitPlayer(d: State, seat: number): void {
   const { kind } = d.seats[seat]
   d.seats[seat].who = PLAYER
   d.player.seat = seat
+  const last = d.history.findLast(h => h.seat === seat)
+  if (last) last.taken = true
   d.player.firstSeat ??= { station: d.station, priority: kind === 'priority' }
   if (kind !== 'general') d.player.manner += d.config.manner[kind]
 }

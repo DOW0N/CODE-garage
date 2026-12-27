@@ -27,7 +27,7 @@ test('내릴 역이면 좌석, 칸, 문 앞에서 모두 내리고 좌석 하차
   for (const id of [seated, standing, door]) s.passengers[id].alight = 1
   board(s)
   for (const id of [seated, standing, door]) assert.ok(!everywhere(s).includes(id))
-  assert.deepEqual(s.history, [{ station: 1, who: seated, seat: 2 }])
+  assert.deepEqual(s.history, [{ station: 1, who: seated, seat: 2, taken: false }])
 })
 test('문 앞 공간이 10명이 되면 더 타지 못한다', () => {
   const s = empty(at1())

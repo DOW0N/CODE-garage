@@ -1,64 +1,71 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import line2 from '../../stages/line2_morning.json'
 import { createRun } from '../game/create.ts'
 import { scoreOf } from '../game/score.ts'
 import type { Stage, State } from '../game/types.ts'
 import { Game } from './Game.tsx'
-import { titleStage } from './stage3d.ts'
+import { Home } from './Home.tsx'
+import { Ready } from './Ready.tsx'
+import { Result } from './Result.tsx'
+import { Records, Settings } from './Settings.tsx'
+import { EMPTY, finish, kstDate, load, save, startDaily, type Data, type Mode, type Saved, type Store } from './storage.ts'
 
 const stage = line2 as Stage
+// localStorage는 막힌 브라우저에서 읽기만 해도 오류가 나므로, load와 save의 오류 처리 안에서 부른다
+const store: Store = { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }
+
+export type Kind = Mode['kind']
+type Screen =
+  | { at: 'home' | 'records' | 'settings' }
+  | { at: 'ready'; kind: Kind }
+  | { at: 'game'; mode: Mode; initial: Saved }
+  | { at: 'result'; mode: Mode; state: State; again: () => void }
 
 export function App() {
-  const [run, setRun] = useState<State | null>(null)
-  const [result, setResult] = useState<State | null>(null)
-  const save = useCallback(() => {}, [])
-  const start = () => {
-    setResult(null)
-    setRun(createRun(new URLSearchParams(location.search).get('seed') ?? `practice-${Date.now()}`, stage))
+  const [data, setData] = useState(() => load(store))
+  const [saved, setSaved] = useState(() => save(store, data))
+  const [screen, setScreen] = useState<Screen>({ at: 'home' })
+  // 화면이 꺼지기 직전에도 저장되도록 다시 그리기를 기다리지 않는다
+  const latest = useRef(data)
+  const update = useCallback((next: Data) => {
+    latest.current = next
+    setSaved(save(store, next))
+    setData(next)
+  }, [])
+
+  useLayoutEffect(() => { document.documentElement.style.fontSize = `${data.settings.textScale * 100}%` }, [data.settings.textScale])
+
+  function start(kind: Kind, backpackFront: boolean) {
+    const date = kstDate(new Date())
+    const { data: next, mode } = kind === 'daily' ? startDaily(latest.current, date) : { data: latest.current, mode: { kind } as Mode }
+    const seed = kind === 'daily' ? `daily-${date}` : new URLSearchParams(location.search).get('seed') ?? `practice-${Date.now()}`
+    const initial = { state: createRun(seed, stage, { backpackFront }), elapsed: 0 }
+    update({ ...next, run: { mode, saved: initial } })
+    setScreen({ at: 'game', mode, initial })
   }
-  if (result) return <Result state={result} onAgain={start} onHome={() => { setRun(null); setResult(null) }} />
-  if (run) return <Game key={run.seed} initial={{ state: run, elapsed: 0 }} timed onSave={save} onOver={setResult} />
-  return <Home onStart={start} />
-}
 
-function Home({ onStart }: { onStart: () => void }) {
-  const [help, setHelp] = useState(false)
-  const el = useRef<HTMLDivElement>(null)
-  useEffect(() => titleStage(el.current!), [])
-  return (
-    <main className="home">
-      <div className="hill" ref={el} />
-      <h1 className="logo"><span>엉덩이</span> <span>레이더</span></h1>
-      <p className="tag">일어날 사람을 찾아라!</p>
-      {help && <ul className="rules">
-        <li>말풍선 막대가 많을수록 곧 내려요. <b>들썩!</b>이면 다음 역!</li>
-        <li>승객을 누르면 단서가 보여요. 속이는 사람도 있으니 <b>스캔</b>해 보세요.</li>
-        <li>역에 서기 전에 옆으로 한 칸 옮길 수 있어요. 곧 내릴 사람 앞에 서세요.</li>
-        <li>자리가 나면 <b>앉기!</b>를 빨리 누르세요. <b>찜</b>해 두면 유리해요.</li>
-      </ul>}
-      <div className="menu">
-        <button className="big" onClick={onStart}>연습 모드<small>신도림에서 강남까지</small></button>
-        <button aria-expanded={help} onClick={() => setHelp(!help)}>{help ? '닫기' : '배우기'}</button>
-      </div>
-    </main>
-  )
-}
+  const mode = screen.at === 'game' ? screen.mode : null
+  const saveRun = useCallback((run: Saved) => { if (mode) update({ ...latest.current, run: { mode, saved: run } }) }, [mode, update])
+  const home = () => setScreen({ at: 'home' })
 
-function Result({ state, onAgain, onHome }: { state: State; onAgain: () => void; onHome: () => void }) {
-  const score = scoreOf(state), { player, stage } = state
-  return (
-    <main className="result">
-      <h1>결과</h1>
-      <p>{state.ending === 'arrived' ? `${stage.stations.at(-1)!.name}에 도착했어요!` : `${stage.stations[state.station].name}에서 체력이 다했어요`}</p>
-      <p className="stars" role="img" aria-label={`별 ${score.stars}개`}>{[1, 2, 3].map(n => <span key={n} className={n <= score.stars ? 'on' : ''}>★</span>)}</p>
-      <p className="total">{score.total}<small>점</small></p>
-      <dl>
-        <dt>앉아서 간 구간 {player.seatedLegs}</dt><dd>+{score.seat}</dd>
-        <dt>첫 착석 보너스</dt><dd>+{score.firstSeat}</dd>
-        <dt>남은 체력 {player.stamina}</dt><dd>+{score.stamina}</dd>
-        <dt>매너</dt><dd>{score.manner > 0 && '+'}{score.manner}</dd>
-      </dl>
-      <div className="menu"><button className="big" onClick={onAgain}>다시 하기</button><button onClick={onHome}>처음으로</button></div>
-    </main>
-  )
+  switch (screen.at) {
+    case 'home': return <Home data={data} saved={saved} today={kstDate(new Date())}
+      onResume={() => data.run && setScreen({ at: 'game', mode: data.run.mode, initial: data.run.saved })}
+      onReady={kind => setScreen({ at: 'ready', kind })} onOpen={at => setScreen({ at })} />
+    case 'ready': return <Ready kind={screen.kind} played={kstDate(new Date()) in data.daily} losing={data.run !== null}
+      onStart={backpack => start(screen.kind, backpack)} onBack={home} />
+    case 'game': return <Game key={screen.initial.state.seed} initial={screen.initial} timed onSave={saveRun} onLeave={home}
+      onOver={state => {
+        update(finish(latest.current, screen.mode, scoreOf(state)))
+        // 오늘의 출근길을 다시 하면 같은 판을 연습으로 한다
+        const kind = state.seed.startsWith('daily-') ? 'daily' : 'practice'
+        setScreen({ at: 'result', mode: screen.mode, state, again: () => start(kind, state.player.backpackFront) })
+      }} />
+    case 'result': return <Result state={screen.state} best={data.best} onAgain={screen.again} onHome={home}
+      title={screen.mode.kind === 'daily' ? `오늘의 출근길 ${screen.mode.date.slice(5).replace('-', '/')}` : '연습 모드'} />
+    case 'records': return <Records data={data} onBack={home} />
+    case 'settings': return <Settings settings={data.settings} stage={stage} onBack={home}
+      onChange={settings => update({ ...latest.current, settings })}
+      onClear={() => update({ ...EMPTY, settings: latest.current.settings })} />
+  }
 }
