@@ -39,5 +39,6 @@ test('안내 방송 문구', () => {
   assert.equal(announceText({ name: '대림', transfer: '7호선' }, false), '다음 역은 대림, 대림역입니다. 7호선으로 갈아타실 분은 다음 역에서 내려 주세요.')
   assert.equal(announceText({ name: '사당', transfer: '4호선' }, true), '열차가 잠시 멈췄습니다. 다음 역은 사당, 사당역입니다. 4호선으로 갈아타실 분은 다음 역에서 내려 주세요.')
   assert.equal(announceText({ name: '고속터미널', transfer: '7호선, 9호선' }, false), '다음 역은 고속터미널, 고속터미널역입니다. 7호선, 9호선으로 갈아타실 분은 다음 역에서 내려 주세요.')
+  assert.equal(announceText({ name: '서울역', transfer: null }, false), '다음 역은 서울역입니다.')
   assert.equal(announceText({ name: '봉천', transfer: null }, false), '다음 역은 봉천, 봉천역입니다.')
 })

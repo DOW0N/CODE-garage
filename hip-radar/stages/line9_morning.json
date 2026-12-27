@@ -1,0 +1,100 @@
+{
+  "id": "line9_morning",
+  "line": "9호선",
+  "direction": "중앙보훈병원 방면",
+  "source": "서울 열린데이터광장 OA-12252 서울시 지하철 호선별 역별 시간대별 승하차 인원 (모든 요일 07~09시). 환승역 보정은 게임용 값",
+  "period": "2025.01~2025.12",
+  "stations": [
+    {
+      "name": "노량진",
+      "transfer": "1호선",
+      "mainType": "transfer",
+      "board": 0.32547328985517227,
+      "alight": 0.12176055009641021
+    },
+    {
+      "name": "노들",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.08279383158139088,
+      "alight": 0.008790692560645285
+    },
+    {
+      "name": "흑석",
+      "transfer": null,
+      "mainType": "student",
+      "board": 0.08481096876502796,
+      "alight": 0.04960377925454825
+    },
+    {
+      "name": "동작",
+      "transfer": "4호선",
+      "mainType": "transfer",
+      "board": 0.02058995005784005,
+      "alight": 0.007433591582677679
+    },
+    {
+      "name": "구반포",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.00671757576694129,
+      "alight": 0.009587748811592958
+    },
+    {
+      "name": "신반포",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.045525252679648076,
+      "alight": 0.02666353061467966
+    },
+    {
+      "name": "고속터미널",
+      "transfer": "3호선, 7호선",
+      "mainType": "transfer",
+      "board": 0.0928576815570438,
+      "alight": 0.06556468181654819
+    },
+    {
+      "name": "사평",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.05314381302923816,
+      "alight": 0.017624661788064273
+    },
+    {
+      "name": "신논현",
+      "transfer": "신분당선",
+      "mainType": "office",
+      "board": 0.14179337252269134,
+      "alight": 0.16108181459170112
+    },
+    {
+      "name": "언주",
+      "transfer": null,
+      "mainType": "it",
+      "board": 0.03610959425963305,
+      "alight": 0.12273698653617174
+    },
+    {
+      "name": "선정릉",
+      "transfer": "수인분당선",
+      "mainType": "transfer",
+      "board": 0.04003032172573821,
+      "alight": 0.10481629958767012
+    },
+    {
+      "name": "삼성중앙",
+      "transfer": null,
+      "mainType": "it",
+      "board": 0.02978372170796711,
+      "alight": 0.08752445344334468
+    },
+    {
+      "name": "봉은사",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.040370626491667824,
+      "alight": 0.21681120931594583
+    }
+  ]
+}

@@ -11,6 +11,8 @@ type Props = { kind: Kind; data: Data; losing: boolean; onStart: (stage: Stage, 
 export const Stamps = ({ count }: { count: number }) =>
   <span className="stamps" role="img" aria-label={`도장 ${count}개`}>{[0, 1, 2].map(n => <i key={n} className={n < count ? 'on' : ''} />)}</span>
 
+const route = ({ stations }: Stage) => `${stations[0].name}에서 ${stations.at(-1)!.name}까지`
+
 export function Ready({ kind, data, losing, onStart, onBack }: Props) {
   const [backpack, setBackpack] = useState(false)
   const [today] = useState(() => kstDate(new Date())), played = data.daily[today]
@@ -21,20 +23,15 @@ export function Ready({ kind, data, losing, onStart, onBack }: Props) {
       <h1>{kind === 'daily' ? '오늘의 출근길' : '연습 모드'}</h1>
       <fieldset className="card lines">
         <legend>노선 고르기</legend>
-        {STAGES.map(s => {
-          const from = s.stations[0].name, to = s.stations.at(-1)!.name, best = data.best[s.id], stamps = data.stamps[s.id] ?? 0
-          return (
-            <label key={s.id}>
-              <input type="radio" name="line" checked={s === stage} onChange={() => setStage(s)}
-                aria-label={`${s.line}, ${from}에서 ${to}까지, ${best === undefined ? '기록 없음' : `최고 ${best}점`}, 도장 ${stamps}개`} />
-              <b style={{ background: lineOf(s.line).color }}>{lineOf(s.line).label}</b>
-              <span>{from} → {to}</span>
-              <small><Stamps count={stamps} />{best === undefined ? '-' : `${best}점`}</small>
-            </label>
-          )
-        })}
+        {STAGES.map(s => (
+          <label key={s.id}>
+            <input type="radio" name="line" checked={s === stage} onChange={() => setStage(s)} aria-label={`${s.line}, ${route(s)}, 도장 ${data.stamps[s.id] ?? 0}개`} />
+            <b style={{ background: lineOf(s.line).color }}>{lineOf(s.line).label}</b>
+            <Stamps count={data.stamps[s.id] ?? 0} />
+          </label>
+        ))}
       </fieldset>
-      <p className="card mission" aria-live="polite">{mission ? <><span>미션: {mission.text}</span><b>해내고 끝까지 가면 도장!</b></> : <b>이 노선의 도장을 다 모았어요!</b>}</p>
+      <p className="card mission" aria-live="polite"><strong>{stage.line} {route(stage)}</strong><small>{stage.id in data.best ? `최고 ${data.best[stage.id]}점` : '아직 안 해 본 노선'}</small>{mission ? <><span>미션: {mission.text}</span><b>해내고 끝까지 가면 도장!</b></> : <b>이 노선의 도장을 다 모았어요!</b>}</p>
       <label className="card check">
         <span>백팩 앞으로 메기<small>덜 밀리지만 이동이 0.5초 늦어요</small></span>
         <input type="checkbox" role="switch" checked={backpack} onChange={e => setBackpack(e.target.checked)} />

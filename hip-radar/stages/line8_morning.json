@@ -1,0 +1,100 @@
+{
+  "id": "line8_morning",
+  "line": "8호선",
+  "direction": "모란 방면",
+  "source": "서울 열린데이터광장 OA-12921 서울교통공사 역별 일별 시간대별 승하차 인원 (평일 07~09시). 환승역 보정은 게임용 값",
+  "period": "2025.01~2025.12",
+  "stations": [
+    {
+      "name": "암사역사공원",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.07432526477914472,
+      "alight": 0.01632326066281207
+    },
+    {
+      "name": "암사",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.17532961913635414,
+      "alight": 0.03159375972505987
+    },
+    {
+      "name": "천호",
+      "transfer": "5호선",
+      "mainType": "transfer",
+      "board": 0.11852446236047993,
+      "alight": 0.06428294582947969
+    },
+    {
+      "name": "강동구청",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.08091607200580218,
+      "alight": 0.061746846625466964
+    },
+    {
+      "name": "몽촌토성",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.03963557045339099,
+      "alight": 0.05171975067183387
+    },
+    {
+      "name": "잠실",
+      "transfer": "2호선",
+      "mainType": "transfer",
+      "board": 0.02341726042207113,
+      "alight": 0.16214296345407064
+    },
+    {
+      "name": "석촌",
+      "transfer": "9호선",
+      "mainType": "transfer",
+      "board": 0.04800419409078686,
+      "alight": 0.03950016520326112
+    },
+    {
+      "name": "송파",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.08119977073752435,
+      "alight": 0.036811192968320694
+    },
+    {
+      "name": "가락시장",
+      "transfer": "3호선",
+      "mainType": "transfer",
+      "board": 0.031167092685603456,
+      "alight": 0.07020003779815696
+    },
+    {
+      "name": "문정",
+      "transfer": null,
+      "mainType": "it",
+      "board": 0.0748425721945906,
+      "alight": 0.2994704111575271
+    },
+    {
+      "name": "장지",
+      "transfer": null,
+      "mainType": "it",
+      "board": 0.1166360349543784,
+      "alight": 0.09075529534283933
+    },
+    {
+      "name": "복정",
+      "transfer": "수인분당선",
+      "mainType": "student",
+      "board": 0.07768770865194208,
+      "alight": 0.034224790789819985
+    },
+    {
+      "name": "남위례",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.05831437752793118,
+      "alight": 0.041228579771351706
+    }
+  ]
+}

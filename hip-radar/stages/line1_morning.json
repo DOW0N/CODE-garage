@@ -1,0 +1,100 @@
+{
+  "id": "line1_morning",
+  "line": "1호선",
+  "direction": "소요산 방면",
+  "source": "서울 열린데이터광장 OA-12252 서울시 지하철 호선별 역별 시간대별 승하차 인원 (모든 요일 07~09시). 환승역 보정은 게임용 값",
+  "period": "2025.01~2025.12",
+  "stations": [
+    {
+      "name": "구로",
+      "transfer": null,
+      "mainType": "it",
+      "board": 0.0919208660022194,
+      "alight": 0.047992044457035934
+    },
+    {
+      "name": "신도림",
+      "transfer": "2호선",
+      "mainType": "transfer",
+      "board": 0.024241488709335957,
+      "alight": 0.010836551881064185
+    },
+    {
+      "name": "영등포",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.12850868145306277,
+      "alight": 0.09161608356058595
+    },
+    {
+      "name": "신길",
+      "transfer": "5호선",
+      "mainType": "transfer",
+      "board": 0.07104772015990007,
+      "alight": 0.023748002774332543
+    },
+    {
+      "name": "대방",
+      "transfer": "신림선",
+      "mainType": "office",
+      "board": 0.06976685447854751,
+      "alight": 0.037840943246510134
+    },
+    {
+      "name": "노량진",
+      "transfer": "9호선",
+      "mainType": "student",
+      "board": 0.05394877035918982,
+      "alight": 0.011200687176744866
+    },
+    {
+      "name": "용산",
+      "transfer": "경의중앙선",
+      "mainType": "transfer",
+      "board": 0.07309584779898907,
+      "alight": 0.1147916188469392
+    },
+    {
+      "name": "남영",
+      "transfer": null,
+      "mainType": "student",
+      "board": 0.042360057890445876,
+      "alight": 0.03153176814904917
+    },
+    {
+      "name": "서울역",
+      "transfer": "4호선, 공항철도, 경의중앙선",
+      "mainType": "transfer",
+      "board": 0.35699740629035565,
+      "alight": 0.19249782539530005
+    },
+    {
+      "name": "시청",
+      "transfer": "2호선",
+      "mainType": "office",
+      "board": 0.022867831810715455,
+      "alight": 0.1388141338268578
+    },
+    {
+      "name": "종각",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.02228246665505331,
+      "alight": 0.18968000905525148
+    },
+    {
+      "name": "종로3가",
+      "transfer": "3호선, 5호선",
+      "mainType": "transfer",
+      "board": 0.021352061260414758,
+      "alight": 0.04527795854533758
+    },
+    {
+      "name": "종로5가",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.02160994713177036,
+      "alight": 0.06417237308499107
+    }
+  ]
+}

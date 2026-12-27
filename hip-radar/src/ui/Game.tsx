@@ -5,7 +5,7 @@ import { phaseSeconds, stopAtSecond } from '../game/timing.ts'
 import type { Config } from '../game/config.ts'
 import type { Action, Row, State } from '../game/types.ts'
 import { TARGET_SEAT, TELL_SEAT, tipFor, tipText, tutorialAllows } from '../game/tutorial.ts'
-import { announceText, scanText } from '../game/words.ts'
+import { announceText, scanText, stationName } from '../game/words.ts'
 import { Car, ROWS } from './Car.tsx'
 import { Hud } from './Hud.tsx'
 import { buzz } from './haptic.ts'
@@ -125,12 +125,12 @@ export function Game({ initial, mission, tutorial = false, haptic, voice, onSave
   useEffect(() => {
     if (!visible) { setArriving(true); setBreaks(n => n + 1) }
   }, [visible])
-  // 화면이 닫힐 때는 다시 그릴 틈이 없으므로 바로 저장한다
+  // 뒤로 버튼으로 나갈 때도 저장한다. 화면이 닫힐 때는 다시 그릴 틈이 없으므로 바로 저장한다
   useEffect(() => {
     const keep = () => onSave({ state: latest.current, elapsed: elapsed() })
     document.addEventListener('visibilitychange', keep)
     window.addEventListener('pagehide', keep)
-    return () => { document.removeEventListener('visibilitychange', keep); window.removeEventListener('pagehide', keep) }
+    return () => { keep(); document.removeEventListener('visibilitychange', keep); window.removeEventListener('pagehide', keep) }
   }, [elapsed, onSave])
 
   const seat = selected === null ? null : view.seats[selected]
@@ -224,7 +224,7 @@ function Talk({ mission, state, view, seat, message }: { mission?: string; state
   if (state.phase === 'move') return <><p><b>곧 정차합니다</b></p><p>{view.crowd === 3 ? '매우 혼잡해서 움직일 수 없어요' : '안쪽이나 바깥쪽으로 한 칸 옮길 수 있어요'}</p></>
   const station = state.stage.stations[view.arriving]
   const news = view.event.delay ? `열차가 잠시 멈췄어요. 관찰 시간 +${state.config.delaySec}초`
-    : view.event.notice && station ? `안내 방송: 다음 역은 ${station.name}역입니다` : ''
+    : view.event.notice && station ? `안내 방송: 다음 역은 ${stationName(station.name)}입니다` : ''
   if (seat) {
     return <>
       <p><b>{ROWS[seat.row]} {seat.slot}번</b> {seat.cues.join(', ')}</p>

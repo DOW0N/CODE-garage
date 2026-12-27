@@ -1,0 +1,100 @@
+{
+  "id": "line6_morning",
+  "line": "6호선",
+  "direction": "신내 방면",
+  "source": "서울 열린데이터광장 OA-12921 서울교통공사 역별 일별 시간대별 승하차 인원 (평일 07~09시). 환승역 보정은 게임용 값",
+  "period": "2025.01~2025.12",
+  "stations": [
+    {
+      "name": "새절",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.15478645179915188,
+      "alight": 0.03291108865396144
+    },
+    {
+      "name": "증산",
+      "transfer": null,
+      "mainType": "student",
+      "board": 0.10810968379700799,
+      "alight": 0.022504995607462074
+    },
+    {
+      "name": "디지털미디어시티",
+      "transfer": "공항철도, 경의중앙선",
+      "mainType": "it",
+      "board": 0.14490525374369365,
+      "alight": 0.15231843532642955
+    },
+    {
+      "name": "월드컵경기장",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.023147376410617693,
+      "alight": 0.01940949622725037
+    },
+    {
+      "name": "마포구청",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.131201944198838,
+      "alight": 0.07869225020873863
+    },
+    {
+      "name": "망원",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.08433925152705027,
+      "alight": 0.06594805973177209
+    },
+    {
+      "name": "합정",
+      "transfer": "2호선",
+      "mainType": "transfer",
+      "board": 0.042118061675303756,
+      "alight": 0.08842425411502759
+    },
+    {
+      "name": "상수",
+      "transfer": null,
+      "mainType": "student",
+      "board": 0.030969930297845685,
+      "alight": 0.04408905450919693
+    },
+    {
+      "name": "광흥창",
+      "transfer": null,
+      "mainType": "student",
+      "board": 0.06683391721599977,
+      "alight": 0.07819251384531045
+    },
+    {
+      "name": "대흥",
+      "transfer": null,
+      "mainType": "student",
+      "board": 0.05054897381952839,
+      "alight": 0.08127494730429674
+    },
+    {
+      "name": "공덕",
+      "transfer": "5호선, 공항철도, 경의중앙선",
+      "mainType": "transfer",
+      "board": 0.07255250932777209,
+      "alight": 0.2181701163274421
+    },
+    {
+      "name": "효창공원앞",
+      "transfer": "경의중앙선",
+      "mainType": "transfer",
+      "board": 0.061491706204237634,
+      "alight": 0.050740732363148876
+    },
+    {
+      "name": "삼각지",
+      "transfer": "4호선",
+      "mainType": "office",
+      "board": 0.02899493998295323,
+      "alight": 0.06732405577996314
+    }
+  ]
+}

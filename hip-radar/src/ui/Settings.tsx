@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import type { Stage } from '../game/types.ts'
 import { dayScore, dayText } from './Home.tsx'
 import { lineOf } from './lines.ts'
 import { Stamps } from './Ready.tsx'
@@ -24,9 +23,9 @@ export function Records({ data, onBack }: { data: Data; onBack: () => void }) {
   )
 }
 
-type Props = { settings: Data['settings']; stage: Stage; onChange: (s: Data['settings']) => void; onClear: () => void; onBack: () => void }
+type Props = { settings: Data['settings']; onChange: (s: Data['settings']) => void; onClear: () => void; onBack: () => void }
 
-export function Settings({ settings, stage, onChange, onClear, onBack }: Props) {
+export function Settings({ settings, onChange, onClear, onBack }: Props) {
   const [clearing, setClearing] = useState<'no' | 'ask' | 'done'>('no')
   return (
     <main className="page">
@@ -55,7 +54,10 @@ export function Settings({ settings, stage, onChange, onClear, onBack }: Props) 
       </fieldset>
       <section className="card about">
         <h2>자료 출처</h2>
-        <p>승하차 비율: {stage.source} ({stage.period})</p>
+        {[...new Set(STAGES.map(s => s.source))].map(source => {
+          const used = STAGES.filter(s => s.source === source)
+          return <p key={source}>승하차 비율({used.map(s => lineOf(s.line).label).join(', ')}호선): {source} ({used[0].period})</p>
+        })}
         <p>노선 색: 서울시 도시철도 노선 색 자료 (2025년 5월)</p>
         <p>실제 자료를 바탕으로 한 게임이며, 승객과 상황은 모두 지어낸 것입니다.</p>
       </section>

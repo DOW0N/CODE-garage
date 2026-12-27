@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { buildStage, PLANS } from '../tools/build-stage.ts'
+import { buildMonthly, buildStage, PLANS } from '../tools/build-stage.ts'
 import { testStage } from './helpers.ts'
 import type { Stage } from '../src/game/types.ts'
 
@@ -40,6 +40,21 @@ test('노선마다 자기 역만 모으고, 다른 노선 자료가 없으면 �
   assert.equal(stage.line, '4호선')
   assert.deepEqual(stage.stations.map(s => s.board), Array(13).fill(1 / 13))
   assert.throws(() => buildStage([header, ...day('2025-03-04')], '2025', plan), /4호선 창동/)
+})
+
+test('월별 자료는 기간 안의 여러 호선명을 역마다 더한다', () => {
+  const plan = PLANS.find(p => p.line === '1호선')!
+  const head = ['사용월', '호선명', '지하철역', '07시-08시 승차인원', '07시-08시 하차인원', '08시-09시 승차인원', '08시-09시 하차인원']
+  const rows = plan.stations.map(([n]) => ['202503', '경부선', n, '1', '1', '1', '1'])
+  const extra = [['202512', '1호선', '서울역', '5', '0', '3', '0'], ['202601', '1호선', '서울역', '99', '9', '9', '9'], ['202503', '경인선', '구로', '99', '9', '9', '9']]
+  const stage = buildMonthly([head, ...rows, ...extra], '2025.01~2025.12', plan)
+  assert.equal(stage.stations[8].board, 10 / 34)
+  assert.equal(stage.stations[0].board, 2 / 34)
+  assert.equal(stage.stations[8].alight, 1 / 13)
+  assert.throws(() => buildMonthly([head, ...rows.slice(1)], '2025.01~2025.12', plan), /1호선 구로/)
+})
+test('1호선부터 9호선까지 있다', () => {
+  assert.deepEqual(PLANS.map(p => p.line).sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `${n}호선`))
 })
 
 const stages: Stage[] = PLANS.map(p => JSON.parse(readFileSync(new URL(`../stages/${p.id}.json`, import.meta.url), 'utf8')))

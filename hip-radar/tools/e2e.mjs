@@ -36,6 +36,7 @@ async function open(seed, setup = () => {}, start = true, touch = false) {
   await page.clock.pauseAt(60000) // 이제 runFor로만 시간이 간다
   if (!start) return page
   await page.getByRole('button', { name: '연습 모드' }).click()
+  await page.getByRole('radio', { name: '2호선' }).check()
   await page.getByRole('button', { name: '출발!' }).click()
   return page
 }
@@ -169,6 +170,7 @@ const tests = {
     await audio(page, 'running')
     assert.ok(await page.evaluate(() => window.beeps) > 0)
     await page.getByRole('button', { name: '연습 모드' }).click()
+    await page.getByRole('radio', { name: '2호선' }).check()
     await page.getByRole('button', { name: '출발!' }).click()
     await page.clock.runFor(3000)
     assert.equal((await spoken(page)).length, 1)
@@ -205,8 +207,8 @@ const tests = {
     const click = name => page.getByRole('button', { name }).click()
     const finishRun = async () => { for (let i = 0; i < 400 && !await over(page); i++) await page.clock.runFor(1000) }
     await click('오늘의 출근길')
-    assert.equal(await page.getByRole('radio').count(), 5)
-    assert.ok(await page.getByRole('radio', { name: '2호선' }).isChecked())
+    assert.equal(await page.getByRole('radio').count(), 9)
+    assert.ok(await page.getByRole('radio', { name: '1호선' }).isChecked())
     await page.getByRole('radio', { name: '5호선' }).check()
     assert.match(await page.locator('.mission').innerText(), /매너 점수를 지키며/)
     await click('출발!')
@@ -223,7 +225,7 @@ const tests = {
     assert.match(await page.getByRole('button', { name: '오늘의 출근길' }).innerText(), /1월 1일 5호선/)
     await click('내 기록')
     const scores = await page.locator('.best dd').allInnerTexts()
-    assert.deepEqual(scores.map(x => x.replace(/\s/g, '')), ['-', '-', '-', total, '-'])
+    assert.deepEqual(scores.map(x => x.replace(/\s/g, '')), ['-', '-', '-', '-', total, '-', '-', '-', '-'])
     await click('뒤로')
     // 이미 한 날에는 그날의 노선이 골라져 있고, 기록은 바뀌지 않는다
     await click('오늘의 출근길')
@@ -242,8 +244,25 @@ const tests = {
     assert.match(await page.locator('.mission').innerText(), /앉아서 도착하기[^]*도장을 받았어요/)
     await click('처음으로')
     await click('연습 모드')
+    await page.getByRole('radio', { name: '2호선' }).check()
     assert.match(await page.getByRole('radio', { name: '2호선' }).getAttribute('aria-label'), /도장 1개/)
     assert.match(await page.locator('.mission').innerText(), /2명 맞히기/)
+    return page
+  },
+  async '휴대폰의 뒤로 버튼은 처음 화면으로 가고, 하던 판은 이어진다'() {
+    const page = await open('back')
+    await settle(page)
+    await page.clock.runFor(3000)
+    await page.goBack()
+    assert.ok(await page.locator('.home').isVisible())
+    assert.ok(JSON.parse(await page.evaluate(() => localStorage['hip-radar:run'])).saved.elapsed >= 3)
+    // 화면이 바뀌면 화면 낭독기도 새 화면으로 간다
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'home')
+    await page.getByRole('button', { name: /이어하기/ }).click()
+    await page.goBack()
+    await page.getByRole('button', { name: '설정' }).click()
+    await page.getByRole('button', { name: '뒤로' }).click()
+    assert.ok(await page.locator('.home').isVisible())
     return page
   },
   async '저장소가 막혀도 게임을 할 수 있다'() {
@@ -446,14 +465,15 @@ tests['폭 320px, 글자 130%에서도 모든 단계의 버튼이 보인다'] = 
     assert.deepEqual(await page.evaluate(() => {
       const box = x => x.getBoundingClientRect(), marks = [...document.querySelectorAll('.hud b')]
       const out = [...document.querySelectorAll('.next, .meters p, .hud b')].filter(x => box(x).right > innerWidth || box(x).left < 0)
-      const over = marks.filter((x, i) => i && box(x).left < box(marks[i - 1]).right - 1)
+      const over = marks.filter((x, i) => marks.slice(0, i).some(y => box(x).left < box(y).right - 1 && box(y).left < box(x).right - 1 && box(x).top < box(y).bottom - 1 && box(y).top < box(x).bottom - 1))
       const next = document.querySelector('.next'), meters = document.querySelector('.meters')
       if (box(next).right > box(meters).left || next.scrollWidth > next.clientWidth + 1) out.push(next)
       return [...out, ...over].map(x => x.textContent)
     }), [], name)
   }
   for (let i = 0; i < 12; i++) await hudFits({ ...states.observe, station: i }, `역 ${i}`)
-  for (const n of [3, 4, 5, 7]) {
+  // 표시는 역마다 같으므로, 다른 노선은 이름이 가장 긴 역만 본다
+  for (const n of [1, 3, 4, 5, 6, 7, 8, 9]) {
     const other = JSON.parse(readFileSync(new URL(`../stages/line${n}_morning.json`, import.meta.url), 'utf8'))
     const long = other.stations.reduce((a, s, i) => i && s.name.length > other.stations[a].name.length ? i : a, 1)
     await hudFits({ ...states.observe, stage: other, station: long - 1 }, other.line)

@@ -13,10 +13,12 @@ export function Hud({ state }: { state: State }) {
     <header className="hud" style={{ '--line': lineOf(line).color } as CSSProperties}>
       <ol aria-label={`${line} ${stations[0].name}에서 ${stations.at(-1)!.name}까지 ${stations.length}개 역 중 ${arriving + 1}번째 역으로 가는 중`}>
         {stations.map((s, i) => {
-          const transfers = s.transfer?.split(', ').map(lineOf) ?? []
+          const transfers = s.transfer?.split(', ').map(lineOf) ?? [], numbered = transfers.filter(t => t.label.length === 1)
+          // 번호와 이름이 섞인 역은 두 줄로 나눠, 옆 역의 표시와 겹치지 않게 한다
+          const rows = [numbered, transfers.filter(t => t.label.length > 1)].filter(r => r.length)
           return (
             <li key={s.name} className={i < arriving ? 'past' : i === arriving ? 'now' : ''}>
-              <i /><span>{transfers.map(t => <b key={t.name} style={{ background: t.color, color: t.text }}>{t.label}</b>)}</span>
+              <i /><span>{rows.map((r, n) => <u key={n}>{r.map(t => <b key={t.name} style={{ background: t.color, color: t.text }}>{t.label}</b>)}</u>)}</span>
             </li>
           )
         })}

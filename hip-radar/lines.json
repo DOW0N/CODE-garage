@@ -71,7 +71,7 @@
   },
   "gyeonguijungang": {
     "name": "경의중앙선",
-    "label": "경의중앙",
+    "label": "경의",
     "color": "#6AC2B3",
     "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
     "text": "#4A3222"
@@ -103,5 +103,12 @@
     "color": "#BACC50",
     "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
     "text": "#4A3222"
+  },
+  "8": {
+    "name": "8호선",
+    "label": "8",
+    "color": "#D11D70",
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
   }
 }

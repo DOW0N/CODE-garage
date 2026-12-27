@@ -12,10 +12,9 @@ import { Result } from './Result.tsx'
 import { Records, Settings } from './Settings.tsx'
 import { EMPTY, finish, kstDate, load, save, startDaily, type Data, type Mode, type Saved, type Store } from './storage.ts'
 import { locked, play, tune } from './sound.ts'
-import { STAGES } from './stages.ts'
+import { TUTORIAL } from './stages.ts'
 import { useVisible } from './useClock.ts'
 
-const stage = STAGES[0]
 // localStorage는 막힌 브라우저에서 읽기만 해도 오류가 나므로, load와 save의 오류 처리 안에서 부른다
 const store: Store = { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }
 
@@ -55,12 +54,31 @@ export function App() {
     setScreen({ at: 'game', mode, initial, stamps: stampsOf(stage) })
   }
 
+  // 휴대폰의 뒤로 버튼은 게임을 닫지 않고 처음 화면으로 간다. 다시 들어갈 때 남은 기록을 또 쌓지 않는다
+  const away = screen.at !== 'home'
+  useEffect(() => {
+    if (!away) return
+    if (history.state !== 'away') history.pushState('away', '')
+    const back = () => setScreen({ at: 'home' })
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [away])
+  // 처음 열 때를 빼고, 화면이 바뀌면 화면 낭독기와 키보드의 위치를 새 화면으로 옮긴다
+  const shown = useRef(screen.at)
+  useEffect(() => {
+    if (shown.current === screen.at) return
+    shown.current = screen.at
+    const main = document.querySelector('main')
+    main?.setAttribute('tabindex', '-1')
+    main?.focus({ preventScroll: true })
+  }, [screen.at])
+
   const [mode, stamps] = screen.at === 'game' ? [screen.mode, screen.stamps] : [null, 0]
   // 끝난 판은 결과 화면을 기다리지 않고 바로 기록한다
   const saveRun = useCallback((run: Saved) => {
     if (mode) update(run.state.phase === 'over' ? finish(latest.current, mode, run.state.stage.id, scoreOf(run.state), achieved(run.state, missionAt(run.state.stage.id, stamps)) ? stamps + 1 : 0) : { ...latest.current, run: { mode, saved: run } })
   }, [mode, stamps, update])
-  const [tutorial] = useState(() => ({ state: createTutorial(stage), elapsed: 0 }))
+  const [tutorial] = useState(() => ({ state: createTutorial(TUTORIAL), elapsed: 0 }))
   const noSave = useCallback(() => {}, [])
   const { haptic, music, voice, effects } = data.settings, visible = useVisible()
   const [silent, setSilent] = useState(() => locked(data.settings))
@@ -108,7 +126,7 @@ export function App() {
     case 'result': return <Result state={screen.state} mission={missionAt(screen.state.stage.id, screen.stamps)} best={data.best[screen.state.stage.id]} onAgain={screen.again} onHome={home}
       title={screen.mode.kind === 'daily' ? `오늘의 출근길 ${screen.mode.date.slice(5).replace('-', '/')} ${screen.state.stage.line}` : `${screen.state.stage.line} 연습`} />
     case 'records': return <Records data={data} onBack={home} />
-    case 'settings': return <Settings settings={data.settings} stage={stage} onBack={home}
+    case 'settings': return <Settings settings={data.settings} onBack={home}
       onChange={settings => update({ ...latest.current, settings })}
       onClear={() => update({ ...EMPTY, settings: latest.current.settings })} />
   }
