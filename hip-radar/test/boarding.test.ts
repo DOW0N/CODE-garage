@@ -1,9 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { answerYield, board } from '../src/game/boarding.ts'
-import { PLAYER } from '../src/game/create.ts'
-import type { Role, State } from '../src/game/types.ts'
-import { putPlayer, quietRun, seatPlayer } from './helpers.ts'
+import { CONFIG } from '../src/game/config.ts'
+import { createRun, PLAYER } from '../src/game/create.ts'
+import { rollInt } from '../src/game/rng.ts'
+import { step } from '../src/game/step.ts'
+import type { Action, Role, State } from '../src/game/types.ts'
+import { putPlayer, quietRun, seatPlayer, testStage } from './helpers.ts'
 
 /** 새 승객을 만들어 id를 돌려준다. */
 function person(s: State, role: Role = 'general', origin = 1): number {
@@ -140,4 +143,25 @@ test('거절: 일반석은 벌점 없음, 배려석에서 임산부 승객이면
   assert.equal(refuse('pregnant', 4), 0)
   assert.equal(refuse('elder', pregnantSeat), 0)
   assert.equal(refuse('pregnant', pregnantSeat), -15)
+})
+
+test('아주 붐벼도 사람이 겹치거나 칸을 넘지 않는다', () => {
+  for (let i = 0; i < 200; i++) {
+    let s = createRun(`busy${i}`, testStage, { config: { ...CONFIG, boardersTotal: 120 } })
+    for (let n = 0; s.phase !== 'over'; n++) {
+      assert.ok(n < 60)
+      const pick = (max: number) => rollInt(`busy${i}`, 0, max, n)
+      const actions: Record<string, Action> = {
+        observe: { type: 'endObserve' },
+        move: { type: 'move', dir: (pick(2) - 1) as -1 | 0 | 1, at: 0 },
+        yield: { type: 'yield', accept: pick(1) === 1 },
+        contest: { type: 'sit', presses: [{ row: pick(1) as 0 | 1, at: 0.5 }] },
+      }
+      s = step(s, actions[s.phase])
+      const all = everywhere(s)
+      assert.equal(new Set(all).size, all.length)
+      assert.ok(all.includes(PLAYER))
+      assert.ok(s.slots.every(x => x.length <= 2) && s.door.length <= 11)
+    }
+  }
 })

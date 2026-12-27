@@ -1,4 +1,5 @@
 import { answerYield, board } from './boarding.ts'
+import { resolveContest } from './contest.ts'
 import { lastStation, PLAYER, SLOTS } from './create.ts'
 import { leaveSlot, shift, sitPlayer } from './place.ts'
 import { crowdLevel, signalOf } from './radar.ts'
@@ -29,7 +30,7 @@ function allowed(s: State, a: Action): boolean {
     case 'move': return phase === 'move'
     case 'sitPriority': return phase === 'move' && player.slot === 1 && emptyPriority(s) >= 0
     case 'yield': return phase === 'yield'
-    case 'sit': return false
+    case 'sit': return phase === 'contest'
   }
 }
 
@@ -67,6 +68,9 @@ function apply(d: State, a: Action): void {
       return
     case 'yield':
       answerYield(d, a.accept)
+      return
+    case 'sit':
+      resolveContest(d, a.presses)
       return
   }
 }
