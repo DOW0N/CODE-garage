@@ -65,7 +65,7 @@ button small { display: block; font-size: .8rem; }
 .flat .seat .who { display: block; overflow-wrap: anywhere; }
 
 /* 아래: 단서와 조작 */
-.talk { position: relative; z-index: 2; flex: none; height: 5.3rem; padding: 12px 14px 0; background: var(--paper); border-top: 4px solid var(--ink); font-size: min(.94rem, 5vw); line-height: 1.32; overflow: hidden; }
+.talk { position: relative; z-index: 2; flex: none; height: 5.75rem; padding: 12px 14px 0; background: var(--paper); border-top: 4px solid var(--ink); font-size: min(.94rem, 5vw); line-height: 1.32; overflow: hidden; }
 .talk b { color: var(--green); font-weight: 400; } .talk .loud { font-size: min(1.05rem, 5.3vw); color: var(--red); } .talk .scan { color: #1b5fa0; }
 .timer { position: absolute; inset: 0 0 auto; height: 7px; background: var(--sun); border-bottom: 2px solid var(--ink); transform-origin: left; animation: drain linear forwards; }
 @keyframes drain { to { transform: scaleX(0); } }

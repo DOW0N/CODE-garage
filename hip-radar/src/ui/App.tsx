@@ -39,17 +39,21 @@ export function App() {
 
   useLayoutEffect(() => { document.documentElement.style.fontSize = `${data.settings.textScale * 100}%` }, [data.settings.textScale])
 
-  function start(kind: Kind, backpackFront: boolean) {
+  /** replay: 이미 끝낸 오늘의 출근길과 같은 판을 연습으로 다시 한다 */
+  function start(kind: Kind, backpackFront: boolean, replay?: string) {
     const date = kstDate(new Date())
     const { data: next, mode } = kind === 'daily' ? startDaily(latest.current, date) : { data: latest.current, mode: { kind } as Mode }
-    const seed = kind === 'daily' ? `daily-${date}` : new URLSearchParams(location.search).get('seed') ?? `practice-${Date.now()}`
+    const seed = replay ?? (kind === 'daily' ? `daily-${date}` : new URLSearchParams(location.search).get('seed') ?? `practice-${Date.now()}`)
     const initial = { state: createRun(seed, stage, { backpackFront }), elapsed: 0 }
     update({ ...next, run: { mode, saved: initial } })
     setScreen({ at: 'game', mode, initial })
   }
 
   const mode = screen.at === 'game' ? screen.mode : null
-  const saveRun = useCallback((run: Saved) => { if (mode) update({ ...latest.current, run: { mode, saved: run } }) }, [mode, update])
+  // 끝난 판은 결과 화면을 기다리지 않고 바로 기록한다
+  const saveRun = useCallback((run: Saved) => {
+    if (mode) update(run.state.phase === 'over' ? finish(latest.current, mode, scoreOf(run.state)) : { ...latest.current, run: { mode, saved: run } })
+  }, [mode, update])
   const [tutorial] = useState(() => ({ state: createTutorial(stage), elapsed: 0 }))
   const noSave = useCallback(() => {}, [])
   const { haptic } = data.settings
@@ -64,10 +68,8 @@ export function App() {
       onStart={backpack => start(screen.kind, backpack)} onBack={home} />
     case 'game': return <Game key={screen.initial.state.seed} initial={screen.initial} haptic={haptic} onSave={saveRun} onLeave={home}
       onOver={state => {
-        update(finish(latest.current, screen.mode, scoreOf(state)))
-        // 오늘의 출근길을 다시 하면 같은 판을 연습으로 한다
-        const kind = state.seed.startsWith('daily-') ? 'daily' : 'practice'
-        setScreen({ at: 'result', mode: screen.mode, state, again: () => start(kind, state.player.backpackFront) })
+        const replay = state.seed.startsWith('daily-') ? state.seed : undefined
+        setScreen({ at: 'result', mode: screen.mode, state, again: () => start('practice', state.player.backpackFront, replay) })
       }} />
     case 'tutorial': return <Game initial={tutorial} tutorial haptic={haptic} onSave={noSave} onLeave={home} onOver={() => {
       update({ ...latest.current, settings: { ...latest.current.settings, tutorialDone: true } })
@@ -79,7 +81,7 @@ export function App() {
         <p>이제 진짜 출근길이에요</p>
         <ul className="card rules">
           <li>실제 판에서는 <b>8초</b> 안에 살펴봐야 해요.</li>
-          <li>졸다 깬 척, 짐 정리하는 척 <b>속이는 사람</b>이 있어요.</li>
+          <li>졸다가 깼거나 짐을 정리할 뿐인 <b>헷갈리는 사람</b>도 있어요.</li>
           <li>급정거하면 <b>손잡이 잡기</b>를 바로 누르세요.</li>
         </ul>
         <div className="menu"><button className="big" onClick={() => setScreen({ at: 'ready', kind: 'daily' })}>오늘의 출근길</button><button className="wide" onClick={home}>처음으로</button></div>

@@ -23,8 +23,7 @@ export function Car({ view, selected, hint, onSelect, moving, jolt }: Props) {
   const [flat, setFlat] = useState(false)
 
   useEffect(() => {
-    const box = el.current!, s = stage.current = carStage(box)
-    setFlat(s.flat)
+    const box = el.current!, s = stage.current = carStage(box, setFlat)
     const watch = new ResizeObserver(() => setSize([box.clientWidth, box.clientHeight]))
     watch.observe(box)
     return () => { watch.disconnect(); s.dispose() }

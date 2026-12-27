@@ -21,7 +21,7 @@ export function Hud({ state }: { state: State }) {
         })}
       </ol>
       <div className="row">
-        <p className="next" data-long={next.name.length > 5}><small>다음 역</small>{next.name}</p>
+        <p className="next" data-long={next.name.length >= 5}><small>다음 역</small>{next.name}</p>
         <div className="meters">
           <p data-low={stamina <= 30}>체력 <span className="bar"><i style={{ transform: `scaleX(${stamina / state.config.stamina.max})` }} /></span> {stamina}</p>
           <p>{CROWD.map((_, n) => <em key={n} className={n <= crowd ? 'on' : ''} />)} {CROWD[crowd]}</p>

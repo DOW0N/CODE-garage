@@ -21,8 +21,8 @@ const [browser, browser3d] = await Promise.all([
   chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }),
 ])
 
-async function open(seed, setup = () => {}, start = true) {
-  const page = await browser.newPage({ viewport: { width: 360, height: 740 } })
+async function open(seed, setup = () => {}, start = true, touch = false) {
+  const page = await browser.newPage({ viewport: { width: 360, height: 740 }, hasTouch: touch })
   await page.addInitScript(setup)
   page.setDefaultTimeout(5000)
   page.errors = []
@@ -35,6 +35,17 @@ async function open(seed, setup = () => {}, start = true) {
   if (!start) return page
   await page.getByRole('button', { name: '연습 모드' }).click()
   await page.getByRole('button', { name: '출발!' }).click()
+  return page
+}
+/** 저장된 판을 이어하기로 열고, 준비 안내가 끝날 때까지 기다린다. */
+async function openRun(state, elapsed = 0, page) {
+  page ??= await open('x', undefined, false)
+  // 게임 화면은 닫힐 때 자기 판을 저장하므로 먼저 나간다
+  if (await page.locator('.rest').count()) await page.locator('.rest').click()
+  await page.evaluate(run => { localStorage['hip-radar:run'] = run }, JSON.stringify({ mode: { kind: 'practice' }, saved: { state, elapsed } }))
+  await page.reload()
+  await page.getByRole('button', { name: /이어하기/ }).click()
+  await settle(page)
   return page
 }
 const phase = page => page.locator('.game').getAttribute('data-phase')
@@ -174,9 +185,12 @@ const tests = {
     await page.clock.runFor(60000)
     assert.equal(await phase(page), 'contest')
     await hide(false)
-    await page.clock.runFor(400)
+    await page.clock.runFor(1000)
+    assert.ok(await page.getByText('준비!').isVisible()) // 돌아오면 숨 돌릴 틈을 준다
+    const run = async n => { for (let i = 0; i < n; i++) await page.clock.runFor(100) }
+    await run(6)
     assert.equal(await phase(page), 'contest')
-    await page.clock.runFor(700)
+    await run(8)
     assert.equal(await phase(page), 'observe')
     return page
   },
@@ -216,6 +230,81 @@ const tests = {
   },
 }
 
+/** 첫 구간에 급정거가 있는 판 */
+const stopSeed = Array.from({ length: 200 }, (_, i) => `g${i}`).find(seed => {
+  const s = createRun(seed, stage)
+  return s.events[1].stop !== null && !s.events[1].delay && s.slots[3].length < 2 && s.slots[5].length < 2
+})
+tests['손잡이를 손가락으로 잡아도 아래 버튼이 눌리지 않는다'] = async () => {
+  let page
+  for (const [x, y] of [[.2, .5], [.8, .5], [.15, .06], [.5, .06], [.85, .06]]) {
+    page = await open(stopSeed, undefined, true, true)
+    await page.locator('.seat').nth(2).click()
+    await page.clock.runFor(300)
+    await page.getByRole('button', { name: '바로 이동' }).click()
+    const box = await page.getByRole('button', { name: '손잡이 잡기' }).boundingBox()
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width * x, y: box.y + box.height * y }] })
+    await new Promise(r => setTimeout(r, 90))
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await new Promise(r => setTimeout(r, 150))
+    assert.deepEqual([await phase(page), await station(page)], ['move', 0], `${x}, ${y}`)
+  }
+  return page
+}
+tests['"바로 이동"을 두 번 눌러도 노약자석에 앉지 않는다'] = async () => {
+  let state = createRun('double', stage)
+  state = { ...state, events: state.events.map(e => ({ ...e, stop: null })), seats: state.seats.map(x => x.kind === 'priority' ? { ...x, who: null } : x), slots: state.slots.map((ids, i) => i === 1 ? [-1] : ids.filter(id => id !== -1)), player: { ...state.player, slot: 1 } }
+  const page = await openRun(state)
+  const box = await page.getByRole('button', { name: '바로 이동' }).boundingBox()
+  for (let i = 0; i < 2; i++) { await page.mouse.click(box.x + 20, box.y + 20); await new Promise(r => setTimeout(r, 100)) }
+  assert.equal(await phase(page), 'move')
+  assert.ok(await page.getByRole('button', { name: /노약자석에 앉기/ }).isVisible())
+  return page
+}
+tests['이어하면 지난 시간부터 세고, 스캔해도 시간 막대가 되돌아가지 않는다'] = async () => {
+  const page = await openRun(createRun('bar', stage), 5)
+  await page.locator('.seat').nth(2).click()
+  await page.getByRole('button', { name: /^스캔/ }).click()
+  assert.equal(await page.locator('.timer').evaluate(x => x.style.animationDelay), '-5s')
+  await page.clock.runFor(1000)
+  await page.reload()
+  const { elapsed } = await page.evaluate(() => JSON.parse(localStorage['hip-radar:run']).saved)
+  assert.ok(elapsed > 5.8 && elapsed < 6.5, String(elapsed)) // 새로고침으로 시간을 벌 수 없다
+  return page
+}
+tests['급정거 버튼이 떠 있으면 관찰 시간이 끝나도 0.8초를 다 준다'] = async () => {
+  const page = await openRun(createRun(stopSeed, stage), 7.9)
+  for (let i = 0; i < 4; i++) await page.clock.runFor(100)
+  assert.equal(await phase(page), 'observe')
+  await page.getByRole('button', { name: '손잡이 잡기' }).click({ force: true })
+  assert.equal(await phase(page), 'move')
+  assert.match(await page.locator('.meters').innerText(), /100/)
+  return page
+}
+tests['자정이 지난 뒤 다시 하기를 눌러도 새 날의 도전을 쓰지 않는다'] = async () => {
+  const page = await open('x', undefined, false)
+  await page.getByRole('button', { name: /오늘의 출근길/ }).click()
+  await page.getByRole('button', { name: '출발!' }).click()
+  for (let i = 0; i < 400 && !await over(page); i++) await page.clock.runFor(1000)
+  await page.clock.setSystemTime(new Date('1970-01-02T03:00:00Z'))
+  await page.getByRole('button', { name: '다시 하기' }).click()
+  const [daily, run] = await page.evaluate(() => [localStorage['hip-radar:daily'], localStorage['hip-radar:run']].map(x => JSON.parse(x)))
+  assert.deepEqual(Object.keys(daily), ['1970-01-01'])
+  assert.deepEqual([run.mode, run.saved.state.seed], [{ kind: 'practice' }, 'daily-1970-01-01'])
+  return page
+}
+tests['끝난 순간 닫아도 오늘의 기록이 남는다'] = async () => {
+  const page = await open('x', undefined, false)
+  await page.getByRole('button', { name: /오늘의 출근길/ }).click()
+  await page.getByRole('button', { name: '출발!' }).click()
+  for (let i = 0; i < 3000 && await phase(page) !== 'over'; i++) await page.clock.runFor(500)
+  await page.reload()
+  const daily = await page.evaluate(() => JSON.parse(localStorage['hip-radar:daily']))
+  assert.equal(typeof daily['1970-01-01'].score, 'number')
+  return page
+}
+
 /** 잘렸거나 44px보다 작은 버튼 */
 const badButtons = page => page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent).flatMap(b => {
   const r = b.getBoundingClientRect()
@@ -238,11 +327,13 @@ tests['폭 320px, 글자 130%에서도 모든 단계의 버튼이 보인다'] = 
   }
   assert.deepEqual(Object.keys(states).sort(), ['contest1', 'contest2', 'move', 'observe', 'yield'])
   for (const [name, state] of Object.entries(states)) {
-    await page.evaluate(run => { localStorage['hip-radar:run'] = run }, JSON.stringify({ mode: { kind: 'practice' }, saved: { state, elapsed: 0 } }))
-    await page.reload()
-    await page.getByRole('button', { name: /이어하기/ }).click()
+    await openRun(state, 0, page)
     assert.equal(await phase(page), name.replace(/\d/, ''))
     assert.deepEqual(await badButtons(page), [], name)
+  }
+  for (let i = 0; i < 12; i++) {
+    await openRun({ ...states.observe, station: i }, 0, page)
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.next, .meters p')].filter(x => { const r = x.getBoundingClientRect(); return r.right > innerWidth || r.left < 0 }).map(x => x.textContent)), [], `역 ${i}`)
   }
   return page
 }

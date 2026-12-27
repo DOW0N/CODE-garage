@@ -28,10 +28,22 @@ export function spots(w: number, h: number) {
   return { seat, slot: (slot: number) => at(X(slot) + .15, .75, 3.9) }
 }
 
+// 판마다 새로 만들면 예전 것이 메모리에 남으므로 하나를 계속 쓴다. 한 번에 한 화면만 그린다
+let shared: THREE.WebGLRenderer | undefined
+
+/** 장면 하나에만 쓰인 그림과 도형을 버린다. */
+function clear(scene: THREE.Scene) {
+  discard(scene)
+  scene.traverse(o => {
+    if (o instanceof THREE.DirectionalLight) o.dispose()
+    if (o instanceof THREE.Mesh && 'map' in o.material) o.material.map?.dispose()
+  })
+}
+
 /** 그리기 담당. WebGL이 없으면 null이고, 게임은 버튼과 말풍선만으로 계속할 수 있다. */
-function runner(el: HTMLElement, scene: THREE.Scene, camera: (w: number, h: number) => THREE.PerspectiveCamera, tick: (t: number, dt: number) => boolean) {
+function runner(el: HTMLElement, scene: THREE.Scene, camera: (w: number, h: number) => THREE.PerspectiveCamera, tick: (t: number, dt: number) => boolean, onLost: (lost: boolean) => void = () => {}) {
   let r: THREE.WebGLRenderer
-  try { r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' }) } catch { return null }
+  try { r = shared ??= new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' }) } catch { return null }
   let cam = camera(1, 1), last = 0, frame = 0, slow = 0
   let ratio = Math.min(2, devicePixelRatio)
   r.shadowMap.enabled = true
@@ -40,6 +52,9 @@ function runner(el: HTMLElement, scene: THREE.Scene, camera: (w: number, h: numb
   r.shadowMap.needsUpdate = true
   r.domElement.setAttribute('aria-hidden', 'true')
   el.prepend(r.domElement)
+  const lost = () => onLost(true), back = () => { onLost(false); r.shadowMap.needsUpdate = true }
+  r.domElement.addEventListener('webglcontextlost', lost)
+  r.domElement.addEventListener('webglcontextrestored', back)
   const resize = () => {
     if (!el.clientWidth || !el.clientHeight) return
     r.setPixelRatio(ratio)
@@ -63,7 +78,14 @@ function runner(el: HTMLElement, scene: THREE.Scene, camera: (w: number, h: numb
   frame = requestAnimationFrame(loop)
   return {
     redraw: () => { r.shadowMap.needsUpdate = true },
-    dispose: () => { cancelAnimationFrame(frame); watch.disconnect(); r.dispose(); r.forceContextLoss(); r.domElement.remove() },
+    dispose: () => {
+      cancelAnimationFrame(frame)
+      watch.disconnect()
+      r.domElement.removeEventListener('webglcontextlost', lost)
+      r.domElement.removeEventListener('webglcontextrestored', back)
+      r.domElement.remove()
+      clear(scene)
+    },
   }
 }
 
@@ -81,7 +103,7 @@ export function titleStage(el: HTMLElement): () => void {
     c.position.set(0, 1.9, Math.max(14.2, 6.9 / c.aspect)); c.lookAt(0, 1.3, 0)
     return c
   }, t => { if (!still) actors.forEach(a => wiggle(a, t, a.userData.signal === 3)); return false })
-  return () => { run?.dispose(); actors.forEach(discard) }
+  return () => run?.dispose()
 }
 
 const IDLE: Mood[] = ['phone', 'sleep', 'calm'] // doingOf의 순서와 같다
@@ -89,7 +111,7 @@ const moodOf = (s: SeatView): Mood => s.signal === 3 ? 'excited' : s.signal === 
 const typeOf = (cues: string[]) => cues.some(c => /후드|노트북|사원증/.test(c)) ? 'tech' : cues.some(c => /대학|전공|태블릿/.test(c)) ? 'student' : cues.some(c => /환승|노선/.test(c)) ? 'transfer' : 'suit'
 type Actor = { group: THREE.Group; look: string; goal: THREE.Vector3; excited: boolean }
 
-export function carStage(el: HTMLElement) {
+export function carStage(el: HTMLElement, onFlat: (flat: boolean) => void) {
   const { scene, straps, view3 } = carSet(), still = calm()
   const actors = new Map<string, Actor>()
   let leaving: { group: THREE.Group; age: number }[] = []
@@ -121,7 +143,8 @@ export function carStage(el: HTMLElement) {
       return false
     })
     return moved
-  })
+  }, onFlat)
+  if (!run) onFlat(true)
 
   function put(key: string, kid: Kid, at: [number, number, number], size = 1, turn = 0, excited = false, seen = new Set<string>()) {
     seen.add(key)
@@ -165,7 +188,6 @@ export function carStage(el: HTMLElement) {
       run.redraw()
     },
     shake() { jolt = 1 },
-    dispose() { run?.dispose(); actors.forEach(a => discard(a.group)); leaving.forEach(x => discard(x.group)) },
-    flat: !run,
+    dispose() { run?.dispose() },
   }
 }

@@ -117,5 +117,5 @@ export function cushion() {
   bake(g)
   return g
 }
-/** 묶으면서 새로 만든 도형만 버린다. 재질은 함께 쓰므로 남긴다. */
+/** 도형을 버린다. 재질은 함께 쓰므로 남긴다. */
 export const discard = (g: THREE.Object3D) => g.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose() })
