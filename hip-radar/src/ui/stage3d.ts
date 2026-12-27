@@ -21,7 +21,8 @@ export function spots(w: number, h: number) {
   const at = (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h } }
   const seat = (row: 0 | 1, slot: number) => {
     const side = row ? 1 : -1, inner = at(side * 1.3, .6, Z(slot)).x, head = at(side * SIDE, 1.72, Z(slot))
-    const top = at(side * SIDE, 1.1, Z(slot) - .65).y, bottom = at(side * SIDE, 1.1, Z(slot) + .65).y
+    // 사람들은 얼굴을 누르므로 머리 높이에 맞춘다
+    const top = at(side * SIDE, 1.55, Z(slot) - .65).y, bottom = at(side * SIDE, 1.55, Z(slot) + .65).y
     const left = row ? inner : 0
     return { left, top, width: row ? w - inner : inner, height: bottom - top, headX: head.x - left }
   }

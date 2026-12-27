@@ -122,8 +122,8 @@ button small { display: block; font-size: .8rem; }
 .review ul { display: grid; gap: 8px; margin-top: 10px; padding: 0; list-style: none; } .review li { padding: 9px 12px; border-radius: 12px; background: #fff; border: 2px solid #d8c8ae; font-size: .95rem; }
 .review li[data-missed=true] { border-color: var(--red); } .review b { margin-right: 7px; padding: 1px 7px; border-radius: 7px; background: var(--red); color: #fff; font-weight: 400; font-size: .82rem; } .review li p { color: #7d5c43; }
 
-.rest { position: absolute; z-index: 2; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; }
-.rest i { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 2.5px solid var(--ink); border-radius: 9px; background: var(--paper); }
+.rest { position: absolute; z-index: 2; top: 0; left: calc(50% - 22px); width: 44px; height: 44px; border: 0; background: none; }
+.rest i { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; border: 2.5px solid var(--ink); border-radius: 9px; background: var(--paper); }
 .rest i::before { content: ''; position: absolute; inset: 5px 6px; border: solid var(--ink); border-width: 0 4px; }
 
 /* 튜토리얼에서 누를 곳 */
