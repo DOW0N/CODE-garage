@@ -1,11 +1,11 @@
-// 사용법: node tools/simulate.ts [시드 수=1000] [시드 앞글자=a]
+// 사용법: node tools/simulate.ts [시드 수=1000] [시드 앞글자=a] [무대=line2_morning]
 import { readFileSync } from 'node:fs'
 import type { Stage } from '../src/game/types.ts'
 import { simulate } from './bots.ts'
 
 const seeds = Number(process.argv[2] ?? 1000)
 if (!Number.isInteger(seeds) || seeds < 1) throw new Error('시드 수는 1 이상의 정수여야 합니다')
-const stage: Stage = JSON.parse(readFileSync(new URL('../stages/line2_morning.json', import.meta.url), 'utf8'))
+const stage: Stage = JSON.parse(readFileSync(new URL(`../stages/${process.argv[4] ?? 'line2_morning'}.json`, import.meta.url), 'utf8'))
 const reports = simulate(stage, seeds, undefined, process.argv[3])
 const percent = (x: number) => `${(x * 100).toFixed(1)}%`
 

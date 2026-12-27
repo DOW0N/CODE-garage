@@ -50,12 +50,18 @@ async function compose(): Promise<AudioBuffer> {
 }
 
 let audio: { ctx: AudioContext; volume: GainNode; duck: GainNode } | undefined
-let looping = false
+let looping = false, effectsOn = false
 let speaking: ReturnType<typeof setTimeout>
 
+type Sounds = { music: boolean; voice: boolean; effects: boolean }
+
+/** 소리를 켜 두었는데 아직 화면을 누르지 않아 막혀 있는가 */
+export const locked = ({ music, effects }: Sounds): boolean => !audio && (music || effects) && Boolean(window.AudioContext)
+
 /** 설정과 화면 상태에 소리를 맞춘다. 브라우저는 화면을 누른 뒤에만(tapped) 소리를 허락한다. */
-export function tune({ music, voice }: { music: boolean; voice: boolean }, active: boolean, tapped = false): void {
-  const on = active && (music || voice)
+export function tune({ music, voice, effects }: Sounds, active: boolean, tapped = false): void {
+  const on = active && (music || voice || effects)
+  effectsOn = on && effects
   if (!on || !voice) hush()
   if (!audio) {
     if (!on || !tapped || !window.AudioContext) return
@@ -101,4 +107,57 @@ export function hush(): void {
   clearTimeout(speaking)
   window.speechSynthesis?.cancel()
   audio?.duck.gain.cancelScheduledValues(0).setTargetAtTime(1, audio.ctx.currentTime, .2)
+}
+
+/** 높낮이가 미끄러지는 소리 */
+function slide(from: number, to: number, long: number, loud: number, type: OscillatorType, wait = 0) {
+  const { ctx } = audio!, at = ctx.currentTime + wait, o = ctx.createOscillator(), g = ctx.createGain()
+  o.type = type
+  o.frequency.setValueAtTime(from, at)
+  o.frequency.exponentialRampToValueAtTime(to, at + long)
+  g.gain.setValueAtTime(0, at)
+  g.gain.linearRampToValueAtTime(loud, at + .012)
+  g.gain.exponentialRampToValueAtTime(.0001, at + long)
+  o.connect(g).connect(ctx.destination)
+  o.start(at); o.stop(at + long)
+}
+
+/** 문이 열리는 바람 소리 */
+function hiss(long: number, loud: number) {
+  const { ctx } = audio!, at = ctx.currentTime, noise = ctx.createBuffer(1, ctx.sampleRate * long, ctx.sampleRate), data = noise.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = (Math.sin(i * 12.9898) * 43758.5453) % 1
+  const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), g = ctx.createGain()
+  source.buffer = noise
+  filter.type = 'bandpass'; filter.frequency.value = 2600; filter.Q.value = .7
+  g.gain.setValueAtTime(loud, at)
+  g.gain.exponentialRampToValueAtTime(.0001, at + long)
+  source.connect(filter).connect(g).connect(ctx.destination)
+  source.start(at)
+}
+
+function notes(list: number[], gap: number, loud = .2, long = .5) {
+  list.forEach((note, i) => note && pluck(audio!.ctx, audio!.ctx.destination, note, audio!.ctx.currentTime + .01 + i * gap, loud, long))
+}
+
+const EFFECTS = {
+  tap: () => slide(620, 880, .06, .1, 'sine'),
+  start: () => notes([67, 72, 76, 79, 84], .08),
+  arrive: () => { hiss(.45, .12); slide(150, 90, .16, .2, 'sine', .3) },
+  /** 들썩! */
+  strong: () => { slide(330, 620, .1, .2, 'triangle'); slide(420, 800, .12, .2, 'triangle', .14) },
+  /** 뽀잉, 하고 앉는다 */
+  sit: () => { slide(170, 520, .16, .3, 'triangle'); slide(520, 300, .2, .22, 'triangle', .16); notes([0, 0, 0, 79, 84], .09) },
+  miss: () => { slide(420, 300, .16, .2, 'triangle'); slide(300, 170, .3, .2, 'triangle', .17) },
+  tell: () => notes([79, 86], .09, .15),
+  hit: () => notes([76, 79, 84, 88], .07),
+  push: () => { slide(190, 60, .22, .35, 'triangle'); slide(300, 520, .1, .1, 'sine', .1) },
+  stop: () => { slide(1500, 850, .5, .09, 'sawtooth'); slide(1130, 640, .5, .09, 'sawtooth') },
+  grab: () => slide(260, 420, .09, .25, 'triangle'),
+  yield: () => notes([72, 76, 79], .12, .18, .9),
+  finish: () => notes([72, 72, 72, 77, 81, 84], .12, .22, .8),
+  tired: () => notes([67, 65, 63, 60], .2, .2, .7),
+}
+
+export function play(kind: keyof typeof EFFECTS): void {
+  if (audio && effectsOn) EFFECTS[kind]()
 }

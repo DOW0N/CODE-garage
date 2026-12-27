@@ -1,0 +1,100 @@
+{
+  "id": "line4_morning",
+  "line": "4호선",
+  "direction": "사당 방면",
+  "source": "서울 열린데이터광장 OA-12921 서울교통공사 역별 일별 시간대별 승하차 인원 (평일 07~09시). 환승역 보정은 게임용 값",
+  "period": "2025.01~2025.12",
+  "stations": [
+    {
+      "name": "창동",
+      "transfer": "1호선",
+      "mainType": "transfer",
+      "board": 0.12093444587200994,
+      "alight": 0.052132892601351635
+    },
+    {
+      "name": "쌍문",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.1779618107518672,
+      "alight": 0.03297718695152742
+    },
+    {
+      "name": "수유",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.16201197444069643,
+      "alight": 0.05920799196366356
+    },
+    {
+      "name": "미아",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.07080303766687679,
+      "alight": 0.04395529591353004
+    },
+    {
+      "name": "미아사거리",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.12916052465972347,
+      "alight": 0.04157226144017087
+    },
+    {
+      "name": "길음",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.12955150116263714,
+      "alight": 0.037157007320395376
+    },
+    {
+      "name": "성신여대입구",
+      "transfer": "우이신설선",
+      "mainType": "student",
+      "board": 0.07410889437458998,
+      "alight": 0.046215311617517366
+    },
+    {
+      "name": "한성대입구",
+      "transfer": null,
+      "mainType": "student",
+      "board": 0.04801659290911647,
+      "alight": 0.03937757396753773
+    },
+    {
+      "name": "혜화",
+      "transfer": null,
+      "mainType": "student",
+      "board": 0.02746158806234451,
+      "alight": 0.13862754506665445
+    },
+    {
+      "name": "동대문",
+      "transfer": "1호선",
+      "mainType": "transfer",
+      "board": 0.008303672585984087,
+      "alight": 0.07689407194128735
+    },
+    {
+      "name": "동대문역사문화공원",
+      "transfer": "2호선, 5호선",
+      "mainType": "transfer",
+      "board": 0.014738343820860315,
+      "alight": 0.0791790028390715
+    },
+    {
+      "name": "충무로",
+      "transfer": "3호선",
+      "mainType": "transfer",
+      "board": 0.022175051074229662,
+      "alight": 0.20429465271742084
+    },
+    {
+      "name": "명동",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.01477256261906404,
+      "alight": 0.14840920565987187
+    }
+  ]
+}

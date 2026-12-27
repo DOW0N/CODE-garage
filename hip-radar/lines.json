@@ -3,42 +3,105 @@
     "name": "1호선",
     "label": "1",
     "color": "#004A85",
-    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)"
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
   },
   "2": {
     "name": "2호선",
     "label": "2",
     "color": "#00A23F",
-    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)"
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
   },
   "3": {
     "name": "3호선",
     "label": "3",
     "color": "#ED6C00",
-    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)"
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
   },
   "4": {
     "name": "4호선",
     "label": "4",
     "color": "#009BCE",
-    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)"
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
   },
   "7": {
     "name": "7호선",
     "label": "7",
     "color": "#6E7E31",
-    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)"
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
   },
   "sillim": {
     "name": "신림선",
     "label": "신림",
     "color": "#5E7DBB",
-    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)"
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
   },
   "sinbundang": {
     "name": "신분당선",
     "label": "신분당",
     "color": "#B81B30",
-    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)"
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
+  },
+  "5": {
+    "name": "5호선",
+    "label": "5",
+    "color": "#794698",
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
+  },
+  "6": {
+    "name": "6호선",
+    "label": "6",
+    "color": "#7C4932",
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
+  },
+  "9": {
+    "name": "9호선",
+    "label": "9",
+    "color": "#A49D87",
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#4A3222"
+  },
+  "gyeonguijungang": {
+    "name": "경의중앙선",
+    "label": "경의중앙",
+    "color": "#6AC2B3",
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#4A3222"
+  },
+  "suinbundang": {
+    "name": "수인분당선",
+    "label": "수인분당",
+    "color": "#ECA300",
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#4A3222"
+  },
+  "arex": {
+    "name": "공항철도",
+    "label": "공항",
+    "color": "#0079AC",
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
+  },
+  "gyeongchun": {
+    "name": "경춘선",
+    "label": "경춘",
+    "color": "#007A62",
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#FFFFFF"
+  },
+  "uisinseol": {
+    "name": "우이신설선",
+    "label": "우이신설",
+    "color": "#BACC50",
+    "source": "https://news.seoul.go.kr/culture/files/2025/05/68219503904018.57272657.pdf (서울시 노선별 색상값, RGB)",
+    "text": "#4A3222"
   }
 }

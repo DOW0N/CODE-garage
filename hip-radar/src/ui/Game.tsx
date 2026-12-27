@@ -9,7 +9,7 @@ import { announceText, scanText } from '../game/words.ts'
 import { Car, ROWS } from './Car.tsx'
 import { Hud } from './Hud.tsx'
 import { buzz } from './haptic.ts'
-import { announce, hush } from './sound.ts'
+import { announce, hush, play } from './sound.ts'
 import type { Saved } from './storage.ts'
 import { useClock, useVisible } from './useClock.ts'
 
@@ -60,13 +60,20 @@ export function Game({ initial, tutorial = false, haptic, voice, onSave, onOver,
       setStopShown(false); setLeaving(false); setTaken(false); setLate(false); setMessage('')
       if (arrived) { setSelected(null); setBreaks(0); setTold(tellNews(before, next)) }
     }
+    if (next.phase === 'over') play(next.ending === 'arrived' ? 'finish' : 'tired')
+    else if (arrived) play(next.player.pushed ? 'push' : 'arrive')
+    if (arrived && next.player.tells.length < before.player.tells.length) play(next.player.tellScore.hits > before.player.tellScore.hits ? 'hit' : 'miss')
+    if (a.type === 'tell') play('tell')
+    if (a.type === 'yield' && a.accept) play('yield')
     if (a.type === 'grab') {
       setStopShown(false)
       const lost = before.player.stamina - next.player.stamina
       if (lost > 0) setSelected(null) // 고른 승객의 단서가 안내를 가리지 않게
+      play(lost > 0 ? 'miss' : 'grab')
       setMessage(lost > 0 ? `손잡이를 놓쳤어요. 체력 -${lost}` : '손잡이를 잘 잡았어요!')
     }
     if (a.type === 'sit' && next.player.seat !== null) buzz('sit', haptic)
+    if (a.type === 'sit') play(next.player.seat === null ? 'miss' : 'sit')
     if (arrived && next.player.pushed) buzz('push', haptic)
     if (a.type === 'sit') setMessage(next.player.seat === null ? '이번 자리는 놓쳤어요' : '앉았어요! 야호!')
     if (a.type === 'yield' && a.accept) setMessage(`자리를 양보했어요. 매너 +${next.config.manner.yield}`)
@@ -106,8 +113,8 @@ export function Game({ initial, tutorial = false, haptic, voice, onSave, onOver,
 
   const strong = !arriving && state.phase === 'observe' && player.seat === null
     && view.seats.some(s => s.signal === 3 && s.kind !== 'priority' && Math.abs(s.slot - player.slot) <= 2)
-  useEffect(() => { if (strong) buzz('strong', haptic) }, [strong, state.station])
-  useEffect(() => { if (stopShown) buzz('stop', haptic) }, [stopShown])
+  useEffect(() => { if (strong) { buzz('strong', haptic); play('strong') } }, [strong, state.station])
+  useEffect(() => { if (stopShown) { buzz('stop', haptic); play('stop') } }, [stopShown])
 
   const announcing = voice && !arriving && state.phase === 'observe'
   useEffect(() => {

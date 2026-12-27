@@ -1,6 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import line2 from '../../stages/line2_morning.json'
 import { createRun } from '../game/create.ts'
 import { scoreOf } from '../game/score.ts'
 import { createTutorial } from '../game/tutorial.ts'
@@ -11,10 +10,11 @@ import { Ready } from './Ready.tsx'
 import { Result } from './Result.tsx'
 import { Records, Settings } from './Settings.tsx'
 import { EMPTY, finish, kstDate, load, save, startDaily, type Data, type Mode, type Saved, type Store } from './storage.ts'
-import { tune } from './sound.ts'
+import { locked, play, tune } from './sound.ts'
+import { STAGES } from './stages.ts'
 import { useVisible } from './useClock.ts'
 
-const stage = line2 as Stage
+const stage = STAGES[0]
 // localStorage는 막힌 브라우저에서 읽기만 해도 오류가 나므로, load와 save의 오류 처리 안에서 부른다
 const store: Store = { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }
 
@@ -42,7 +42,7 @@ export function App() {
   useLayoutEffect(() => { document.documentElement.style.fontSize = `${data.settings.textScale * 100}%` }, [data.settings.textScale])
 
   /** replay: 이미 끝낸 오늘의 출근길과 같은 판을 연습으로 다시 한다 */
-  function start(kind: Kind, backpackFront: boolean, replay?: string) {
+  function start(kind: Kind, stage: Stage, backpackFront: boolean, replay?: string) {
     const date = kstDate(new Date())
     const { data: next, mode } = kind === 'daily' ? startDaily(latest.current, date) : { data: latest.current, mode: { kind } as Mode }
     const seed = replay ?? (kind === 'daily' ? `daily-${date}` : new URLSearchParams(location.search).get('seed') ?? `practice-${Date.now()}`)
@@ -58,26 +58,31 @@ export function App() {
   }, [mode, update])
   const [tutorial] = useState(() => ({ state: createTutorial(stage), elapsed: 0 }))
   const noSave = useCallback(() => {}, [])
-  const { haptic, music, voice } = data.settings, visible = useVisible()
+  const { haptic, music, voice, effects } = data.settings, visible = useVisible()
+  const [silent, setSilent] = useState(() => locked(data.settings))
   useEffect(() => {
-    tune({ music, voice }, visible)
-    const tap = () => tune({ music, voice }, visible, true)
+    const sounds = { music, voice, effects }
+    tune(sounds, visible)
+    const tap = (e: MouseEvent) => {
+      tune(sounds, visible, true)
+      if ((e.target as Element).closest('button:enabled, input')) play('tap')
+    }
     window.addEventListener('click', tap, true)
     return () => window.removeEventListener('click', tap, true)
-  }, [music, voice, visible])
+  }, [music, voice, effects, visible])
   const home = () => setScreen({ at: 'home' })
 
   switch (screen.at) {
-    case 'home': return <Home data={data} saved={saved} today={kstDate(new Date())}
+    case 'home': return <Home onWake={silent ? () => { setSilent(false); play('start') } : null} data={data} saved={saved} today={kstDate(new Date())}
       onUpdate={needRefresh ? () => updateServiceWorker(true) : null}
       onResume={() => data.run && setScreen({ at: 'game', mode: data.run.mode, initial: data.run.saved })}
       onReady={kind => setScreen({ at: 'ready', kind })} onOpen={at => setScreen({ at })} />
     case 'ready': return <Ready kind={screen.kind} played={kstDate(new Date()) in data.daily} losing={data.run !== null}
-      onStart={backpack => start(screen.kind, backpack)} onBack={home} />
+      onStart={(stage, backpack) => start(screen.kind, stage, backpack)} onBack={home} />
     case 'game': return <Game key={screen.initial.state.seed} initial={screen.initial} haptic={haptic} voice={voice} onSave={saveRun} onLeave={home}
       onOver={state => {
         const replay = state.seed.startsWith('daily-') ? state.seed : undefined
-        setScreen({ at: 'result', mode: screen.mode, state, again: () => start('practice', state.player.backpackFront, replay) })
+        setScreen({ at: 'result', mode: screen.mode, state, again: () => start('practice', state.stage, state.player.backpackFront, replay) })
       }} />
     case 'tutorial': return <Game initial={tutorial} tutorial haptic={haptic} voice={voice} onSave={noSave} onLeave={home} onOver={() => {
       update({ ...latest.current, settings: { ...latest.current.settings, tutorialDone: true } })
@@ -97,7 +102,7 @@ export function App() {
       </main>
     )
     case 'result': return <Result state={screen.state} best={data.best} onAgain={screen.again} onHome={home}
-      title={screen.mode.kind === 'daily' ? `오늘의 출근길 ${screen.mode.date.slice(5).replace('-', '/')}` : '연습 모드'} />
+      title={screen.mode.kind === 'daily' ? `오늘의 출근길 ${screen.mode.date.slice(5).replace('-', '/')}` : `${screen.state.stage.line} 연습`} />
     case 'records': return <Records data={data} onBack={home} />
     case 'settings': return <Settings settings={data.settings} stage={stage} onBack={home}
       onChange={settings => update({ ...latest.current, settings })}

@@ -20,18 +20,20 @@ button small { display: block; font-size: .8rem; }
 .hud { position: relative; z-index: 3; flex: none; background: var(--paper); border-bottom: 4px solid var(--ink); padding: 8px 10px 7px; }
 .hud ol { list-style: none; display: flex; padding: 0; height: 33px; }
 .hud li { flex: 1; position: relative; }
-.hud li::before { content: ''; position: absolute; left: -50%; top: 4px; width: 100%; height: 9px; background: #00a23f; border-block: 2.5px solid var(--ink); }
+.hud li::before { content: ''; position: absolute; left: -50%; top: 4px; width: 100%; height: 9px; background: var(--line); border-block: 2.5px solid var(--ink); }
 .hud li:first-child::before { display: none; }
-.hud .past::before { background: #b9dcb8; }
+.hud .past::before { background: color-mix(in srgb, var(--line) 30%, #fff); }
 .hud li i { position: absolute; z-index: 1; left: calc(50% - 7px); top: 1.5px; width: 14px; height: 14px; background: #fff; border: 2.5px solid var(--ink); border-radius: 50%; }
 .hud .now i { width: 24px; height: 24px; left: calc(50% - 12px); top: -4px; background: var(--sun); box-shadow: 0 3px 0 var(--ink); }
-.hud .past i { background: #d9ead2; }
-.hud li b { position: absolute; z-index: 1; top: 18px; left: 50%; transform: translateX(-50%); color: #fff; font-size: min(.65rem, 3vw); line-height: 15px; font-weight: 400; padding: 0 4px; min-width: 15px; border-radius: 8px; text-align: center; white-space: nowrap; }
-.hud .now b { top: 22px; }
+.hud .past i { background: #efe6cf; }
+.hud li span { position: absolute; z-index: 1; top: 18px; left: 50%; transform: translateX(-50%); display: flex; } .hud li:first-child span { left: -7px; transform: none; min-width: calc(100% + 14px); justify-content: center; } .hud li:last-child span { left: auto; right: -7px; transform: none; min-width: calc(100% + 14px); justify-content: center; }
+.hud li b { font-size: min(.65rem, 3vw); line-height: 15px; font-weight: 400; padding: 0 3px; min-width: 15px; border-radius: 8px; text-align: center; white-space: nowrap; }
+.hud .now span { top: 22px; }
 .row { display: flex; justify-content: space-between; align-items: end; margin-top: 3px; }
 .next { font-size: 1.7rem; line-height: 1; white-space: nowrap; }
 .next[data-long=true] { font-size: min(1.7rem, 5.6vw); }
-.next small { font-size: .8rem; margin-right: 7px; color: #7d5c43; }
+.next[data-long=very] { font-size: min(1.4rem, 4.4vw); }
+.next small { display: block; font-size: min(.8rem, 3.6vw); margin-bottom: 3px; color: #7d5c43; }
 .meters { font-size: .82rem; display: grid; gap: 3px; justify-items: end; white-space: nowrap; }
 .bar { display: inline-block; width: 80px; height: 13px; border: 2.5px solid var(--ink); border-radius: 8px; background: #fff; overflow: hidden; vertical-align: -2px; }
 .bar i { display: block; height: 100%; background: linear-gradient(#8fdc83 45%, #5fbf63 45%); transform-origin: left; transition: transform .4s; }
@@ -114,6 +116,10 @@ button small { display: block; font-size: .8rem; }
 .check input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); transition: transform .15s; }
 .check input:checked { background: var(--leaf); } .check input:checked::after { transform: translateX(24px); background: #fff; }
 .sizes { display: flex; justify-content: space-between; } .sizes label { display: flex; align-items: center; gap: 6px; min-height: 44px; } .sizes legend { padding: 0 6px; background: var(--paper); border-radius: 8px; } .sizes input { width: 22px; height: 22px; accent-color: var(--green); }
+.lines { display: flex; justify-content: space-between; gap: 6px; } .lines legend { padding: 0 6px; background: var(--paper); border-radius: 8px; }
+.lines label { position: relative; flex: none; display: grid; place-items: center; width: 50px; height: 50px; border: var(--edge); border-radius: 50%; color: #fff; font-size: 24px; cursor: pointer; }
+.lines label:has(:checked) { box-shadow: 0 0 0 4px var(--sun), 0 0 0 7px var(--ink); } .lines label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 8px; }
+.lines input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .about { display: grid; gap: 6px; font-size: .88rem; }
 .hint { font-size: .92rem; } .hint:empty { display: none; } .warn { color: #a12c18; }
 .stars { font-size: 3.4rem; line-height: 1; } .stars span { color: #fff; -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; margin: 0 5px; } .stars .on { color: var(--sun); }

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { buildStage } from '../tools/build-stage.ts'
+import { buildStage, PLANS } from '../tools/build-stage.ts'
 import { testStage } from './helpers.ts'
 import type { Stage } from '../src/game/types.ts'
 
@@ -32,15 +32,35 @@ test('빠진 역은 이름을 알려 준다', () => {
   assert.throws(() => buildStage([header, ...rows], '2025'), /방배/)
 })
 
-const stage: Stage = JSON.parse(readFileSync(new URL('../stages/line2_morning.json', import.meta.url), 'utf8'))
+test('노선마다 자기 역만 모으고, 다른 노선 자료가 없으면 알려 준다', () => {
+  const plan = PLANS.find(p => p.line === '4호선')!
+  const rows = plan.stations.flatMap(([n]) => [row('2025-03-04', '4호선', `${n}(별명)`, '승차', 1, 1), row('2025-03-04', '4호선', n, '하차', 1, 1)])
+  const stage = buildStage([header, ...rows, ...day('2025-03-04')], '2025', plan)
+  assert.equal(stage.id, 'line4_morning')
+  assert.equal(stage.line, '4호선')
+  assert.deepEqual(stage.stations.map(s => s.board), Array(13).fill(1 / 13))
+  assert.throws(() => buildStage([header, ...day('2025-03-04')], '2025', plan), /4호선 창동/)
+})
+
+const stages: Stage[] = PLANS.map(p => JSON.parse(readFileSync(new URL(`../stages/${p.id}.json`, import.meta.url), 'utf8')))
+const stage = stages[0]
 test('무대 파일은 설계의 역 순서와 환승을 따른다', () => {
   const shape = (s: Stage) => s.stations.map(({ name, transfer, mainType }) => ({ name, transfer, mainType }))
   assert.deepEqual(shape(stage), shape(testStage))
   assert.equal(stage.direction, '외선순환')
   assert.ok(stage.source && stage.period)
 })
+test('무대 파일은 계획과 같고, 모두 13개 역이다', () => {
+  stages.forEach((s, i) => {
+    const { id, line, direction, stations } = PLANS[i]
+    assert.deepEqual([s.id, s.line, s.direction], [id, line, direction])
+    assert.deepEqual(s.stations.map(x => [x.name, x.transfer, x.mainType]), stations)
+    assert.equal(new Set(s.stations.map(x => x.name)).size, 13)
+    assert.equal(s.period, stage.period)
+  })
+})
 test('무대 파일의 비율 합은 1이고 모두 양수', () => {
-  for (const key of ['board', 'alight'] as const) {
+  for (const stage of stages) for (const key of ['board', 'alight'] as const) {
     const xs = stage.stations.map(s => s[key])
     assert.ok(xs.every(x => x > 0))
     assert.ok(Math.abs(xs.reduce((a, b) => a + b) - 1) < 0.001)
@@ -49,7 +69,7 @@ test('무대 파일의 비율 합은 1이고 모두 양수', () => {
 test('무대에 나오는 노선은 모두 색이 있다', () => {
   const lines: { name: string; color: string }[] = Object.values(
     JSON.parse(readFileSync(new URL('../lines.json', import.meta.url), 'utf8')))
-  for (const name of [stage.line, ...stage.stations.flatMap(s => s.transfer ?? [])]) {
+  for (const name of stages.flatMap(s => [s.line, ...s.stations.flatMap(x => x.transfer?.split(', ') ?? [])])) {
     assert.match(lines.find(l => l.name === name)?.color ?? '없음', /^#[0-9A-F]{6}$/, name)
   }
 })

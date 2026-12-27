@@ -154,11 +154,22 @@ const tests = {
       window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text } }
       const Real = AudioContext
       window.AudioContext = class extends Real { constructor() { super(); window.audio = this } }
+      // 배경음악은 다른 장치에서 그리므로, 여기서 울리는 소리는 효과음과 알림음뿐이다
+      window.beeps = 0
+      const start = OscillatorNode.prototype.start
+      OscillatorNode.prototype.start = function (...a) { if (this.context === window.audio) window.beeps++; return start.apply(this, a) }
     }
     const spoken = page => page.evaluate(() => window.spoken)
     const audio = (page, state) => page.waitForFunction(state => window.audio?.state === state, state)
-    const page = await open('say', spy)
+    const page = await open('say', spy, false)
+    // 브라우저는 누르기 전에는 소리를 막는다. 첫 화면에서 한 번 누르면 시작 화면부터 소리가 난다
+    assert.equal(await page.evaluate(() => window.audio), undefined)
+    assert.equal(await page.getByRole('button', { name: '연습 모드' }).count(), 0)
+    await page.getByRole('button', { name: '눌러서 시작' }).click()
     await audio(page, 'running')
+    assert.ok(await page.evaluate(() => window.beeps) > 0)
+    await page.getByRole('button', { name: '연습 모드' }).click()
+    await page.getByRole('button', { name: '출발!' }).click()
     await page.clock.runFor(3000)
     assert.equal((await spoken(page)).length, 1)
     assert.match((await spoken(page))[0], /다음 역은 대림, 대림역입니다/)
@@ -169,18 +180,47 @@ const tests = {
     await page.close()
 
     const quiet = await open('say', spy, false)
+    await quiet.getByRole('button', { name: '눌러서 시작' }).click()
     await quiet.getByRole('button', { name: '설정' }).click()
     await audio(quiet, 'running')
     await quiet.getByRole('switch', { name: /배경음악/ }).click()
     await quiet.getByRole('switch', { name: /안내방송/ }).click()
+    await quiet.getByRole('switch', { name: /효과음/ }).click()
     await audio(quiet, 'suspended')
+    const beeps = await quiet.evaluate(() => window.beeps)
     await quiet.getByRole('button', { name: '뒤로' }).click()
     await quiet.getByRole('button', { name: '연습 모드' }).click()
     await quiet.getByRole('button', { name: '출발!' }).click()
     await quiet.clock.runFor(3000)
     assert.deepEqual(await spoken(quiet), [])
     assert.equal(await quiet.evaluate(() => window.audio.state), 'suspended')
+    assert.equal(await quiet.evaluate(() => window.beeps), beeps)
+    // 다 꺼 두었으면 시작 화면에서 누르라고 하지 않는다
+    await quiet.reload()
+    await quiet.getByRole('button', { name: /이어하기/ }).waitFor()
     return quiet
+  },
+  async '연습은 노선을 골라 달리고, 오늘의 출근길은 2호선이다'() {
+    const page = await open('line', undefined, false)
+    await page.getByRole('button', { name: '오늘의 출근길' }).click()
+    assert.equal(await page.getByRole('radio').count(), 0)
+    assert.match(await page.locator('.page').innerText(), /신도림에서 강남까지, 2호선/)
+    await page.getByRole('button', { name: '뒤로' }).click()
+    await page.getByRole('button', { name: '연습 모드' }).click()
+    assert.equal(await page.getByRole('radio').count(), 5)
+    await page.getByRole('radio', { name: '5호선' }).check()
+    assert.match(await page.locator('.page').innerText(), /오목교에서 광화문까지, 5호선/)
+    await page.getByRole('button', { name: '출발!' }).click()
+    assert.match(await page.locator('.hud').innerText(), /5호선/)
+    assert.match(await page.locator('.hud').innerText(), /양평/)
+    // 쉬었다 이어도, 다시 해도 같은 노선이다
+    await page.locator('.rest').click()
+    await page.getByRole('button', { name: /이어하기/ }).click()
+    for (let i = 0; i < 400 && !await over(page); i++) await page.clock.runFor(1000)
+    assert.match(await page.locator('h1').innerText(), /5호선/)
+    await page.getByRole('button', { name: '다시 하기' }).click()
+    assert.match(await page.locator('.hud').innerText(), /양평/)
+    return page
   },
   async '저장소가 막혀도 게임을 할 수 있다'() {
     const page = await open('blocked', () => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('막힘', 'SecurityError') } }) })
@@ -376,9 +416,23 @@ tests['폭 320px, 글자 130%에서도 모든 단계의 버튼이 보인다'] = 
     assert.equal(await phase(page), name.replace(/\d|Seated/, ''))
     assert.deepEqual(await badButtons(page), [], name)
   }
-  for (let i = 0; i < 12; i++) {
-    await openRun({ ...states.observe, station: i }, 0, page)
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.next, .meters p')].filter(x => { const r = x.getBoundingClientRect(); return r.right > innerWidth || r.left < 0 }).map(x => x.textContent)), [], `역 ${i}`)
+  // 역 이름과 환승 표시가 화면을 벗어나거나 겹치지 않는다
+  const hudFits = async (state, name) => {
+    await openRun(state, 0, page)
+    assert.deepEqual(await page.evaluate(() => {
+      const box = x => x.getBoundingClientRect(), marks = [...document.querySelectorAll('.hud b')]
+      const out = [...document.querySelectorAll('.next, .meters p, .hud b')].filter(x => box(x).right > innerWidth || box(x).left < 0)
+      const over = marks.filter((x, i) => i && box(x).left < box(marks[i - 1]).right - 1)
+      const next = document.querySelector('.next'), meters = document.querySelector('.meters')
+      if (box(next).right > box(meters).left || next.scrollWidth > next.clientWidth + 1) out.push(next)
+      return [...out, ...over].map(x => x.textContent)
+    }), [], name)
+  }
+  for (let i = 0; i < 12; i++) await hudFits({ ...states.observe, station: i }, `역 ${i}`)
+  for (const n of [3, 4, 5, 7]) {
+    const other = JSON.parse(readFileSync(new URL(`../stages/line${n}_morning.json`, import.meta.url), 'utf8'))
+    const long = other.stations.reduce((a, s, i) => i && s.name.length > other.stations[a].name.length ? i : a, 1)
+    await hudFits({ ...states.observe, stage: other, station: long - 1 }, other.line)
   }
   return page
 }
@@ -387,6 +441,7 @@ tests['3D 객차가 그려진다'] = async () => {
   page.errors = []
   page.on('pageerror', e => page.errors.push(e.message))
   await page.goto(`${base}?seed=small`)
+  await page.getByRole('button', { name: '눌러서 시작' }).click()
   await page.getByRole('button', { name: '연습 모드' }).click()
   await page.getByRole('button', { name: '출발!' }).click()
   await page.locator('.car:not(.flat) canvas').waitFor()
@@ -402,6 +457,7 @@ tests['인터넷이 끊겨도 새로고침하고 시작할 수 있다'] = async 
   await page.evaluate(() => navigator.serviceWorker.ready)
   await context.setOffline(true)
   await page.reload()
+  await page.getByRole('button', { name: '눌러서 시작' }).click()
   await page.getByRole('button', { name: '연습 모드' }).click()
   await page.getByRole('button', { name: '출발!' }).click()
   assert.equal(await phase(page), 'observe')

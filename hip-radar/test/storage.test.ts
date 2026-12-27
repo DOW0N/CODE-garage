@@ -9,7 +9,7 @@ const memory = (init: Record<string, string> = {}): Store & { all: Record<string
 })
 const score = (total: number, stars: Score['stars'] = 1): Score => ({ total, stars, seat: 0, firstSeat: 0, stamina: 0, manner: 0, tell: 0 })
 const full = (): Data => ({
-  best: 90, daily: { '2026-12-27': { score: 84, stars: 2 } }, settings: { haptic: false, music: false, voice: false, textScale: 1.3, tutorialDone: true },
+  best: 90, daily: { '2026-12-27': { score: 84, stars: 2 } }, settings: { haptic: false, music: false, voice: false, effects: false, textScale: 1.3, tutorialDone: true },
   run: { mode: { kind: 'daily', date: '2026-12-27' }, saved: { state: quietRun(), elapsed: 2.5 } },
 })
 
@@ -24,7 +24,7 @@ test('저장한 것을 그대로 읽는다', () => {
 })
 test('처음에는 기본값이다', () => {
   assert.deepEqual(load(memory()), EMPTY)
-  assert.deepEqual(EMPTY, { best: null, daily: {}, settings: { haptic: true, music: true, voice: true, textScale: 1, tutorialDone: false }, run: null })
+  assert.deepEqual(EMPTY, { best: null, daily: {}, settings: { haptic: true, music: true, voice: true, effects: true, textScale: 1, tutorialDone: false }, run: null })
 })
 test('저장소가 막혀 있어도 오류가 나지 않는다', () => {
   const blocked: Store = { getItem() { throw new Error('막힘') }, setItem() { throw new Error('막힘') } }
@@ -37,7 +37,7 @@ test('깨진 항목만 초기화한다', () => {
   for (const bad of ['[]', '3', 'null', '"x"']) assert.deepEqual(broken('daily', bad), { ...full(), daily: {} })
   assert.deepEqual(broken('daily', '{"2026-12-27":5,"x":{"score":1,"stars":1},"2026-12-26":{"score":null,"stars":0}}').daily, { '2026-12-26': { score: null, stars: 0 } })
   assert.equal(broken('best', '"많음"').best, null)
-  assert.deepEqual(broken('settings', '{"textScale":9,"haptic":"x","music":false,"tutorialDone":true}').settings, { haptic: true, music: false, voice: true, textScale: 1, tutorialDone: true })
+  assert.deepEqual(broken('settings', '{"textScale":9,"haptic":"x","music":false,"tutorialDone":true}').settings, { haptic: true, music: false, voice: true, effects: true, textScale: 1, tutorialDone: true })
 })
 test('이어갈 수 없는 판은 버린다', () => {
   const withRun = (change: (s: Record<string, unknown>) => void) => {

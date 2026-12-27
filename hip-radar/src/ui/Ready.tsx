@@ -1,14 +1,26 @@
 import { useState } from 'react'
+import type { Stage } from '../game/types.ts'
 import type { Kind } from './App.tsx'
+import { lineOf } from './lines.ts'
+import { STAGES } from './stages.ts'
 
-type Props = { kind: Kind; played: boolean; losing: boolean; onStart: (backpackFront: boolean) => void; onBack: () => void }
+type Props = { kind: Kind; played: boolean; losing: boolean; onStart: (stage: Stage, backpackFront: boolean) => void; onBack: () => void }
 
 export function Ready({ kind, played, losing, onStart, onBack }: Props) {
   const [backpack, setBackpack] = useState(false)
+  const [stage, setStage] = useState(STAGES[0]), { stations } = stage
   return (
     <main className="page">
       <h1>{kind === 'daily' ? '오늘의 출근길' : '연습 모드'}</h1>
-      <p>신도림에서 강남까지, 2호선 12구간</p>
+      {kind === 'practice' && <fieldset className="card lines">
+        <legend>노선 고르기</legend>
+        {STAGES.map(s => (
+          <label key={s.id} style={{ background: lineOf(s.line).color }}>
+            <input type="radio" name="line" aria-label={s.line} checked={s === stage} onChange={() => setStage(s)} />{lineOf(s.line).label}
+          </label>
+        ))}
+      </fieldset>}
+      <p>{stations[0].name}에서 {stations.at(-1)!.name}까지, {stage.line} {stations.length - 1}구간</p>
       <ul className="card rules">
         <li>말풍선 막대가 많을수록 곧 내려요. <b>들썩!</b>이면 다음 역!</li>
         <li>승객을 누르면 단서가 보여요. 헷갈리는 사람도 있으니 <b>스캔</b>해 보세요.</li>
@@ -23,7 +35,7 @@ export function Ready({ kind, played, losing, onStart, onBack }: Props) {
       </label>
       {kind === 'daily' && <p className="hint">{played ? '오늘 도전은 이미 했어요. 같은 판을 연습으로 해요.' : '하루 한 번만 기록돼요. 출발하면 오늘 도전을 쓴 거예요.'}</p>}
       {losing && <p className="hint warn">출발하면 진행 중인 판이 사라져요.</p>}
-      <div className="menu"><button className="big" onClick={() => onStart(backpack)}>출발!</button><button className="wide" onClick={onBack}>뒤로</button></div>
+      <div className="menu"><button className="big" onClick={() => onStart(stage, backpack)}>출발!</button><button className="wide" onClick={onBack}>뒤로</button></div>
     </main>
   )
 }

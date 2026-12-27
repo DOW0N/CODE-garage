@@ -10,13 +10,13 @@ export type Data = {
   best: number | null
   /** score가 null이면 시작만 한 날 */
   daily: Record<string, { score: number | null; stars: number }>
-  settings: { haptic: boolean; music: boolean; voice: boolean; textScale: number; tutorialDone: boolean }
+  settings: { haptic: boolean; music: boolean; voice: boolean; effects: boolean; textScale: number; tutorialDone: boolean }
   run: { mode: Mode; saved: Saved } | null
 }
 export type Store = { getItem(k: string): string | null; setItem(k: string, v: string): void }
 
 export const TEXT_SCALES = [1, 1.15, 1.3]
-export const EMPTY: Data = { best: null, daily: {}, settings: { haptic: true, music: true, voice: true, textScale: 1, tutorialDone: false }, run: null }
+export const EMPTY: Data = { best: null, daily: {}, settings: { haptic: true, music: true, voice: true, effects: true, textScale: 1, tutorialDone: false }, run: null }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -46,7 +46,7 @@ export function load(store: Store): Data {
       DATE.test(date) && isObject(v) && (v.score === null || typeof v.score === 'number') && [0, 1, 2, 3].includes(v.stars as number))) as Data['daily'], {}),
     settings: read('settings', x => {
       const s = isObject(x) ? x : {}
-      return { haptic: s.haptic !== false, music: s.music !== false, voice: s.voice !== false, textScale: TEXT_SCALES.find(n => n === s.textScale) ?? 1, tutorialDone: s.tutorialDone === true }
+      return { haptic: s.haptic !== false, music: s.music !== false, voice: s.voice !== false, effects: s.effects !== false, textScale: TEXT_SCALES.find(n => n === s.textScale) ?? 1, tutorialDone: s.tutorialDone === true }
     }, EMPTY.settings),
     run: read('run', readRun, null),
   }
