@@ -21,7 +21,7 @@ const [browser, browser3d] = await Promise.all([
   chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }),
 ])
 
-async function open(seed, setup = () => {}) {
+async function open(seed, setup = () => {}, start = true) {
   const page = await browser.newPage({ viewport: { width: 360, height: 740 } })
   await page.addInitScript(setup)
   page.setDefaultTimeout(5000)
@@ -30,8 +30,9 @@ async function open(seed, setup = () => {}) {
   page.on('console', m => { if (m.type() === 'error' && !/WebGL/.test(m.text())) page.errors.push(m.text()) })
   await page.clock.install({ time: 0 })
   await page.goto(`${base}?seed=${seed}`)
-  await page.locator('.big').waitFor()
+  await page.locator('.home .menu').waitFor()
   await page.clock.pauseAt(60000) // 이제 runFor로만 시간이 간다
+  if (!start) return page
   await page.getByRole('button', { name: '연습 모드' }).click()
   await page.getByRole('button', { name: '출발!' }).click()
   return page
@@ -93,6 +94,38 @@ const tests = {
     assert.ok((await page.getByRole('button', { name: /오늘의 출근길/ }).innerText()).includes(score.replace(/\s/g, '')))
     await page.getByRole('button', { name: /오늘의 출근길/ }).click()
     assert.ok(await page.getByText('이미 했어요').isVisible())
+    return page
+  },
+  async '튜토리얼을 안내대로 끝낼 수 있고, 다른 버튼은 듣지 않는다'() {
+    const page = await open('x', undefined, false)
+    await page.getByRole('button', { name: /^배우기/ }).click()
+    const tip = async want => { await settle(page); assert.equal(await page.locator('.game').getAttribute('data-tip'), want) }
+    const press = name => page.getByRole('button', { name }).click({ force: true })
+    await tip('tap')
+    await page.clock.runFor(20000) // 시간 제한이 없다
+    await press('바로 이동'); await tip('tap')
+    await press(/위쪽 5번/); await tip('scan')
+    await press('찜하기'); await tip('scan')
+    await press(/^스캔/); await tip('claim')
+    await press('찜하기'); await tip('move')
+    await press('바로 이동'); await press('오른쪽으로 이동'); await tip('wait')
+    await press('바로 이동'); await page.clock.runFor(3100); await tip('sit')
+    await page.clock.runFor(20000); await tip('sit')
+    await press('앉기!'); await tip('done')
+    for (let i = 0; i < 12; i++) await page.clock.runFor(500)
+    assert.ok(await page.getByText('참 잘했어요').isVisible())
+    await page.getByRole('button', { name: '처음으로' }).click()
+    assert.ok(!await page.getByText('이어하기').count())
+    return page
+  },
+  async '가로로 돌리면 시간이 멈춘다'() {
+    const page = await open('turn')
+    await page.setViewportSize({ width: 740, height: 360 })
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.turn')).display === 'grid')
+    await page.clock.runFor(60000)
+    await page.setViewportSize({ width: 360, height: 740 })
+    assert.equal(await station(page), 0)
+    assert.equal(await phase(page), 'observe')
     return page
   },
   async '저장소가 막혀도 게임을 할 수 있다'() {
@@ -183,7 +216,37 @@ const tests = {
   },
 }
 
-tests['3D 객차가 그려지고, 작은 화면에서도 버튼이 44px 이상이며 화면 안에 있다'] = async () => {
+/** 잘렸거나 44px보다 작은 버튼 */
+const badButtons = page => page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent).flatMap(b => {
+  const r = b.getBoundingClientRect()
+  return r.width < 43.9 || r.height < 43.9 || r.left < -.5 || r.right > innerWidth + .5 || r.bottom > innerHeight + .5 || b.scrollWidth > b.clientWidth + 1 && !b.matches('.seat')
+    ? [b.textContent || b.ariaLabel] : []
+}))
+tests['폭 320px, 글자 130%에서도 모든 단계의 버튼이 보인다'] = async () => {
+  const page = await open('small', () => { localStorage['hip-radar:settings'] = '{"textScale":1.3}' }, false)
+  await page.setViewportSize({ width: 320, height: 568 })
+  assert.deepEqual(await badButtons(page), [])
+  // 단계마다 저장된 판을 만들어 이어하기로 연다
+  const states = {}
+  for (let i = 0; i < 300 && Object.keys(states).length < 5; i++) {
+    let s = createRun(`p${i}`, stage)
+    while (s.phase !== 'over') {
+      const view = playerView(s)
+      states[s.phase === 'contest' ? `contest${view.contest.length}` : s.phase] ??= s
+      s = step(s, { observe: { type: 'endObserve', station: s.station }, move: { type: 'move', dir: 0, at: 3 }, yield: { type: 'yield', accept: false }, contest: { type: 'sit', presses: [{ row: view.contest[0]?.row, at: 0 }] } }[s.phase])
+    }
+  }
+  assert.deepEqual(Object.keys(states).sort(), ['contest1', 'contest2', 'move', 'observe', 'yield'])
+  for (const [name, state] of Object.entries(states)) {
+    await page.evaluate(run => { localStorage['hip-radar:run'] = run }, JSON.stringify({ mode: { kind: 'practice' }, saved: { state, elapsed: 0 } }))
+    await page.reload()
+    await page.getByRole('button', { name: /이어하기/ }).click()
+    assert.equal(await phase(page), name.replace(/\d/, ''))
+    assert.deepEqual(await badButtons(page), [], name)
+  }
+  return page
+}
+tests['3D 객차가 그려진다'] = async () => {
   const page = await browser3d.newPage({ viewport: { width: 320, height: 568 } })
   page.errors = []
   page.on('pageerror', e => page.errors.push(e.message))
@@ -191,11 +254,22 @@ tests['3D 객차가 그려지고, 작은 화면에서도 버튼이 44px 이상�
   await page.getByRole('button', { name: '연습 모드' }).click()
   await page.getByRole('button', { name: '출발!' }).click()
   await page.locator('.car:not(.flat) canvas').waitFor()
-  const bad = await page.evaluate(() => [...document.querySelectorAll('button')].flatMap(b => {
-    const r = b.getBoundingClientRect()
-    return r.width < 43.9 || r.height < 43.9 || r.left < -.5 || r.right > innerWidth + .5 || r.bottom > innerHeight + .5 ? [b.textContent || b.ariaLabel] : []
-  }))
-  assert.deepEqual(bad, [])
+  assert.deepEqual(await badButtons(page), [])
+  return page
+}
+tests['인터넷이 끊겨도 새로고침하고 시작할 수 있다'] = async () => {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  page.errors = []
+  page.on('pageerror', e => page.errors.push(e.message))
+  await page.goto(base)
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await context.setOffline(true)
+  await page.reload()
+  await page.getByRole('button', { name: '연습 모드' }).click()
+  await page.getByRole('button', { name: '출발!' }).click()
+  assert.equal(await phase(page), 'observe')
+  assert.ok(await page.evaluate(() => document.fonts.check('16px Jua', '엉덩이')))
   return page
 }
 

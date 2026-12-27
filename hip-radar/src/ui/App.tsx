@@ -1,7 +1,9 @@
+import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import line2 from '../../stages/line2_morning.json'
 import { createRun } from '../game/create.ts'
 import { scoreOf } from '../game/score.ts'
+import { createTutorial } from '../game/tutorial.ts'
 import type { Stage, State } from '../game/types.ts'
 import { Game } from './Game.tsx'
 import { Home } from './Home.tsx'
@@ -16,6 +18,7 @@ const store: Store = { getItem: k => localStorage.getItem(k), setItem: (k, v) =>
 
 export type Kind = Mode['kind']
 type Screen =
+  | { at: 'tutorial' | 'learned' }
   | { at: 'home' | 'records' | 'settings' }
   | { at: 'ready'; kind: Kind }
   | { at: 'game'; mode: Mode; initial: Saved }
@@ -25,6 +28,7 @@ export function App() {
   const [data, setData] = useState(() => load(store))
   const [saved, setSaved] = useState(() => save(store, data))
   const [screen, setScreen] = useState<Screen>({ at: 'home' })
+  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW()
   // 화면이 꺼지기 직전에도 저장되도록 다시 그리기를 기다리지 않는다
   const latest = useRef(data)
   const update = useCallback((next: Data) => {
@@ -46,21 +50,41 @@ export function App() {
 
   const mode = screen.at === 'game' ? screen.mode : null
   const saveRun = useCallback((run: Saved) => { if (mode) update({ ...latest.current, run: { mode, saved: run } }) }, [mode, update])
+  const [tutorial] = useState(() => ({ state: createTutorial(stage), elapsed: 0 }))
+  const noSave = useCallback(() => {}, [])
+  const { haptic } = data.settings
   const home = () => setScreen({ at: 'home' })
 
   switch (screen.at) {
     case 'home': return <Home data={data} saved={saved} today={kstDate(new Date())}
+      onUpdate={needRefresh ? () => updateServiceWorker(true) : null}
       onResume={() => data.run && setScreen({ at: 'game', mode: data.run.mode, initial: data.run.saved })}
       onReady={kind => setScreen({ at: 'ready', kind })} onOpen={at => setScreen({ at })} />
     case 'ready': return <Ready kind={screen.kind} played={kstDate(new Date()) in data.daily} losing={data.run !== null}
       onStart={backpack => start(screen.kind, backpack)} onBack={home} />
-    case 'game': return <Game key={screen.initial.state.seed} initial={screen.initial} timed onSave={saveRun} onLeave={home}
+    case 'game': return <Game key={screen.initial.state.seed} initial={screen.initial} haptic={haptic} onSave={saveRun} onLeave={home}
       onOver={state => {
         update(finish(latest.current, screen.mode, scoreOf(state)))
         // 오늘의 출근길을 다시 하면 같은 판을 연습으로 한다
         const kind = state.seed.startsWith('daily-') ? 'daily' : 'practice'
         setScreen({ at: 'result', mode: screen.mode, state, again: () => start(kind, state.player.backpackFront) })
       }} />
+    case 'tutorial': return <Game initial={tutorial} tutorial haptic={haptic} onSave={noSave} onLeave={home} onOver={() => {
+      update({ ...latest.current, settings: { ...latest.current.settings, tutorialDone: true } })
+      setScreen({ at: 'learned' })
+    }} />
+    case 'learned': return (
+      <main className="page">
+        <h1>참 잘했어요!</h1>
+        <p>이제 진짜 출근길이에요</p>
+        <ul className="card rules">
+          <li>실제 판에서는 <b>8초</b> 안에 살펴봐야 해요.</li>
+          <li>졸다 깬 척, 짐 정리하는 척 <b>속이는 사람</b>이 있어요.</li>
+          <li>급정거하면 <b>손잡이 잡기</b>를 바로 누르세요.</li>
+        </ul>
+        <div className="menu"><button className="big" onClick={() => setScreen({ at: 'ready', kind: 'daily' })}>오늘의 출근길</button><button className="wide" onClick={home}>처음으로</button></div>
+      </main>
+    )
     case 'result': return <Result state={screen.state} best={data.best} onAgain={screen.again} onHome={home}
       title={screen.mode.kind === 'daily' ? `오늘의 출근길 ${screen.mode.date.slice(5).replace('-', '/')}` : '연습 모드'} />
     case 'records': return <Records data={data} onBack={home} />

@@ -124,5 +124,13 @@ button small { display: block; font-size: .8rem; }
 .rest i { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 2.5px solid var(--ink); border-radius: 9px; background: var(--paper); }
 .rest i::before { content: ''; position: absolute; inset: 5px 6px; border: solid var(--ink); border-width: 0 4px; }
 
+/* 튜토리얼에서 누를 곳 */
+.seat[data-hint=true]::after, [data-tip=scan] .pad .scan, [data-tip=claim] .claiming, [data-tip=move] .leave:enabled, [data-tip=move] .mv.right:enabled, [data-tip=wait] .leave:enabled { animation: here .6s infinite alternate; outline: 5px solid #1b62c4; outline-offset: 2px; }
+.seat[data-hint=true]::after { content: ''; position: absolute; inset: 2px; border-radius: 14px; }
+@keyframes here { to { outline-offset: 7px; } }
+
+.turn { display: none; }
+@media (orientation: landscape) and (max-height: 500px) { .turn { position: fixed; z-index: 9; inset: 0; display: grid; place-items: center; background: var(--paper); font-size: 1.6rem; } }
+
 /* 남은 시간 막대는 정보라서 움직임 줄이기에서도 남긴다 */
 @media (prefers-reduced-motion: reduce) { *:not(.timer), *::before, *::after { animation: none !important; transition: none !important; } }

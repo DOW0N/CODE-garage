@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+/** 휴대폰을 옆으로 돌린 상태. app.css의 .turn과 같은 조건이다. */
+const sideways = matchMedia('(orientation: landscape) and (max-height: 500px)')
+
+/** 화면이 켜져 있고 세로일 때만 참 */
 export function useVisible(): boolean {
-  const [visible, setVisible] = useState(document.visibilityState !== 'hidden')
+  const now = () => document.visibilityState !== 'hidden' && !sideways.matches
+  const [visible, setVisible] = useState(now)
   useEffect(() => {
-    const update = () => setVisible(document.visibilityState !== 'hidden')
+    const update = () => setVisible(now())
     document.addEventListener('visibilitychange', update)
-    return () => document.removeEventListener('visibilitychange', update)
+    sideways.addEventListener('change', update)
+    return () => { document.removeEventListener('visibilitychange', update); sideways.removeEventListener('change', update) }
   }, [])
   return visible
 }

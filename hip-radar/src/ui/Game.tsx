@@ -4,17 +4,19 @@ import { step } from '../game/step.ts'
 import { phaseSeconds, stopAtSecond } from '../game/timing.ts'
 import type { Config } from '../game/config.ts'
 import type { Action, Row, State } from '../game/types.ts'
+import { TARGET_SEAT, tipFor, tipText, tutorialAllows } from '../game/tutorial.ts'
 import { scanText } from '../game/words.ts'
 import { Car, ROWS } from './Car.tsx'
 import { Hud } from './Hud.tsx'
+import { buzz } from './haptic.ts'
 import type { Saved } from './storage.ts'
 import { useClock, useVisible } from './useClock.ts'
 
-type Props = { initial: Saved; timed: boolean; onSave: (s: Saved) => void; onOver: (s: State) => void; onLeave: () => void }
+type Props = { initial: Saved; tutorial?: boolean; haptic: boolean; onSave: (s: Saved) => void; onOver: (s: State) => void; onLeave: () => void }
 
 const ARRIVAL_SEC = 1.2
 
-export function Game({ initial, timed, onSave, onOver, onLeave }: Props) {
+export function Game({ initial, tutorial = false, haptic, onSave, onOver, onLeave }: Props) {
   const [state, setState] = useState(initial.state)
   const [selected, setSelected] = useState<number | null>(null)
   const [arriving, setArriving] = useState(initial.state.phase === 'over')
@@ -30,7 +32,10 @@ export function Game({ initial, timed, onSave, onOver, onLeave }: Props) {
   const phaseKey = `${state.station}:${state.phase}`
   const visible = useVisible()
   const ticking = visible && !arriving && state.phase !== 'over'
-  const running = ticking && (timed || player.seat !== null)
+  const tip = tutorial ? tipFor(state, selected) : null
+  // 튜토리얼은 앉을 때까지 시간이 멈춰 있다. 가만히 기다려야 하는 단계만 흐른다
+  const timed = tip === null || tip === 'done' || tip === 'wait' && state.phase === 'move'
+  const running = ticking && timed
   const from = state === initial.state ? initial.elapsed : 0
   const seconds = phaseSeconds(state)
   const stopAt = stopAtSecond(state)
@@ -38,6 +43,7 @@ export function Game({ initial, timed, onSave, onOver, onLeave }: Props) {
 
   function act(a: Action): void {
     const before = latest.current
+    if (tutorial && !tutorialAllows(before, selected, a)) return
     const next = step(before, a)
     if (next === before) return
     latest.current = next
@@ -53,6 +59,8 @@ export function Game({ initial, timed, onSave, onOver, onLeave }: Props) {
       const lost = before.player.stamina - next.player.stamina
       setMessage(lost > 0 ? `손잡이를 놓쳤어요. 체력 -${lost}` : '손잡이를 잘 잡았어요!')
     }
+    if (a.type === 'sit' && next.player.seat !== null) buzz('sit', haptic)
+    if (arrived && next.player.pushed) buzz('push', haptic)
     if (a.type === 'sit') setMessage(next.player.seat === null ? '이번 자리는 놓쳤어요' : '앉았어요! 야호!')
     if (a.type === 'yield' && a.accept) setMessage(`자리를 양보했어요. 매너 +${next.config.manner.yield}`)
     onSave({ state: next, elapsed: 0 })
@@ -86,6 +94,11 @@ export function Game({ initial, timed, onSave, onOver, onLeave }: Props) {
     setStopShown(true)
   }
 
+  const strong = !arriving && state.phase === 'observe' && player.seat === null
+    && view.seats.some(s => s.signal === 3 && s.kind !== 'priority' && Math.abs(s.slot - player.slot) <= 2)
+  useEffect(() => { if (strong) buzz('strong', haptic) }, [strong, state.station])
+  useEffect(() => { if (stopShown) buzz('stop', haptic) }, [stopShown])
+
   useEffect(() => {
     if (!visible) onSave({ state: latest.current, elapsed: elapsed() })
   }, [visible, elapsed, onSave])
@@ -94,17 +107,17 @@ export function Game({ initial, timed, onSave, onOver, onLeave }: Props) {
   const passenger = seat && seat.who !== null && seat.who >= 0 ? seat : null
   const observing = state.phase === 'observe'
   return (
-    <main className="game" data-phase={state.phase} data-station={state.station} data-ready={!arriving}>
+    <main className="game" data-phase={state.phase} data-station={state.station} data-ready={!arriving} data-tip={tip}>
       <Hud state={state} />
       <div className="ride">
-        <Car view={view} selected={selected} onSelect={setSelected} moving={!arriving && (observing || state.phase === 'move')} jolt={stopShown} />
+        <Car view={view} selected={selected} hint={tip === 'tap' ? TARGET_SEAT : null} onSelect={setSelected} moving={!arriving && (observing || state.phase === 'move')} jolt={stopShown} />
         <button className="rest" aria-label="쉬기" onClick={() => { onSave({ state: latest.current, elapsed: elapsed() }); onLeave() }}><i aria-hidden="true" /></button>
       </div>
       {arriving && <Arrival state={state} />}
       <section className="talk" aria-live="polite">
-        {seconds < Infinity && !arriving && (timed || player.seat !== null) &&
+        {seconds < Infinity && !arriving && timed &&
           <i key={phaseKey} className="timer" style={{ animationDuration: `${seconds}s`, animationDelay: `-${from}s`, animationPlayState: running ? 'running' : 'paused' }} />}
-        <Talk state={state} view={view} seat={stopShown ? null : passenger} message={stopShown ? '끼이익! 급정거!' : message} />
+        {tip ? <TipTalk text={tipText(tip, state)} /> : <Talk state={state} view={view} seat={stopShown ? null : passenger} message={stopShown ? '끼이익! 급정거!' : message} />}
       </section>
       <section className="pad" key={phaseKey} inert={arriving} data-phase={state.phase}>
         {state.phase === 'yield' ? <YieldButtons view={view} manner={state.config.manner} act={act} /> : <>
@@ -112,12 +125,12 @@ export function Game({ initial, timed, onSave, onOver, onLeave }: Props) {
             {view.canSitPriority
               ? <button onClick={() => act({ type: 'sitPriority' })}>노약자석에 앉기 (매너 {state.config.manner.priority})</button>
               : <>
-                <button disabled={!observing || !passenger || passenger.scan !== null || player.scansLeft === 0}
+                <button className="scan" disabled={!observing || !passenger || passenger.scan !== null || player.scansLeft === 0}
                   onClick={() => passenger && act({ type: 'scan', who: passenger.who! })}>스캔 {player.scansLeft}</button>
-                <button disabled={!observing || player.seat !== null || !passenger}
+                <button className="claiming" disabled={!observing || player.seat !== null || !passenger}
                   onClick={() => passenger && act({ type: 'claim', who: player.claim === passenger.who ? null : passenger.who })}>
                   {passenger && player.claim === passenger.who ? '찜 풀기' : '찜하기'}</button>
-                <button disabled={!observing || leaving} onClick={leave}>{player.seat === null ? '바로 이동' : '다음 역으로'}</button>
+                <button className="leave" disabled={!observing || leaving} onClick={leave}>{player.seat === null ? '바로 이동' : '다음 역으로'}</button>
               </>}
           </div>
           <MoveButtons view={view} slotCap={state.config.slotCap} act={dir => act({ type: 'move', dir, at: elapsed() })} />
@@ -150,6 +163,8 @@ function Arrival({ state }: { state: State }) {
     </div>
   )
 }
+
+const TipTalk = ({ text }: { text: [string, string] }) => <><p><b>{text[0]}</b></p><p>{text[1]}</p></>
 
 function Talk({ state, view, seat, message }: { state: State; view: PlayerView; seat: PlayerView['seats'][number] | null; message: string }) {
   if (state.phase === 'yield') return <p><b>{view.visitor === 'elder' ? '어르신' : '임산부 승객'}</b>이 앞에 섰어요. 자리를 양보할까요?</p>

@@ -13,10 +13,10 @@ function seatLabel(s: SeatView, view: PlayerView) {
   return `${name}, ${SIGNAL_NAMES[s.signal]}, ${s.cues.join(', ')}${view.player.claim === s.who ? ', 찜함' : ''}`
 }
 
-type Props = { view: PlayerView; selected: number | null; onSelect: (seat: number) => void; moving: boolean; jolt: boolean }
+type Props = { view: PlayerView; selected: number | null; hint: number | null; onSelect: (seat: number) => void; moving: boolean; jolt: boolean }
 
 /** 3D 객차 위에 투명한 좌석 버튼과 말풍선을 겹친다. */
-export function Car({ view, selected, onSelect, moving, jolt }: Props) {
+export function Car({ view, selected, hint, onSelect, moving, jolt }: Props) {
   const el = useRef<HTMLElement>(null)
   const stage = useRef<ReturnType<typeof carStage>>(null)
   const [size, setSize] = useState([0, 0])
@@ -43,7 +43,7 @@ export function Car({ view, selected, onSelect, moving, jolt }: Props) {
             const { headX, ...box } = at.seat(row, s.slot)
             const mine = player.seat === s.seat, open = view.contest.some(c => c.row === row) && s.slot === player.slot
             return (
-              <button key={s.seat} className="seat" style={box} data-mine={mine} data-signal={s.signal}
+              <button key={s.seat} className="seat" style={box} data-mine={mine} data-hint={hint === s.seat} data-signal={s.signal}
                 aria-label={seatLabel(s, view)} aria-pressed={selected === s.seat} onClick={() => onSelect(s.seat)}>
                 {selected === s.seat && <i className="ring" style={{ left: headX }} />}
                 {s.signal > 0 && <span className={`pop s${s.signal}`} style={{ left: headX }}>
