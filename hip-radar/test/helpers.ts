@@ -1,5 +1,6 @@
 // 시험용 값, 실제 데이터 아님
-import type { PassengerType, Stage } from '../src/game/types.ts'
+import { createRun, PLAYER } from '../src/game/create.ts'
+import type { PassengerType, Stage, State } from '../src/game/types.ts'
 
 const rows: [string, string | null, PassengerType][] = [
   ['신도림', '1호선', 'office'], ['대림', '7호선', 'transfer'], ['구로디지털단지', null, 'it'], ['신대방', null, 'office'],
@@ -11,4 +12,36 @@ const rows: [string, string | null, PassengerType][] = [
 export const testStage: Stage = {
   id: 'test', line: '2호선', direction: '외선순환', source: '시험용', period: '시험용',
   stations: rows.map(([name, transfer, mainType]) => ({ name, transfer, mainType, board: 1, alight: 1 })),
+}
+
+/** 깊게 얼려서, 상태를 직접 고치는 코드가 있으면 오류가 나게 한다. */
+export function freeze<T>(x: T): T {
+  if (x && typeof x === 'object' && !Object.isFrozen(x)) { Object.freeze(x); Object.values(x).forEach(freeze) }
+  return x
+}
+
+/** 이벤트와 새 승객이 없고, 아무도 도중에 내리지 않는 조용한 판. */
+export function quietRun(seed = 'q'): State {
+  const s = createRun(seed, testStage)
+  s.events = s.events.map(() => ({ stop: null, delay: false, notice: false, visitor: null }))
+  s.boarders = s.boarders.map(() => [])
+  for (const p of s.passengers) Object.assign(p, { alight: 13, trap: null, scanStations: [13] })
+  return s
+}
+
+/** 플레이어만 옮긴다. 자리가 없으면 그 칸의 일반 승객과 바꾼다. */
+export function putPlayer(s: State, slot: number): State {
+  s.slots[s.player.slot] = s.slots[s.player.slot].filter(id => id !== PLAYER)
+  if (s.slots[slot].length >= 2) s.slots[s.player.slot].push(s.slots[slot].pop()!)
+  s.slots[slot].push(PLAYER)
+  s.player.slot = slot
+  return s
+}
+
+export function seatPlayer(s: State, seat: number): State {
+  s.slots[s.player.slot] = s.slots[s.player.slot].filter(id => id !== PLAYER)
+  s.seats[seat].who = PLAYER
+  s.player.seat = seat
+  s.player.firstSeat = { station: s.station, priority: s.seats[seat].kind === 'priority' }
+  return s
 }
