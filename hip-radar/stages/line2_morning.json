@@ -1,0 +1,100 @@
+{
+  "id": "line2_morning",
+  "line": "2호선",
+  "direction": "외선순환",
+  "source": "서울 열린데이터광장 OA-12921 서울교통공사 역별 일별 시간대별 승하차 인원 (평일 07~09시). 환승역 보정은 게임용 값",
+  "period": "2025.01~2025.12",
+  "stations": [
+    {
+      "name": "신도림",
+      "transfer": "1호선",
+      "mainType": "office",
+      "board": 0.11295873826204947,
+      "alight": 0.07573946612551712
+    },
+    {
+      "name": "대림",
+      "transfer": "7호선",
+      "mainType": "transfer",
+      "board": 0.05981652336753098,
+      "alight": 0.037660407909407605
+    },
+    {
+      "name": "구로디지털단지",
+      "transfer": null,
+      "mainType": "it",
+      "board": 0.12329871103705743,
+      "alight": 0.16255471364859767
+    },
+    {
+      "name": "신대방",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.08290879571299738,
+      "alight": 0.01877062716054817
+    },
+    {
+      "name": "신림",
+      "transfer": "신림선",
+      "mainType": "transfer",
+      "board": 0.17136475929895398,
+      "alight": 0.034937378433219486
+    },
+    {
+      "name": "봉천",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.08007274747858087,
+      "alight": 0.020310753696725848
+    },
+    {
+      "name": "서울대입구",
+      "transfer": null,
+      "mainType": "student",
+      "board": 0.11614550961319556,
+      "alight": 0.04881341145735748
+    },
+    {
+      "name": "낙성대",
+      "transfer": null,
+      "mainType": "student",
+      "board": 0.08064908896191383,
+      "alight": 0.030381888199212656
+    },
+    {
+      "name": "사당",
+      "transfer": "4호선",
+      "mainType": "transfer",
+      "board": 0.07241539258406099,
+      "alight": 0.0637099816839305
+    },
+    {
+      "name": "방배",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.02027546015542301,
+      "alight": 0.05350527373212661
+    },
+    {
+      "name": "서초",
+      "transfer": null,
+      "mainType": "office",
+      "board": 0.017451073332522084,
+      "alight": 0.08768371211240814
+    },
+    {
+      "name": "교대",
+      "transfer": "3호선",
+      "mainType": "transfer",
+      "board": 0.023347836934994922,
+      "alight": 0.11359145896453825
+    },
+    {
+      "name": "강남",
+      "transfer": "신분당선",
+      "mainType": "office",
+      "board": 0.039295363260719494,
+      "alight": 0.2523409268764105
+    }
+  ]
+}

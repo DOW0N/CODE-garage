@@ -1,0 +1,55 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { buildStage } from '../tools/build-stage.ts'
+import { testStage } from './helpers.ts'
+import type { Stage } from '../src/game/types.ts'
+
+const header = '연번,수송일자,호선,역번호,역명,승하차구분,06시이전,06-07시간대,07-08시간대,08-09시간대,09-10시간대'.split(',')
+// CSV에 실제로 나오는 괄호 표기를 섞었다
+const names = ['신도림', '대림(구로구청)', '구로디지털단지', '신대방', '신림', '봉천', '서울대입구(관악구청)', '낙성대(강감찬)',
+  '사당', '방배', '서초', '교대(법원.검찰청)', '강남']
+const row = (date: string, line: string, name: string, kind: string, h7: number, h8: number) =>
+  ['1', date, line, '0', name, kind, '999', '999', String(h7), String(h8), '999']
+const day = (date: string) => names.flatMap(n => [row(date, '2호선', n, '승차', 1, 2), row(date, '2호선', n, '하차', 1, 1)])
+
+test('평일 07~09시만 합산한다', () => {
+  const stage = buildStage([header, ...day('2025-03-04'),
+    row('2025-03-04', '2호선', '신도림', '승차', 10, 3), // 신도림 3 → 16
+    row('2025-03-08', '2호선', '신도림', '승차', 500, 500), // 토요일
+  ], '2025')
+  assert.equal(stage.stations[0].board, 16 / (16 + 12 * 3))
+  assert.equal(stage.stations[0].alight, 1 / 13)
+  assert.equal(stage.period, '2025')
+})
+test('다른 호선의 같은 역은 뺀다', () => {
+  const rows = [header, ...day('2025-03-04')]
+  const other = row('2025-03-04', '1호선', '신도림', '승차', 500, 500)
+  assert.deepEqual(buildStage([...rows, other], '2025'), buildStage(rows, '2025'))
+})
+test('빠진 역은 이름을 알려 준다', () => {
+  const rows = day('2025-03-04').filter(r => r[4] !== '방배')
+  assert.throws(() => buildStage([header, ...rows], '2025'), /방배/)
+})
+
+const stage: Stage = JSON.parse(readFileSync(new URL('../stages/line2_morning.json', import.meta.url), 'utf8'))
+test('무대 파일은 설계의 역 순서와 환승을 따른다', () => {
+  const shape = (s: Stage) => s.stations.map(({ name, transfer, mainType }) => ({ name, transfer, mainType }))
+  assert.deepEqual(shape(stage), shape(testStage))
+  assert.equal(stage.direction, '외선순환')
+  assert.ok(stage.source && stage.period)
+})
+test('무대 파일의 비율 합은 1이고 모두 양수', () => {
+  for (const key of ['board', 'alight'] as const) {
+    const xs = stage.stations.map(s => s[key])
+    assert.ok(xs.every(x => x > 0))
+    assert.ok(Math.abs(xs.reduce((a, b) => a + b) - 1) < 0.001)
+  }
+})
+test('무대에 나오는 노선은 모두 색이 있다', () => {
+  const lines: { name: string; color: string }[] = Object.values(
+    JSON.parse(readFileSync(new URL('../lines.json', import.meta.url), 'utf8')))
+  for (const name of [stage.line, ...stage.stations.flatMap(s => s.transfer ?? [])]) {
+    assert.match(lines.find(l => l.name === name)?.color ?? '없음', /^#[0-9A-F]{6}$/, name)
+  }
+})
