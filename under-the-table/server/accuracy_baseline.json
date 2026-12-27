@@ -43,24 +43,24 @@
       "unresolved": 4
     },
     "case_002": {
-      "match": 24,
-      "mismatch": 1,
-      "unresolved": 4
+      "match": 28,
+      "mismatch": 0,
+      "unresolved": 1
     },
     "case_003": {
-      "match": 28,
-      "mismatch": 2,
+      "match": 29,
+      "mismatch": 1,
       "unresolved": 1
     },
     "case_004": {
       "match": 27,
-      "mismatch": 2,
-      "unresolved": 2
+      "mismatch": 3,
+      "unresolved": 1
     },
     "case_005": {
-      "match": 33,
-      "mismatch": 1,
-      "unresolved": 3
+      "match": 34,
+      "mismatch": 2,
+      "unresolved": 1
     }
   }
 }
