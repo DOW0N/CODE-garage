@@ -1,0 +1,212 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { playerView, type PlayerView } from '../game/radar.ts'
+import { step } from '../game/step.ts'
+import { phaseSeconds, stopAtSecond } from '../game/timing.ts'
+import type { Config } from '../game/config.ts'
+import type { Action, Row, State } from '../game/types.ts'
+import { scanText } from '../game/words.ts'
+import { Car, ROWS } from './Car.tsx'
+import { Hud } from './Hud.tsx'
+import { useClock, useVisible } from './useClock.ts'
+
+export type Saved = { state: State; elapsed: number }
+type Props = { initial: Saved; timed: boolean; onSave: (s: Saved) => void; onOver: (s: State) => void }
+
+const ARRIVAL_SEC = 1.2
+
+export function Game({ initial, timed, onSave, onOver }: Props) {
+  const [state, setState] = useState(initial.state)
+  const [selected, setSelected] = useState<number | null>(null)
+  const [arriving, setArriving] = useState(initial.state.phase === 'over')
+  const [stopShown, setStopShown] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const [taken, setTaken] = useState(false)
+  const [message, setMessage] = useState('')
+  // 화면을 다시 그리기 전에 두 번 눌려도 최신 상태로 판정한다
+  const latest = useRef(initial.state)
+
+  const view = playerView(state)
+  const { player } = view
+  const phaseKey = `${state.station}:${state.phase}`
+  const visible = useVisible()
+  const ticking = visible && !arriving && state.phase !== 'over'
+  const running = ticking && (timed || player.seat !== null)
+  const from = state === initial.state ? initial.elapsed : 0
+  const seconds = phaseSeconds(state)
+  const stopAt = stopAtSecond(state)
+  const takenAt = view.contest.find(c => c.takenAt !== null)?.takenAt ?? Infinity
+
+  function act(a: Action): void {
+    const before = latest.current
+    const next = step(before, a)
+    if (next === before) return
+    latest.current = next
+    setState(next)
+    const arrived = next.station !== before.station
+    if (arrived || next.phase === 'over') setArriving(true)
+    if (arrived || next.phase !== before.phase) {
+      setStopShown(false); setLeaving(false); setTaken(false); setMessage('')
+      if (arrived) setSelected(null)
+    }
+    if (a.type === 'grab') {
+      setStopShown(false)
+      const lost = before.player.stamina - next.player.stamina
+      setMessage(lost > 0 ? `손잡이를 놓쳤어요. 체력 -${lost}` : '손잡이를 잘 잡았어요!')
+    }
+    if (a.type === 'sit') setMessage(next.player.seat === null ? '이번 자리는 놓쳤어요' : '앉았어요! 야호!')
+    if (a.type === 'yield' && a.accept) setMessage(`자리를 양보했어요. 매너 +${next.config.manner.yield}`)
+    onSave({ state: next, elapsed: 0 })
+  }
+  const endObserve = () => act({ type: 'endObserve', station: latest.current.station })
+
+  const elapsed = useClock(phaseKey, seconds, {
+    running, from,
+    onEnd: () => {
+      if (state.phase === 'observe') endObserve()
+      else if (state.phase === 'move') act({ type: 'move', dir: 0, at: seconds })
+      else if (state.phase === 'contest') act({ type: 'sit', presses: [] })
+    },
+  })
+  useClock(`${phaseKey}:arrive`, ARRIVAL_SEC, {
+    running: visible && arriving,
+    onEnd: () => state.phase === 'over' ? onOver(state) : setArriving(false),
+  })
+  useClock(`${phaseKey}:stop`, stopAt ?? Infinity, { running, from, onEnd: () => setStopShown(true) })
+  const grabTime = useClock(`${phaseKey}:grab`, state.config.grabSec, { running: ticking && stopShown, onEnd: () => grab(null) })
+  useClock(`${phaseKey}:taken`, takenAt, { running, from, onEnd: () => setTaken(true) })
+
+  function grab(reaction: number | null) {
+    act({ type: 'grab', reaction })
+    if (leaving) endObserve()
+  }
+  /** 아직 뜨지 않은 급정거가 있으면 먼저 겪고 넘어간다. */
+  function leave() {
+    if (stopAt === null) return endObserve()
+    setLeaving(true)
+    setStopShown(true)
+  }
+
+  useEffect(() => {
+    if (!visible) onSave({ state: latest.current, elapsed: elapsed() })
+  }, [visible, elapsed, onSave])
+
+  const seat = selected === null ? null : view.seats[selected]
+  const passenger = seat && seat.who !== null && seat.who >= 0 ? seat : null
+  const observing = state.phase === 'observe'
+  return (
+    <main className="game" data-phase={state.phase} data-station={state.station} data-ready={!arriving}>
+      <Hud state={state} />
+      <Car view={view} selected={selected} onSelect={setSelected} moving={!arriving && (observing || state.phase === 'move')} jolt={stopShown} />
+      {arriving && <Arrival state={state} />}
+      <section className="talk" aria-live="polite">
+        {seconds < Infinity && !arriving && (timed || player.seat !== null) &&
+          <i key={phaseKey} className="timer" style={{ animationDuration: `${seconds}s`, animationDelay: `-${from}s`, animationPlayState: running ? 'running' : 'paused' }} />}
+        <Talk state={state} view={view} seat={stopShown ? null : passenger} message={stopShown ? '끼이익! 급정거!' : message} />
+      </section>
+      <section className="pad" key={phaseKey} inert={arriving} data-phase={state.phase}>
+        {state.phase === 'yield' ? <YieldButtons view={view} manner={state.config.manner} act={act} /> : <>
+          <div className="acts">
+            {view.canSitPriority
+              ? <button onClick={() => act({ type: 'sitPriority' })}>노약자석에 앉기 (매너 {state.config.manner.priority})</button>
+              : <>
+                <button disabled={!observing || !passenger || passenger.scan !== null || player.scansLeft === 0}
+                  onClick={() => passenger && act({ type: 'scan', who: passenger.who! })}>스캔 {player.scansLeft}</button>
+                <button disabled={!observing || player.seat !== null || !passenger}
+                  onClick={() => passenger && act({ type: 'claim', who: player.claim === passenger.who ? null : passenger.who })}>
+                  {passenger && player.claim === passenger.who ? '찜 풀기' : '찜하기'}</button>
+                <button disabled={!observing || leaving} onClick={leave}>{player.seat === null ? '바로 이동' : '다음 역으로'}</button>
+              </>}
+          </div>
+          <MoveButtons view={view} slotCap={state.config.slotCap} act={dir => act({ type: 'move', dir, at: elapsed() })} />
+          <SitButtons view={view} taken={taken} manner={state.config.manner} act={row => {
+            const at = elapsed(), target = view.contest.find(c => c.row === row)!
+            if (target.takenAt === null || at <= target.takenAt) act({ type: 'sit', presses: [{ row, at }] })
+          }} />
+        </>}
+        {stopShown && <Quick className="grab" onPress={() => grab(grabTime())}>손잡이 잡기!</Quick>}
+      </section>
+    </main>
+  )
+}
+
+/** 누르는 순간 반응하는 버튼. 키보드 입력은 click으로 들어온다. */
+function Quick({ onPress, className, disabled, children }: { onPress: () => void; className: string; disabled?: boolean; children: ReactNode }) {
+  return <button className={className} disabled={disabled} onPointerDown={onPress} onClick={e => { if (e.detail === 0) onPress() }}>{children}</button>
+}
+
+function Arrival({ state }: { state: State }) {
+  const { name, transfer } = state.stage.stations[state.station]
+  if (state.ending === 'exhausted') return <div className="arrival" role="status"><strong>털썩…</strong><p>체력이 다했어요</p></div>
+  const off = state.history.filter(h => h.station === state.station).length
+  return (
+    <div className="arrival" role="status">
+      <strong>{name}</strong>
+      {transfer && <p>{transfer} 환승역</p>}
+      <p>{off ? `좌석에서 ${off}명이 내렸어요` : '좌석에서 내린 사람이 없어요'}</p>
+      {state.player.pushed && <p className="pushed">으악, 밀렸다!</p>}
+    </div>
+  )
+}
+
+function Talk({ state, view, seat, message }: { state: State; view: PlayerView; seat: PlayerView['seats'][number] | null; message: string }) {
+  if (state.phase === 'yield') return <p><b>{view.visitor === 'elder' ? '어르신' : '임산부 승객'}</b>이 앞에 섰어요. 자리를 양보할까요?</p>
+  if (state.phase === 'contest') return <><p><b>자리가 났어요!</b></p><p className="loud">앉기를 빨리 누르세요!</p></>
+  if (state.phase === 'move') return <><p><b>곧 정차합니다</b></p><p>{view.crowd === 3 ? '매우 혼잡해서 움직일 수 없어요' : '옆으로 한 칸 옮길 수 있어요'}</p></>
+  const station = state.stage.stations[view.arriving]
+  const news = view.event.delay ? `열차가 잠시 멈췄어요. 관찰 시간 +${state.config.delaySec}초`
+    : view.event.notice && station ? `안내 방송: 다음 역은 ${station.name}역입니다` : ''
+  if (seat) {
+    return <>
+      <p><b>{ROWS[seat.row]} {seat.slot}번</b> {seat.cues.join(', ')}</p>
+      <p className={seat.signal === 3 ? 'loud' : ''}>{seat.doing}</p>
+      {seat.scan && <p className="scan">{scanText(seat.scan, state.stage)}</p>}
+    </>
+  }
+  return <>
+    <p><b>{message || (view.player.seat === null ? '누가 곧 일어날까요?' : '앉아서 가는 중이에요')}</b></p>
+    <p>{news || (view.player.seat === null ? '승객을 눌러 단서를 살펴보세요' : '편하다…')}</p>
+  </>
+}
+
+function MoveButtons({ view, slotCap, act }: { view: PlayerView; slotCap: number; act: (dir: -1 | 1) => void }) {
+  return <>{([-1, 1] as const).map(dir => {
+    const count = view.slotCounts[view.player.slot + dir]
+    const edge = view.player.slot + dir < 1 || count === undefined
+    const full = !edge && count >= slotCap
+    return (
+      <button key={dir} className={dir < 0 ? 'mv left' : 'mv right'} disabled={view.phase !== 'move' || edge || full || view.crowd === 3}
+        onClick={() => act(dir)} aria-label={dir < 0 ? '왼쪽으로 이동' : '오른쪽으로 이동'}>
+        <span aria-hidden="true">{dir < 0 ? '◀' : '▶'}</span>
+        {view.player.seat === null && (edge ? <small>끝 칸</small> : full ? <small>꽉 참</small> : null)}
+      </button>
+    )
+  })}</>
+}
+
+function SitButtons({ view, taken, manner, act }: { view: PlayerView; taken: boolean; manner: Config['manner']; act: (row: Row) => void }) {
+  return (
+    <div className="sits">
+      {!view.contest.length && <button className="sit" disabled>{view.player.seat === null ? '앉기!' : '앉아 있어요'}</button>}
+      {view.contest.map(c => {
+        const lost = taken && c.takenAt !== null
+        const care = view.seats.some(s => s.slot === view.player.slot && s.row === c.row && s.kind === 'pregnant')
+        return (
+          <Quick key={c.row} className="sit" disabled={lost} onPress={() => act(c.row)}>
+            {lost ? '한발 늦었어요' : `${view.contest.length > 1 ? `${ROWS[c.row]} ` : ''}앉기!`}
+            {care && !lost && <small>임산부 배려석 (매너 {manner.pregnant})</small>}
+          </Quick>
+        )
+      })}
+    </div>
+  )
+}
+
+function YieldButtons({ view, manner, act }: { view: PlayerView; manner: Config['manner']; act: (a: Action) => void }) {
+  const care = view.visitor === 'pregnant' && view.seats[view.player.seat!].kind === 'pregnant'
+  return (
+    <div className="yield">
+      <button onClick={() => act({ type: 'yield', accept: true })}>양보하기<small>매너 +{manner.yield}</small></button>
+      <button onClick={() => act({ type: 'yield', accept: false })}>계속 앉아 있기{care && <small>매너 {manner.pregnantRefuse}</small>}</button>
+    </div>
+  )
+}

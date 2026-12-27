@@ -6,7 +6,7 @@
 
 **Architecture:** 화면은 `playerView`만 읽고 `step`만 호출한다. 시간이 걸린 규칙(신호 시점, 제한 시간, 해설, 튜토리얼, 저장 형식)은 React 밖의 순수 함수로 두어 Node로 테스트하고, React는 그리기와 시계만 맡는다.
 
-**Tech Stack:** React 19, Vite 8, TypeScript 7, 일반 CSS 파일 하나, vite-plugin-pwa 2. 상태 관리·UI·애니메이션 라이브러리는 쓰지 않는다.
+**Tech Stack:** React 19, Vite 8, three.js 0.188, TypeScript 7, 일반 CSS 파일 하나, vite-plugin-pwa 2. 상태 관리·UI·애니메이션 라이브러리는 쓰지 않는다.
 
 **Spec:** `docs/superpowers/specs/2026-12-27-hip-radar-design.md` (13~14장), 이전 계획 `docs/superpowers/plans/2026-12-27-hip-radar-core.md`
 
@@ -22,6 +22,8 @@
 - 특정 집단을 웃음거리나 방해물로 그리지 않는다. "엉덩이"는 신호와 마스코트에만 쓰고, 신체를 강조해서 그리지 않는다.
 - 애니메이션은 `transform`과 `opacity`만 쓴다. `prefers-reduced-motion`이면 끈다.
 - 규칙이나 밸런스 값은 바꾸지 않는다. 매 Task 끝에 `npm run sim` 결과의 세 통과 기준이 그대로인지 확인한다(넷째 기준은 플레이 테스트로 넘겼다).
+
+> **디자인 변경 (2026-12-27, Task 3):** 객차와 첫 화면을 three.js 3D로 그린다. `Person`, `Signal`, `Mascot`, `RouteBar`는 없애고 `paint.ts`(손그림 텍스처), `figures.ts`(사람, 소지품, 마스코트), `sets.ts`(객차, 언덕), `stage3d.ts`(카메라, 움직임, 정리)로 바꿨다. `Car.tsx`는 3D 위에 좌석 버튼과 말풍선을 겹친다. "애니메이션은 `transform`과 `opacity`만" 규칙은 CSS에만 적용한다.
 
 ## Review Focus
 1. 자리 경쟁이나 급정거 중에 전화가 와서 화면을 벗어남 → 시간이 멈추고 돌아오면 남은 시간부터 이어진다 (Task 3)

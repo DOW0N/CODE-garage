@@ -1,0 +1,37 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+export function useVisible(): boolean {
+  const [visible, setVisible] = useState(document.visibilityState !== 'hidden')
+  useEffect(() => {
+    const update = () => setVisible(document.visibilityState !== 'hidden')
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [])
+  return visible
+}
+
+/** 멈췄다 이어지는 시계. 돌려주는 함수는 지난 시간(초). key가 바뀌면 from부터 다시 센다. */
+export function useClock(key: string, seconds: number, { running, from = 0, onEnd }:
+  { running: boolean; from?: number; onEnd: () => void }): () => number {
+  const clock = useRef({ key: '', passed: 0, since: null as number | null })
+  const end = useRef(onEnd)
+  useEffect(() => { end.current = onEnd })
+  useEffect(() => {
+    const c = clock.current
+    if (c.key !== key) Object.assign(c, { key, passed: from })
+    if (!running) return
+    c.since = performance.now()
+    // setTimeout은 Infinity를 0으로 다룬다
+    const timer = seconds === Infinity ? undefined : setTimeout(() => end.current(), Math.max(0, seconds - c.passed) * 1000)
+    return () => {
+      clearTimeout(timer)
+      c.passed += (performance.now() - c.since!) / 1000
+      c.since = null
+    }
+    // from은 key가 바뀔 때만 읽는다
+  }, [key, seconds, running])
+  return useCallback(() => {
+    const { passed, since } = clock.current
+    return passed + (since === null ? 0 : (performance.now() - since) / 1000)
+  }, [])
+}
