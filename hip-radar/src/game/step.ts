@@ -1,5 +1,6 @@
-import { board } from './boarding.ts'
+import { answerYield, board } from './boarding.ts'
 import { lastStation, PLAYER, SLOTS } from './create.ts'
+import { leaveSlot, shift, sitPlayer } from './place.ts'
 import { crowdLevel, signalOf } from './radar.ts'
 import { roll } from './rng.ts'
 import type { Action, State } from './types.ts'
@@ -27,7 +28,8 @@ function allowed(s: State, a: Action): boolean {
     case 'endObserve': return phase === 'observe'
     case 'move': return phase === 'move'
     case 'sitPriority': return phase === 'move' && player.slot === 1 && emptyPriority(s) >= 0
-    case 'yield': case 'sit': return false
+    case 'yield': return phase === 'yield'
+    case 'sit': return false
   }
 }
 
@@ -63,6 +65,9 @@ function apply(d: State, a: Action): void {
       moveFast(d)
       arrive(d)
       return
+    case 'yield':
+      answerYield(d, a.accept)
+      return
   }
 }
 
@@ -81,29 +86,6 @@ function grab(d: State, reaction: number | null): void {
 function changeStamina(d: State, by: number): void {
   d.player.stamina = Math.max(0, Math.min(d.config.stamina.max, d.player.stamina + by))
   if (d.player.stamina === 0) { d.phase = 'over'; d.ending = 'exhausted' }
-}
-
-/** 옆 칸에 자리가 있으면 옮긴다. */
-export function shift(d: State, who: number, from: number, dir: -1 | 1): boolean {
-  const to = from + dir
-  if (to < 1 || to > SLOTS || d.slots[to].length >= d.config.slotCap) return false
-  d.slots[from] = d.slots[from].filter(id => id !== who)
-  d.slots[to].push(who)
-  if (who === PLAYER) d.player.slot = to
-  return true
-}
-
-export function leaveSlot(d: State): void {
-  d.slots[d.player.slot] = d.slots[d.player.slot].filter(id => id !== PLAYER)
-}
-
-/** 플레이어를 앉히고 첫 착석과 매너를 기록한다. */
-export function sitPlayer(d: State, seat: number): void {
-  const { kind } = d.seats[seat]
-  d.seats[seat].who = PLAYER
-  d.player.seat = seat
-  d.player.firstSeat ??= { station: d.station, priority: kind === 'priority' }
-  if (kind !== 'general') d.player.manner += d.config.manner[kind]
 }
 
 /** 재빠른 출근러는 옆 칸 좌석의 강함 신호를 보고 움직인다. */
