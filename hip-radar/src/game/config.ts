@@ -1,0 +1,14 @@
+/** 밸런스를 조정하는 값은 모두 여기에 둔다. */
+export const CONFIG = {
+  observeSec: 8, seatedObserveSec: 3, delaySec: 5, moveSec: 3, backpackDelaySec: 0.5, sitSec: 1.5, grabSec: 0.8,
+  claimBonusSec: 0.3, scansPerLeg: 2, slotCap: 2, doorCap: 10, doorKeep: 4,
+  startSlot: 4, startStanding: 9, startPriority: 4, prioritySeats: 6, pregnantSeat: { row: 1, slot: 1 },
+  boardersTotal: 40, transferFactor: 1.5, throughRate: 0.25, typeMatch: 0.8, trapRate: 0.15, scanExactRate: 0.5,
+  crowdMax: [5, 10, 15], pushFactor: [0, 0.1, 0.25, 0.4], backpackPush: 0.5,
+  reaction: { fast: 0.6, phone: 1.2, general: 1.8 }, reactionJitter: 0.2,
+  stamina: { start: 100, max: 100, stand: -8, stop: -5, sit: 3 },
+  score: { leg: 10, firstSeat: 3, stamina: 0.2 }, stars: [60, 90],
+  manner: { priority: -20, pregnant: -15, pregnantRefuse: -15, yield: 20 },
+  stopRate: 0.15, delayRate: 0.1, noticeRate: 0.2, visitorRate: 0.1, visitorMax: 2,
+}
+export type Config = typeof CONFIG

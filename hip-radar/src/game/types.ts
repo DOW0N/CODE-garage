@@ -1,0 +1,79 @@
+import type { Config } from './config.ts'
+
+export type PassengerType = 'it' | 'student' | 'transfer' | 'office'
+export type Trap = 'wake' | 'luggage' | 'call'
+export type Role = 'general' | 'fast' | 'phone' | 'elder' | 'pregnant'
+export type Signal = 0 | 1 | 2 | 3
+export type Row = 0 | 1
+
+export type Station = { name: string; transfer: string | null; board: number; alight: number; mainType: PassengerType }
+export type Stage = { id: string; line: string; direction: string; source: string; period: string; stations: Station[] }
+
+export type Passenger = {
+  /** passengers 배열의 인덱스와 같다. */
+  id: number
+  role: Role
+  type: PassengerType
+  origin: number
+  /** 마지막 역 번호 + 1이면 도착역 이후까지 간다. */
+  alight: number
+  cues: string[]
+  trap: Trap | null
+  trapOffset: number
+  scanStations: number[]
+  seatedAt: number | null
+}
+
+/** 노약자석(priority)의 slot은 1이다. */
+export type Seat = { kind: 'general' | 'pregnant' | 'priority'; row: Row; slot: number; who: number | null }
+export type LegEvent = { stop: -1 | 1 | null; delay: boolean; notice: boolean; visitor: number | null }
+export type Phase = 'observe' | 'move' | 'yield' | 'contest' | 'over'
+export type Rival = { who: number; at: number; prefers: Row }
+export type Press = { row: Row; at: number }
+
+export type State = {
+  version: 1
+  seed: string
+  stage: Stage
+  config: Config
+  phase: Phase
+  /** 마지막으로 떠난 역. 곧 도착할 역은 station + 1. */
+  station: number
+  passengers: Passenger[]
+  /** 역별로 탈 승객 id. visitor는 events에 있다. */
+  boarders: number[][]
+  /** 인덱스 = 도착역. */
+  events: LegEvent[]
+  seats: Seat[]
+  /** slots[1]~slots[7]에 서 있는 사람 id. 플레이어는 -1. */
+  slots: number[][]
+  door: number[]
+  player: {
+    slot: number
+    seat: number | null
+    stamina: number
+    backpackFront: boolean
+    scansLeft: number
+    scanned: number[]
+    claim: number | null
+    stopHandled: boolean
+    seatedLegs: number
+    firstSeat: { station: number; priority: boolean } | null
+    manner: number
+    pushed: boolean
+  }
+  visitor: number | null
+  rivals: Rival[]
+  history: { station: number; who: number; seat: number }[]
+  ending: 'arrived' | 'exhausted' | null
+}
+
+export type Action =
+  | { type: 'scan'; who: number }
+  | { type: 'claim'; who: number | null }
+  | { type: 'grab'; reaction: number | null }
+  | { type: 'endObserve' }
+  | { type: 'move'; dir: -1 | 0 | 1; at: number }
+  | { type: 'sitPriority' }
+  | { type: 'yield'; accept: boolean }
+  | { type: 'sit'; presses: Press[] }
