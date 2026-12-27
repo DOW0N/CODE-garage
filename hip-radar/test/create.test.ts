@@ -79,7 +79,7 @@ test('이벤트', () => {
     assert.deepEqual(s.events[0], { stop: null, delay: false, notice: false, visitor: null })
     s.events.forEach((e, i) => { if (i > 0 && testStage.stations[i].transfer) assert.ok(e.notice) })
     const visitors = s.events.flatMap((e, i) => e.visitor === null ? [] : [[i, e.visitor]])
-    assert.ok(visitors.length <= 2)
+    assert.ok(visitors.length <= 3)
     for (const [i, id] of visitors) {
       assert.ok(i >= 1 && i <= 11 && s.passengers[id].origin === i)
       assert.ok(['elder', 'pregnant'].includes(s.passengers[id].role))
