@@ -135,7 +135,7 @@ export function Game({ initial, tutorial = false, haptic, onSave, onOver, onLeav
           <i key={phaseKey} className="timer" style={{ animationDuration: `${seconds}s`, animationDelay: `-${from}s`, animationPlayState: running ? 'running' : 'paused' }} />}
         {tip ? <TipTalk text={tipText(tip, state)} /> : <Talk state={state} view={view} seat={stopShown ? null : passenger} message={stopShown ? '끼이익! 급정거!' : message} />}
       </section>
-      <section className="pad" inert={arriving} data-phase={state.phase}>
+      <section className="pad" inert={arriving} data-phase={state.phase} data-seated={player.seat !== null}>
         {state.phase === 'yield' ? <YieldButtons view={view} manner={state.config.manner} act={act} /> : <>
           <div className="acts">
               <button className="scan" disabled={!observing || !passenger || passenger.scan !== null || player.scansLeft === 0}
@@ -207,7 +207,7 @@ const TipTalk = ({ text }: { text: [string, string] }) => <><p><b>{text[0]}</b><
 function Talk({ state, view, seat, message }: { state: State; view: PlayerView; seat: PlayerView['seats'][number] | null; message: string }) {
   if (state.phase === 'yield') return <p><b>{view.visitor === 'elder' ? '어르신' : '임산부 승객'}</b>이 앞에 섰어요. 자리를 양보할까요?</p>
   if (state.phase === 'contest') return <><p><b>자리가 났어요!</b></p><p className="loud">앉기를 빨리 누르세요!</p></>
-  if (state.phase === 'move') return <><p><b>곧 정차합니다</b></p><p>{view.crowd === 3 ? '매우 혼잡해서 움직일 수 없어요' : '옆으로 한 칸 옮길 수 있어요'}</p></>
+  if (state.phase === 'move') return <><p><b>곧 정차합니다</b></p><p>{view.crowd === 3 ? '매우 혼잡해서 움직일 수 없어요' : '안쪽이나 바깥쪽으로 한 칸 옮길 수 있어요'}</p></>
   const station = state.stage.stations[view.arriving]
   const news = view.event.delay ? `열차가 잠시 멈췄어요. 관찰 시간 +${state.config.delaySec}초`
     : view.event.notice && station ? `안내 방송: 다음 역은 ${station.name}역입니다` : ''
@@ -235,8 +235,8 @@ function MoveButtons({ view, slotCap, late, act }: { view: PlayerView; slotCap: 
     const full = !edge && count >= slotCap
     return (
       <button key={dir} className={dir < 0 ? 'mv left' : 'mv right'} disabled={view.phase !== 'move' || late || edge || full || view.crowd === 3}
-        onClick={() => act(dir)} aria-label={dir < 0 ? '왼쪽으로 이동' : '오른쪽으로 이동'}>
-        <span aria-hidden="true">{dir < 0 ? '◀' : '▶'}</span>
+        onClick={() => act(dir)} aria-label={dir < 0 ? '안쪽으로 이동' : '바깥쪽으로 이동'}>
+        <span aria-hidden="true">{dir < 0 ? '▲' : '▼'}</span>
         {view.player.seat === null && (edge ? <small>끝 칸</small> : full ? <small>꽉 참</small> : late ? <small>늦었어요</small> : null)}
       </button>
     )

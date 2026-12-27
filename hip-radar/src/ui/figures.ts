@@ -71,9 +71,9 @@ export function bake(g: THREE.Object3D, skip: THREE.Object3D[] = []) {
   walk(g); gone.forEach(m => m.removeFromParent())
   for (const [m, list] of by) { const mesh = new THREE.Mesh(mergeGeometries(list), m); mesh.castShadow = m === painted; mesh.receiveShadow = !(m instanceof THREE.MeshBasicMaterial); g.add(mesh) }
 }
-export type Kid = { id: number; mood: Mood; cues: string[]; type?: string; hero?: boolean; standing?: boolean; hold?: boolean; tilt?: number }
+export type Kid = { id: number; mood: Mood; cues: string[]; type?: string; hero?: boolean; standing?: boolean; hold?: boolean; big?: boolean; tilt?: number }
 /** 승객 한 명. 다 쓰면 discard로 버린다. */
-export function person({ id, mood, cues, type = 'suit', hero, standing, hold, tilt = -.36 }: Kid) {
+export function person({ id, mood, cues, type = 'suit', hero, standing, hold, big, tilt = -.36 }: Kid) {
   const g = new THREE.Group(), skin = SKIN[id % SKIN.length], top = hero ? '#ffc93c' : TOP[type]
   const body = new THREE.Group(); g.add(body)
   const seat = standing ? .42 : .62
@@ -91,9 +91,9 @@ export function person({ id, mood, cues, type = 'suit', hero, standing, hold, ti
   if (cues.includes('후드 집업')) { add(body, new THREE.TorusGeometry(.27, .1, 10, 20), '#ffb868', [0, seat + .66, -.02], 1, [1.4, 0, 0]); add(body, box(.03, .4, .03, .01), '#fff6e0', [0, chest - .02, .3], 1, undefined, false) }
   if (cues.includes('대학 점퍼')) { add(body, new THREE.TorusGeometry(.33, .05, 8, 24), '#fff6e0', [0, seat + .1, 0], 1, [1.57, 0, 0], false); add(body, box(.15, .17, .04, .03), '#fff6e0', [.15, chest + .08, .28], 1, [0, .4, 0]) }
   if (cues.includes('목에 건 사원증')) { for (const x of [-1, 1]) add(body, box(.035, .36, .03, .01), '#2d6fb0', [x * .09, chest + .08, .29], 1, [-.1, 0, x * .4], false); add(body, box(.2, .25, .04, .03), '#ffffff', [0, chest - .14, .33]); add(body, dot, '#4f9fd0', [0, chest - .11, .355], [.05, .05, .02], undefined, false) }
-  cues.map(prop).filter(p => p.children.length).forEach((p, i, all) => { p.position.set(all.length > 1 ? (i ? .27 : -.17) : 0, seat + .16, .52); p.rotation.y = i ? -.2 : .15; body.add(p) })
+  cues.map(prop).filter(p => p.children.length).forEach((p, i, all) => { p.position.set(all.length > 1 ? (i ? .27 : -.17) : 0, seat + .16, .52); p.rotation.y = i ? -.2 : .15; if (big) { p.scale.setScalar(1.35); p.position.z += .24; p.position.y += .04; p.rotation.x = .2 } body.add(p) })
   if (hero) { add(body, box(.5, .56, .3, .12), '#e2603a', [0, chest + .05, -.36]) }
-  const head = new THREE.Group(); head.position.set(0, seat + 1.05, .04); head.scale.setScalar(.45); body.add(head)
+  const head = new THREE.Group(); head.position.set(0, seat + 1.05, .04); head.scale.setScalar(big ? .39 : .45); body.add(head)
   add(head, sphere, skin, [0, 0, 0], [1.06, .98, 1])
   for (const x of [-1, 1]) add(head, dot, skin, [x * 1.04, -.12, 0], [.18, .24, .16])
   const f = new THREE.Mesh(faceGeo, faceMat(mood, !hero && id % 4 === 1)); f.scale.set(1.06, .98, 1); head.add(f)

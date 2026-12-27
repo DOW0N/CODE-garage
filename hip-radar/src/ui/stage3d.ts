@@ -2,30 +2,30 @@ import * as THREE from 'three'
 import type { PlayerView, SeatView } from '../game/radar.ts'
 import { discard, person, type Kid } from './figures.ts'
 import type { Mood } from './paint.ts'
-import { BACK, carSet, FRONT, titleSet, X } from './sets.ts'
+import { carSet, SIDE, titleSet, TURN, Z } from './sets.ts'
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** 객차가 화면에 꽉 차게 보이는 카메라 */
+/** 객차 끝에서 통로를 내려다보는 카메라 */
 export function carCamera(w: number, h: number): THREE.PerspectiveCamera {
-  const c = new THREE.PerspectiveCamera(13, w / h, 1, 200), half = Math.tan(6.5 * Math.PI / 180), tilt = .66
-  const d = Math.max(8.35 / 2 / half / c.aspect, 7.5 / 2 / half)
-  c.position.set(0, 1.25 + Math.sin(tilt) * d, 2.95 + Math.cos(tilt) * d)
-  c.lookAt(0, 1.25, 2.95)
+  const fov = 15, c = new THREE.PerspectiveCamera(fov, w / h, 1, 200), half = Math.tan(fov / 2 * Math.PI / 180), tilt = .83
+  const d = Math.max(5.7 / 2 / half / c.aspect, 8.3 / 2 / half)
+  c.position.set(0, .9 + Math.sin(tilt) * d, -.1 + Math.cos(tilt) * d)
+  c.lookAt(0, .9, -.1)
   c.updateMatrixWorld()
   return c
 }
-/** 좌석과 칸이 화면의 어디에 있는지(px). 버튼은 44px보다 좁아지지 않는다. */
+/** 좌석과 칸이 화면의 어디에 있는지(px) */
 export function spots(w: number, h: number) {
   const camera = carCamera(w, h)
   const at = (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h } }
   const seat = (row: 0 | 1, slot: number) => {
-    const z = row ? FRONT : BACK, head = at(X(slot), 2.3, z), feet = at(X(slot), 0, z + .7)
-    const pitch = Math.max(44, at(X(slot) + 1.06, 1, z).x - at(X(slot), 1, z).x)
-    const left = Math.min(Math.max(0, w / 2 + (slot - 4.5) * pitch), w - pitch)
-    return { left, top: head.y, width: pitch, height: feet.y - head.y, headX: head.x - left }
+    const side = row ? 1 : -1, inner = at(side * 1.3, .6, Z(slot)).x, head = at(side * SIDE, 1.72, Z(slot))
+    const top = at(side * SIDE, 1.1, Z(slot) - .65).y, bottom = at(side * SIDE, 1.1, Z(slot) + .65).y
+    const left = row ? inner : 0
+    return { left, top, width: row ? w - inner : inner, height: bottom - top, headX: head.x - left }
   }
-  return { seat, slot: (slot: number) => at(X(slot) + .15, .75, 3.9) }
+  return { seat, slot: (slot: number) => at(.0, .5, Z(slot) + .3) }
 }
 
 // 판마다 새로 만들면 예전 것이 메모리에 남으므로 하나를 계속 쓴다. 한 번에 한 화면만 그린다
@@ -112,7 +112,7 @@ const typeOf = (cues: string[]) => cues.some(c => /후드|노트북|사원증/.t
 type Actor = { group: THREE.Group; look: string; goal: THREE.Vector3; excited: boolean }
 
 export function carStage(el: HTMLElement, onFlat: (flat: boolean) => void) {
-  const { scene, straps, view3 } = carSet(), still = calm()
+  const { scene, view3 } = carSet(), still = calm()
   const actors = new Map<string, Actor>()
   let leaving: { group: THREE.Group; age: number }[] = []
   let speed = 0, target = 0, jolt = 0
@@ -124,7 +124,6 @@ export function carStage(el: HTMLElement, onFlat: (flat: boolean) => void) {
     jolt = Math.max(0, jolt - dt * 1.4)
     scene.position.x = Math.sin(t * 38) * jolt * .22
     scene.rotation.z = Math.sin(t * 1.4) * .004 * speed + jolt * .03
-    straps.forEach((s, i) => { s.rotation.z = Math.sin(t * 1.8 + i * .4) * .1 * speed + jolt * .8 })
     for (const { group, goal, excited } of actors.values()) {
       if (group.position.distanceToSquared(goal) > .0004) { group.position.lerp(goal, Math.min(1, dt * 9)); moved = true }
       const size = group.userData.size
@@ -136,8 +135,8 @@ export function carStage(el: HTMLElement, onFlat: (flat: boolean) => void) {
       x.age += dt; moved = true
       const { group } = x
       group.position.y = Math.abs(Math.sin(x.age * 9)) * .45
-      group.position.x += dt * (x.age < .25 ? 0 : 8)
-      group.position.z += dt * (x.age < .3 ? 3 : 0)
+      group.position.x -= Math.sign(group.position.x) * dt * (x.age < .3 ? 4 : 0)
+      group.position.z += dt * (x.age < .3 ? 0 : 9)
       if (x.age < 1.4) return true
       scene.remove(group); discard(group)
       return false
@@ -167,18 +166,18 @@ export function carStage(el: HTMLElement, onFlat: (flat: boolean) => void) {
       const seen = new Set<string>(), { player } = view
       for (const s of view.seats) {
         if (s.kind === 'priority' || s.who === null || s.who < 0) continue
-        put(`p${s.who}`, { id: s.who, mood: moodOf(s), cues: s.cues, type: typeOf(s.cues) }, [X(s.slot), 0, s.row ? FRONT : BACK], 1, 0, s.signal === 3, seen)
+        put(`p${s.who}`, { id: s.who, mood: moodOf(s), cues: s.cues, type: typeOf(s.cues), tilt: -.78, big: true }, [s.row ? SIDE : -SIDE, 0, Z(s.slot)], 1, s.row ? -TURN : TURN, s.signal === 3, seen)
       }
       view.slotCounts.forEach((count, slot) => {
         const here = player.seat === null && player.slot === slot, others = count - +here
         if (slot) for (let i = 0; i < others; i++) {
-          put(`s${slot}:${i}`, { id: slot * 5 + i * 3, mood: i ? 'phone' : 'calm', cues: [], type: ['suit', 'transfer', 'tech', 'student'][(slot + i) % 4], standing: true, hold: i === 0 },
-            [X(slot) + (count > 1 ? (i ? .27 : -.23) : 0), 0, 2.75 + i * .35], .88, i ? .35 : -.35, false, seen)
+          put(`s${slot}:${i}`, { id: slot * 5 + i * 3, mood: i ? 'phone' : 'calm', cues: [], type: ['suit', 'transfer', 'tech', 'student'][(slot + i) % 4], standing: true, hold: i === 0, tilt: -.7 },
+            [(i ? .55 : -.55) * (here ? 1.15 : 1), 0, Z(slot)], .74, i ? .3 : -.3, false, seen)
         }
-        if (here) put('me', { id: 0, mood: 'hero', cues: [], hero: true, standing: true, hold: true }, [X(slot) + (others ? .2 : 0), 0, 3.55], 1.14, 0, false, seen)
+        if (here) put('me', { id: 0, mood: 'hero', cues: [], hero: true, standing: true, hold: true, tilt: -.7 }, [others ? .35 : 0, 0, Z(slot) + .12], 1.05, 0, false, seen)
       })
       const mine = view.seats.find(s => s.seat === player.seat)
-      if (mine) put('me', { id: 0, mood: 'hero', cues: [], hero: true }, mine.kind === 'priority' ? [X(1), 0, 3.4] : [X(mine.slot), 0, mine.row ? FRONT : BACK], 1.08, 0, false, seen)
+      if (mine) put('me', { id: 0, mood: 'hero', cues: [], hero: true, tilt: -.78, big: true }, mine.kind === 'priority' ? [-1.7, 0, -5.1] : [mine.row ? SIDE : -SIDE, 0, Z(mine.slot)], 1, mine.kind === 'priority' ? 0 : mine.row ? -TURN : TURN, false, seen)
       for (const [key, a] of actors) {
         if (seen.has(key)) continue
         actors.delete(key)

@@ -115,16 +115,16 @@ const tests = {
     await tip('tap')
     await page.clock.runFor(20000) // 시간 제한이 없다
     await press('바로 이동'); await tip('tap')
-    await press(/위쪽 5번/); await tip('scan')
+    await press(/^왼쪽 5번/); await tip('scan')
     await press('찜하기'); await tip('scan')
     await press(/^스캔/); await tip('claim')
     await press('찜하기'); await tip('move')
-    await press('바로 이동'); await press('오른쪽으로 이동'); await tip('wait')
+    await press('바로 이동'); await press('바깥쪽으로 이동'); await tip('wait')
     await press('바로 이동'); await page.clock.runFor(3100); await tip('sit')
     await page.clock.runFor(20000); await tip('sit')
     await press('앉기!'); await tip('tell')
     await page.clock.runFor(20000); await tip('tell') // 앉은 뒤에도 배우는 동안은 멈춰 있다
-    await press(/아래쪽 4번/); await press('알려 주기!'); await tip('done')
+    await press(/^오른쪽 4번/); await press('알려 주기!'); await tip('done')
     assert.ok(await page.getByRole('button', { name: '알려 줬어요' }).isDisabled())
     for (let i = 0; i < 20 && await phase(page) !== 'over'; i++) await page.clock.runFor(500)
     await page.getByText('맞혔어요! +2').waitFor()
@@ -168,7 +168,7 @@ const tests = {
           strong.sort((a, b) => Math.abs(a - here) - Math.abs(b - here))
           return Math.sign((strong[0] ?? here) - here)
         })
-        const button = page.getByRole('button', { name: dir < 0 ? '왼쪽으로 이동' : '오른쪽으로 이동' })
+        const button = page.getByRole('button', { name: dir < 0 ? '안쪽으로 이동' : '바깥쪽으로 이동' })
         if (dir && await button.isEnabled()) await button.click()
         else await page.clock.runFor(500)
       } else await page.clock.runFor(200)
@@ -310,10 +310,11 @@ tests['끝난 순간 닫아도 오늘의 기록이 남는다'] = async () => {
   return page
 }
 
-/** 잘렸거나 44px보다 작은 버튼 */
+/** 잘렸거나 너무 작은 버튼 */
 const badButtons = page => page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent).flatMap(b => {
   const r = b.getBoundingClientRect()
-  return r.width < 43.9 || r.height < 43.9 || r.left < -.5 || r.right > innerWidth + .5 || r.bottom > innerHeight + .5 || b.scrollWidth > b.clientWidth + 1 && !b.matches('.seat')
+  // 좌석은 한 줄에 7석이라 세로가 좁다. 대신 가로가 넓다
+  return r.width < (b.matches('.seat') ? 88 : 43.9) || r.height < (b.matches('.seat') ? 24 : 43.9) || r.left < -.5 || r.right > innerWidth + .5 || r.bottom > innerHeight + .5 || (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) && !b.matches('.seat')
     ? [b.textContent || b.ariaLabel] : []
 }))
 tests['폭 320px, 글자 130%에서도 모든 단계의 버튼이 보인다'] = async () => {
@@ -322,18 +323,19 @@ tests['폭 320px, 글자 130%에서도 모든 단계의 버튼이 보인다'] = 
   assert.deepEqual(await badButtons(page), [])
   // 단계마다 저장된 판을 만들어 이어하기로 연다
   const states = {}
-  for (let i = 0; i < 300 && Object.keys(states).length < 5; i++) {
+  for (let i = 0; i < 300 && Object.keys(states).length < 6; i++) {
     let s = createRun(`p${i}`, stage)
     while (s.phase !== 'over') {
       const view = playerView(s)
       states[s.phase === 'contest' ? `contest${view.contest.length}` : s.phase] ??= s
+      if (s.phase === 'observe' && s.player.seat !== null) states.observeSeated ??= step(s, { type: 'tell', who: s.seats.find(x => x.who >= 0 && x.who !== null).who })
       s = step(s, { observe: { type: 'endObserve', station: s.station }, move: { type: 'move', dir: 0, at: 3 }, yield: { type: 'yield', accept: false }, contest: { type: 'sit', presses: [{ row: view.contest[0]?.row, at: 0 }] } }[s.phase])
     }
   }
-  assert.deepEqual(Object.keys(states).sort(), ['contest1', 'contest2', 'move', 'observe', 'yield'])
+  assert.deepEqual(Object.keys(states).sort(), ['contest1', 'contest2', 'move', 'observe', 'observeSeated', 'yield'])
   for (const [name, state] of Object.entries(states)) {
     await openRun(state, 0, page)
-    assert.equal(await phase(page), name.replace(/\d/, ''))
+    assert.equal(await phase(page), name.replace(/\d|Seated/, ''))
     assert.deepEqual(await badButtons(page), [], name)
   }
   for (let i = 0; i < 12; i++) {

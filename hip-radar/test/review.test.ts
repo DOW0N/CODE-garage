@@ -5,7 +5,7 @@ import { step } from '../src/game/step.ts'
 import type { State } from '../src/game/types.ts'
 import { putPlayer, quietRun } from './helpers.ts'
 
-/** 칸 4 위쪽 승객이 대림(역 1)에서 내리는 판 */
+/** 칸 4 왼쪽 승객이 대림(역 1)에서 내리는 판 */
 function leaver(): { s: State; who: number } {
   const s = putPlayer(quietRun(), 4)
   const who = s.seats[3].who!

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { PlayerView, SeatView } from '../game/radar.ts'
 import { carStage, spots } from './stage3d.ts'
 
-export const ROWS = ['위쪽', '아래쪽']
+export const ROWS = ['왼쪽', '오른쪽']
 const SIGNAL_NAMES = ['신호 없음', '약함', '중간', '강함']
 const SOUNDS = ['', '흠?', '슬슬', '들썩!']
 
@@ -37,7 +37,7 @@ export function Car({ view, selected, hint, onSelect, moving, jolt }: Props) {
   return (
     <section className={flat ? 'car flat' : 'car'} aria-label="객차" ref={el}>
       {at && ([0, 1] as const).map(row => (
-        <div key={row} className="seats">
+        <div key={row} className={row ? 'seats r' : 'seats l'}>
           {view.seats.filter(s => s.row === row && s.kind !== 'priority').map(s => {
             const { headX, ...box } = at.seat(row, s.slot)
             const mine = player.seat === s.seat, open = view.contest.some(c => c.row === row) && s.slot === player.slot
@@ -45,10 +45,10 @@ export function Car({ view, selected, hint, onSelect, moving, jolt }: Props) {
               <button key={s.seat} className="seat" style={box} data-mine={mine} data-hint={hint === s.seat} data-signal={s.signal}
                 aria-label={seatLabel(s, view)} aria-pressed={selected === s.seat} onClick={() => onSelect(s.seat)}>
                 {selected === s.seat && <i className="ring" style={{ left: headX }} />}
-                {s.signal > 0 && <span className={`pop s${s.signal}`} style={{ left: headX }}>
+                {s.signal > 0 && <span className={`pop s${s.signal}`}>
                   {SOUNDS[s.signal]}<u>{[1, 2, 3].map(n => <i key={n} className={n <= s.signal ? 'on' : ''} />)}</u>
                 </span>}
-                {open && <span className="pop open" style={{ left: headX }}>빈자리!</span>}
+                {open && <span className="pop open">빈자리!</span>}
                 {s.who !== null && player.claim === s.who && <span className="claim">찜</span>}
                 {s.who !== null && player.tells.some(t => t.who === s.who) && <span className="claim">알림</span>}
                 {s.kind === 'pregnant' && <span className="care">배려석</span>}

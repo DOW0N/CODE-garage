@@ -5,7 +5,7 @@ import { step } from '../src/game/step.ts'
 import type { State } from '../src/game/types.ts'
 import { freeze, putPlayer, quietRun, seatPlayer } from './helpers.ts'
 
-/** 위쪽 1번에 앉은 판. 나머지 좌석의 승객은 alights에 적은 역에서 내린다. */
+/** 왼쪽 1번에 앉은 판. 나머지 좌석의 승객은 alights에 적은 역에서 내린다. */
 function seated(alights: Record<number, number> = {}): State {
   const s = seatPlayer(quietRun(), 0)
   for (const [seat, alight] of Object.entries(alights)) s.passengers[s.seats[+seat].who!].alight = alight

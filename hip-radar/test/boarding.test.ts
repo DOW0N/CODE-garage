@@ -99,7 +99,7 @@ function withVisitor(role: 'elder' | 'pregnant', prepare: (s: State) => void = (
   board(s)
   return { s, who }
 }
-const pregnantSeat = 7 // 아래쪽 줄 1번
+const pregnantSeat = 7 // 오른쪽 줄 1번
 
 test('맞는 빈 좌석이 있으면 먼저 앉는다', () => {
   const elder = withVisitor('elder', s => { s.seats[14].who = null })
