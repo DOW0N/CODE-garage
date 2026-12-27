@@ -1,7 +1,7 @@
 import { answerYield, board } from './boarding.ts'
 import { resolveContest } from './contest.ts'
 import { lastStation, PLAYER, SLOTS } from './create.ts'
-import { leaveSlot, shift, sitPlayer } from './place.ts'
+import { excuse, leaveSlot, shift, sitPlayer } from './place.ts'
 import { crowdLevel, playerView, signalOf } from './radar.ts'
 import { roll } from './rng.ts'
 import { stopPending } from './timing.ts'
@@ -61,7 +61,7 @@ function apply(d: State, a: Action): void {
     case 'move': {
       const delay = d.player.backpackFront ? d.config.backpackDelaySec : 0
       const inTime = a.at >= 0 && a.at + delay <= d.config.moveSec
-      if (a.dir !== 0 && inTime && crowdLevel(d) < 3) shift(d, PLAYER, d.player.slot, a.dir)
+      if (a.dir !== 0 && inTime && (crowdLevel(d) === 3 || !shift(d, PLAYER, d.player.slot, a.dir))) excuse(d, a.dir)
       moveFast(d)
       arrive(d)
       return

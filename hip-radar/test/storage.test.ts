@@ -60,6 +60,12 @@ test('이어갈 수 없는 판은 버린다', () => {
     assert.deepEqual(data.best, full().best)
   }
 })
+test('잠시만요가 생기기 전에 하던 판도 이어진다', () => {
+  const m = memory(); save(m, full())
+  m.all['hip-radar:run'] = m.all['hip-radar:run'].replace(/"excuses":\d,(?="tells")/, '')
+  assert.equal(m.all['hip-radar:run'].includes('"excuses":0,"tells"'), false)
+  assert.equal(load(m).run!.saved.state.player.excuses, 0)
+})
 test('자정이 지나도 시작한 날짜에 기록된다', () => {
   const { data, mode } = startDaily(EMPTY, '2026-12-27', '4호선')
   assert.deepEqual(data.daily, { '2026-12-27': { score: null, stars: 0, line: '4호선' } })

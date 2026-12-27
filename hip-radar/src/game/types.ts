@@ -60,6 +60,8 @@ export type State = {
     seatedLegs: number
     firstSeat: { station: number; priority: boolean } | null
     manner: number
+    /** 막힌 칸으로 갈 때 쓰는 "잠시만요"가 남은 횟수 */
+    excuses: number
     /** 곧 일어날 거라고 알려 준 승객. since = 알려 줄 때 마지막으로 떠난 역. */
     tells: { who: number; since: number }[]
     tellScore: { hits: number; streak: number; points: number }

@@ -63,7 +63,7 @@ export function Game({ initial, mission, tutorial = false, haptic, voice, onSave
     if (next.phase === 'over') play(next.ending === 'arrived' ? 'finish' : 'tired')
     else if (arrived) play(next.player.pushed ? 'push' : 'arrive')
     if (arrived && next.player.tells.length < before.player.tells.length) play(next.player.tellScore.hits > before.player.tellScore.hits ? 'hit' : 'miss')
-    if (a.type === 'tell') play('tell')
+    if (a.type === 'tell' || next.player.excuses < before.player.excuses) play('tell')
     if (a.type === 'yield' && a.accept) play('yield')
     if (a.type === 'grab') {
       setStopShown(false)
@@ -221,7 +221,8 @@ const TipTalk = ({ text }: { text: [string, string] }) => <><p><b>{text[0]}</b><
 function Talk({ mission, state, view, seat, message }: { mission?: string; state: State; view: PlayerView; seat: PlayerView['seats'][number] | null; message: string }) {
   if (state.phase === 'yield') return <p><b>{view.visitor === 'elder' ? '어르신' : '임산부 승객'}</b>이 앞에 섰어요. 자리를 양보할까요?</p>
   if (state.phase === 'contest') return <><p><b>자리가 났어요!</b></p><p className="loud">앉기를 빨리 누르세요!</p></>
-  if (state.phase === 'move') return <><p><b>곧 정차합니다</b></p><p>{view.crowd === 3 ? '매우 혼잡해서 움직일 수 없어요' : '안쪽이나 바깥쪽으로 한 칸 옮길 수 있어요'}</p></>
+  if (state.phase === 'move') return <><p><b>곧 정차합니다</b></p><p>{view.crowd < 3 ? '안쪽이나 바깥쪽으로 한 칸 옮길 수 있어요' : view.player.excuses ? '매우 혼잡해요. "잠시만요" 하고 지나가요' : '매우 혼잡해서 움직일 수 없어요'}</p>
+    <p className="goal">잠시만요 {view.player.excuses}번 남음</p></>
   const station = state.stage.stations[view.arriving]
   const news = view.event.delay ? `열차가 잠시 멈췄어요. 관찰 시간 +${state.config.delaySec}초`
     : view.event.notice && station ? `안내 방송: 다음 역은 ${stationName(station.name)}입니다` : ''
@@ -247,12 +248,14 @@ function MoveButtons({ view, slotCap, late, act }: { view: PlayerView; slotCap: 
   return <>{([-1, 1] as const).map(dir => {
     const count = view.slotCounts[view.player.slot + dir]
     const edge = view.player.slot + dir < 1 || count === undefined
-    const full = !edge && count >= slotCap
+    const full = !edge && count >= slotCap, stuck = !edge && (full || view.crowd === 3)
+    // 움직일 때가 아니면 남은 횟수로 미리 알려 주지 않고 막힌 것만 보여 준다
+    const excuse = stuck && !late && view.phase === 'move' && view.player.excuses > 0
     return (
-      <button key={dir} className={dir < 0 ? 'mv left' : 'mv right'} disabled={view.phase !== 'move' || late || edge || full || view.crowd === 3}
-        onClick={() => act(dir)} aria-label={dir < 0 ? '안쪽으로 이동' : '바깥쪽으로 이동'}>
+      <button key={dir} className={dir < 0 ? 'mv left' : 'mv right'} disabled={view.phase !== 'move' || late || edge || stuck && !excuse}
+        onClick={() => act(dir)} aria-label={`${dir < 0 ? '안쪽' : '바깥쪽'}으로 이동${excuse ? ', 잠시만요 쓰기' : ''}`}>
         <span aria-hidden="true">{dir < 0 ? '▲' : '▼'}</span>
-        {view.player.seat === null && (edge ? <small>끝 칸</small> : full ? <small>꽉 참</small> : late ? <small>늦었어요</small> : null)}
+        {view.player.seat === null && (edge ? <small>끝 칸</small> : excuse ? <small>잠시만요</small> : full ? <small>꽉 참</small> : late ? <small>늦었어요</small> : null)}
       </button>
     )
   })}</>

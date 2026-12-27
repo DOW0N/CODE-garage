@@ -114,7 +114,7 @@ export function createRun(seed: string, stage: Stage, opts: { backpackFront?: bo
     player: {
       slot: config.startSlot, seat: null, stamina: config.stamina.start, backpackFront: opts.backpackFront ?? false,
       scansLeft: config.scansPerLeg, scanned: [], claim: null, stopHandled: false,
-      seatedLegs: 0, firstSeat: null, manner: 0, tells: [], tellScore: { hits: 0, streak: 0, points: 0 }, pushed: false, noticed: [],
+      seatedLegs: 0, firstSeat: null, manner: 0, excuses: config.excuses, tells: [], tellScore: { hits: 0, streak: 0, points: 0 }, pushed: false, noticed: [],
     },
     visitor: null, rivals: [], history: [], ending: null,
   }

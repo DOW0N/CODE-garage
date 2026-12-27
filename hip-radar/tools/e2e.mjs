@@ -265,6 +265,22 @@ const tests = {
     assert.ok(await page.locator('.home').isVisible())
     return page
   },
+  async '막힌 칸으로는 잠시만요를 쓰고 지나간다'() {
+    let s
+    for (let i = 0; !s; i++) {
+      const run = step(createRun(`ex${i}`, stage), { type: 'endObserve', station: 0 })
+      if (run.phase === 'move' && run.slots[5].length === 2) s = run
+    }
+    const page = await openRun(s)
+    assert.match(await page.locator('.talk').innerText(), /잠시만요 2번 남음/)
+    await page.getByRole('button', { name: '바깥쪽으로 이동, 잠시만요 쓰기' }).click()
+    const saved = JSON.parse(await page.evaluate(() => localStorage['hip-radar:run'])).saved.state
+    assert.deepEqual([saved.station, saved.player.excuses], [1, 1])
+    // 다 쓰면 막힌 칸으로 갈 수 없다
+    await openRun({ ...s, player: { ...s.player, excuses: 0 } }, 0, page)
+    assert.ok(await page.getByRole('button', { name: '바깥쪽으로 이동' }).isDisabled())
+    return page
+  },
   async '저장소가 막혀도 게임을 할 수 있다'() {
     const page = await open('blocked', () => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('막힘', 'SecurityError') } }) })
     assert.equal(await phase(page), 'observe')
