@@ -1,0 +1,29 @@
+import type { Signal, Stage, Trap } from './types.ts'
+
+const DOING: Record<Signal, string[]> = {
+  0: ['휴대폰을 보고 있다', '눈을 감고 있다', '창밖을 보고 있다'],
+  1: ['시계를 확인한다', '이어폰 한쪽을 뺀다'],
+  2: ['노선도를 확인한다', '자세를 고쳐 앉는다'],
+  3: ['가방을 닫고 들썩인다', '창밖 역 이름을 확인한다', '휴대폰을 주머니에 넣는다'],
+}
+
+/** calling: 전화 통화 함정의 거짓 강함이 뜬 구간. */
+export function doingOf(signal: Signal, trap: Trap | null, id: number, calling = false): string {
+  if (signal && trap === 'wake') return '졸다가 깨어 두리번거린다'
+  if (signal && trap === 'luggage') return '큰 가방을 정리한다'
+  if (calling) return '"응, 거의 다 왔어"라고 통화한다'
+  return DOING[signal][id % DOING[signal].length]
+}
+
+const subject = (word: string) => word + ((word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '이' : '가')
+
+export function scanText(scan: { stations: number[]; trap: Trap | null }, stage: Stage): string {
+  const names = scan.stations.map(i => stage.stations[i]?.name)
+  const end = stage.stations.at(-1)!.name
+  if (scan.trap === 'wake') return `놀라서 깼을 뿐, 목적지는 ${end}보다 멀다`
+  if (scan.trap === 'luggage') return `짐 이름표의 목적지가 ${end}보다 멀다`
+  if (scan.trap === 'call') return `통화와 달리 휴대폰에는 "${names[0]} 하차" 알림이 보인다`
+  if (names[0] === undefined) return `휴대폰 지도의 목적지가 ${end}보다 멀다`
+  if (names.length === 1) return `휴대폰에 "${names[0]} 하차" 알림이 보인다`
+  return `휴대폰 지도에 ${subject(names.join(', '))} 보인다`
+}

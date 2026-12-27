@@ -109,12 +109,12 @@ export function createRun(seed: string, stage: Stage, opts: { backpackFront?: bo
   })
 
   return {
-    version: 1, seed, stage, config, phase: 'observe', station: 0,
+    version: 2, seed, stage, config, phase: 'observe', station: 0,
     passengers, boarders, events, seats, slots, door: [],
     player: {
       slot: config.startSlot, seat: null, stamina: config.stamina.start, backpackFront: opts.backpackFront ?? false,
       scansLeft: config.scansPerLeg, scanned: [], claim: null, stopHandled: false,
-      seatedLegs: 0, firstSeat: null, manner: 0, pushed: false,
+      seatedLegs: 0, firstSeat: null, manner: 0, pushed: false, noticed: [],
     },
     visitor: null, rivals: [], history: [], ending: null,
   }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRun, PLAYER } from '../src/game/create.ts'
 import { crowdLevel, playerView, signalOf } from '../src/game/radar.ts'
 import type { Passenger } from '../src/game/types.ts'
-import { testConfig, testStage } from './helpers.ts'
+import { putPlayer, quietRun, testConfig, testStage } from './helpers.ts'
 
 const base: Passenger = {
   id: 0, role: 'general', type: 'office', origin: 0, alight: 5, cues: [], trap: null, trapOffset: 2, scanStations: [5], seatedAt: 0,
@@ -58,4 +58,21 @@ test('숨은 정보가 시야에 새지 않는다', () => {
     for (const key of ['alight', 'trapOffset', 'scanStations', '"origin"', '"type"', '"role"']) assert.ok(!text.includes(key), key)
     assert.equal(playerView(s).event.visitor, null)
   }
+})
+
+test('양보할 사람과 노약자석 앉기는 해당 단계에서만 보인다', () => {
+  const s = putPlayer(quietRun(), 1)
+  const who = s.seats.find(x => x.kind === 'pregnant')!.who!
+  assert.equal(playerView({ ...s, visitor: who, phase: 'yield' }).visitor, 'pregnant')
+  assert.equal(playerView(s).visitor, null)
+  assert.equal(playerView({ ...s, phase: 'move' }).canSitPriority, true)
+  assert.equal(playerView(s).canSitPriority, false)
+  assert.equal(playerView({ ...putPlayer(s, 2), phase: 'move' }).canSitPriority, false)
+})
+test('전화 통화 함정은 거짓 강함일 때 통화한다', () => {
+  const s = createRun('v', testStage)
+  Object.assign(s.passengers[s.seats[3].who!], { alight: 3, trap: 'call' })
+  assert.match(playerView(s).seats[3].doing, /통화/)
+  s.station = 2
+  assert.doesNotMatch(playerView(s).seats[3].doing, /통화/)
 })

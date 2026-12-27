@@ -47,20 +47,37 @@ function sit(d: State, who: number, seat: number): void {
   d.passengers[who].seatedAt = d.station
 }
 
+const claimedSeat = (d: State) =>
+  d.history.find(h => h.station === d.station && h.who === d.player.claim)?.seat
+
+/** 경쟁자마다 노리는 줄과 앉는 시각. 찜한 좌석이면 늦어진다. */
+function rivalTries(d: State, slot: number): { who: number; at: number; row: Row }[] {
+  const open = openSeats(d, slot)
+  return rivalsAt(d, slot).map(r => {
+    const target = open.find(i => d.seats[i].row === r.prefers) ?? open[0]
+    return { who: r.who, row: d.seats[target].row, at: r.at + (target === claimedSeat(d) ? d.config.claimBonusSec : 0) }
+  })
+}
+
+/** 플레이어가 고를 수 있는 빈자리. takenAt = 가만히 있으면 뺏기는 시각. */
+export function contestView(d: State): { row: Row; claimed: boolean; takenAt: number | null }[] {
+  if (d.phase !== 'contest') return []
+  const tries = rivalTries(d, d.player.slot).filter(t => t.at <= d.config.sitSec)
+  return openSeats(d, d.player.slot).map(i => {
+    const { row } = d.seats[i]
+    return { row, claimed: i === claimedSeat(d), takenAt: tries.find(t => t.row === row)?.at ?? null }
+  })
+}
+
 function resolveSlot(d: State, slot: number, presses: Press[]): void {
   const open = openSeats(d, slot)
   if (!open.length) return
-  const claimed = d.history.find(h => h.station === d.station && h.who === d.player.claim)?.seat
   const seatIn = (row: Row) => open.find(i => d.seats[i].row === row && d.seats[i].who === null)
 
-  type Try = { who: number; at: number; row: Row }
-  const tries: Try[] = presses
-    .filter(p => p.at >= 0 && p.at <= d.config.sitSec)
-    .map(p => ({ who: PLAYER, at: p.at, row: p.row }))
-  for (const r of rivalsAt(d, slot)) {
-    const target = seatIn(r.prefers) ?? open[0]
-    tries.push({ who: r.who, row: d.seats[target].row, at: r.at + (target === claimed ? d.config.claimBonusSec : 0) })
-  }
+  const tries = [
+    ...presses.filter(p => p.at >= 0 && p.at <= d.config.sitSec).map(p => ({ who: PLAYER, at: p.at, row: p.row })),
+    ...rivalTries(d, slot),
+  ]
   tries.sort((a, b) => a.at - b.at || a.who - b.who) // 플레이어는 -1이라 동점에서 먼저다
 
   for (const t of tries) {

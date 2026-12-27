@@ -32,7 +32,7 @@ export type Rival = { who: number; at: number; prefers: Row }
 export type Press = { row: Row; at: number }
 
 export type State = {
-  version: 1
+  version: 2
   seed: string
   stage: Stage
   config: Config
@@ -61,6 +61,8 @@ export type State = {
     firstSeat: { station: number; priority: boolean } | null
     manner: number
     pushed: boolean
+    /** 서 있을 때 2칸 이내에서 중간 이상 신호를 보인 승객. 결과 해설에 쓴다. */
+    noticed: number[]
   }
   visitor: number | null
   rivals: Rival[]

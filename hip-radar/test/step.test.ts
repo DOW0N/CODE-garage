@@ -202,3 +202,23 @@ test('출근러는 매우 혼잡하면 못 움직이고, 플레이어가 앉아 
   assert.equal(setup(0), 5)
   assert.equal(setup(15), 4)
 })
+
+test('서 있을 때 2칸 이내의 중간·강함 신호만 기억한다', () => {
+  const make = () => {
+    const s = alone(4)
+    s.passengers[s.seats[5].who!].alight = 2 // 칸 6, 중간
+    s.passengers[s.seats[6].who!].alight = 1 // 칸 7, 강함이지만 멀다
+    s.passengers[s.seats[4].who!].alight = 3 // 칸 5, 약함
+    return s
+  }
+  const s = make()
+  const next = go(s, 'end')
+  assert.deepEqual(next.player.noticed, [s.seats[5].who])
+  const seated = seatPlayer(make(), 3)
+  assert.deepEqual(go(seated, 'end').player.noticed, [])
+})
+test('같은 승객은 한 번만 기억한다', () => {
+  const s = alone(4)
+  s.passengers[s.seats[5].who!].alight = 2
+  assert.equal(go(s, 'end', stay, 'end').player.noticed.length, 1)
+})

@@ -2,8 +2,9 @@ import { answerYield, board } from './boarding.ts'
 import { resolveContest } from './contest.ts'
 import { lastStation, PLAYER, SLOTS } from './create.ts'
 import { leaveSlot, shift, sitPlayer } from './place.ts'
-import { crowdLevel, signalOf } from './radar.ts'
+import { crowdLevel, playerView, signalOf } from './radar.ts'
 import { roll } from './rng.ts'
+import { stopPending } from './timing.ts'
 import type { Action, State } from './types.ts'
 
 /** 허용되지 않는 행동이면 받은 상태를 그대로 돌려준다. */
@@ -47,6 +48,7 @@ function apply(d: State, a: Action): void {
       grab(d, a.reaction)
       return
     case 'endObserve':
+      notice(d)
       if (stopPending(d)) grab(d, null)
       if (d.phase === 'over') return
       if (d.player.seat === null) d.phase = 'move'
@@ -75,10 +77,15 @@ function apply(d: State, a: Action): void {
   }
 }
 
-const stopPending = (s: State) =>
-  s.events[s.station + 1].stop !== null && s.player.seat === null && !s.player.stopHandled
-
 const emptyPriority = (s: State) => s.seats.findIndex(x => x.kind === 'priority' && x.who === null)
+
+function notice(d: State): void {
+  const { player } = d
+  if (player.seat !== null) return
+  for (const x of playerView(d).seats) {
+    if (x.signal >= 2 && x.kind !== 'priority' && Math.abs(x.slot - player.slot) <= 2 && !player.noticed.includes(x.who!)) player.noticed.push(x.who!)
+  }
+}
 
 function grab(d: State, reaction: number | null): void {
   d.player.stopHandled = true

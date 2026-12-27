@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { resolveContest, startContest } from '../src/game/contest.ts'
 import { PLAYER } from '../src/game/create.ts'
+import { playerView } from '../src/game/radar.ts'
 import { step } from '../src/game/step.ts'
 import type { Press, Role } from '../src/game/types.ts'
 import { putPlayer, quietRun } from './helpers.ts'
@@ -159,4 +160,31 @@ test('첫 착석 기록은 다시 앉아도 바뀌지 않는다', () => {
   s.player.firstSeat = { station: 0, priority: true }
   resolveContest(s, up(0.1))
   assert.deepEqual([s.player.seat, s.player.firstSeat], [UP, { station: 0, priority: true }])
+})
+
+test('화면에 보이는 "뺏기는 시각"이 실제 판정과 같다', () => {
+  for (let i = 0; i < 200; i++) {
+    for (const claim of [false, true]) {
+      const make = () => {
+        const { s, left } = setup('fast', [UP, DOWN], `view${i}`)
+        if (claim) s.player.claim = left[0]
+        return s
+      }
+      const { contest } = playerView(make())
+      assert.deepEqual(contest.map(c => c.claimed), [claim, false])
+      const taken = contest.filter(c => c.takenAt !== null)
+      assert.equal(taken.length, 1)
+      const { row, takenAt } = taken[0]
+      const press = (at: number) => { const s = make(); resolveContest(s, [{ row, at }]); return s.player.seat }
+      assert.equal(press(takenAt! - 0.01), row === 0 ? UP : DOWN)
+      assert.equal(press(takenAt! + 0.01), null)
+    }
+  }
+})
+test('제한 시간보다 느린 경쟁자나 경쟁자 없음은 뺏기는 시각이 없다', () => {
+  for (const role of ['general', null] as const) {
+    const { s } = setup(role, [UP])
+    assert.deepEqual(playerView(s).contest, [{ row: 0, claimed: false, takenAt: null }])
+  }
+  assert.deepEqual(playerView(quietRun()).contest, [])
 })
