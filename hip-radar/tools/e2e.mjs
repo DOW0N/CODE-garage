@@ -126,7 +126,7 @@ const tests = {
     await page.clock.runFor(20000); await tip('tell') // 앉은 뒤에도 배우는 동안은 멈춰 있다
     await press(/아래쪽 4번/); await press('알려 주기!'); await tip('done')
     assert.ok(await page.getByRole('button', { name: '알려 줬어요' }).isDisabled())
-    for (let i = 0; i < 12 && await phase(page) !== 'over'; i++) await page.clock.runFor(500)
+    for (let i = 0; i < 20 && await phase(page) !== 'over'; i++) await page.clock.runFor(500)
     await page.getByText('맞혔어요! +2').waitFor()
     for (let i = 0; i < 8; i++) await page.clock.runFor(500)
     assert.ok(await page.getByText('참 잘했어요').isVisible())

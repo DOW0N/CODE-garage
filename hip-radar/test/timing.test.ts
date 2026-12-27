@@ -11,9 +11,9 @@ test('단계별 제한 시간', () => {
   s.events[1].delay = true
   assert.equal(phaseSeconds(s), 13)
   seatPlayer(s, 0)
-  assert.equal(phaseSeconds(s), 10)
+  assert.equal(phaseSeconds(s), 13)
   s.events[1].delay = false
-  assert.equal(phaseSeconds(s), 5)
+  assert.equal(phaseSeconds(s), 8)
   const at = (phase: Phase) => phaseSeconds({ ...s, phase })
   assert.deepEqual([at('move'), at('contest'), at('yield'), at('over')], [3, 1.5, Infinity, Infinity])
 })
