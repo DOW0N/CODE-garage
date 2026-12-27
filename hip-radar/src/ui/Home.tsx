@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { starText } from '../game/review.ts'
 import type { Kind } from './App.tsx'
 import { titleStage } from './stage3d.ts'
+import { dailyStage } from './stages.ts'
 import type { Data } from './storage.ts'
 
 type Props = {
@@ -30,7 +31,7 @@ export function Home({ onWake, data, saved, today, onUpdate, onResume, onReady, 
         {onUpdate && <button className="wide" onClick={onUpdate}>새 버전으로 바꾸기</button>}
         {!learned && !run && <button className="big go" onClick={() => onOpen('tutorial')}>배우기<small>처음이라면 1분만!</small></button>}
         {run && <button className="big go" onClick={onResume}>이어하기<small>{run.mode.kind === 'daily' ? '오늘의 출근길' : `${run.saved.state.stage.line} 연습`}, {stations[run.saved.state.station].name}부터</small></button>}
-        <button className="big" onClick={() => onReady('daily')}>오늘의 출근길<small>{dayText(today)}, {playing ? '하는 중' : day ? dayScore(day) : '아직 안 했어요'}</small></button>
+        <button className="big" onClick={() => onReady('daily')}>오늘의 출근길<small>{dayText(today)} {dailyStage(today).line}, {playing ? '하는 중' : day ? dayScore(day) : '아직 안 했어요'}</small></button>
         <button className={learned || run ? '' : 'wide'} onClick={() => onReady('practice')}>연습 모드</button>
         {(learned || run) && <button onClick={() => onOpen('tutorial')}>배우기</button>}
         <button onClick={() => onOpen('records')}>내 기록</button>

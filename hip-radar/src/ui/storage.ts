@@ -6,8 +6,8 @@ import type { State } from '../game/types.ts'
 export type Saved = { state: State; elapsed: number }
 export type Mode = { kind: 'daily'; date: string } | { kind: 'practice' }
 export type Data = {
-  /** 연습을 포함한 최고 점수 */
-  best: number | null
+  /** 무대(id)마다 연습을 포함한 최고 점수 */
+  best: Record<string, number>
   /** score가 null이면 시작만 한 날 */
   daily: Record<string, { score: number | null; stars: number }>
   settings: { haptic: boolean; music: boolean; voice: boolean; effects: boolean; textScale: number; tutorialDone: boolean }
@@ -16,7 +16,7 @@ export type Data = {
 export type Store = { getItem(k: string): string | null; setItem(k: string, v: string): void }
 
 export const TEXT_SCALES = [1, 1.15, 1.3]
-export const EMPTY: Data = { best: null, daily: {}, settings: { haptic: true, music: true, voice: true, effects: true, textScale: 1, tutorialDone: false }, run: null }
+export const EMPTY: Data = { best: {}, daily: {}, settings: { haptic: true, music: true, voice: true, effects: true, textScale: 1, tutorialDone: false }, run: null }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -41,7 +41,9 @@ export function load(store: Store): Data {
     } catch { return fallback }
   }
   return {
-    best: read('best', x => typeof x === 'number' ? x : null, null),
+    // 숫자 하나면 노선을 나누기 전의 기록이다
+    best: read('best', x => typeof x === 'number' ? { line2_morning: x }
+      : isObject(x) ? Object.fromEntries(Object.entries(x).filter(([, v]) => typeof v === 'number')) as Data['best'] : {}, {}),
     daily: read('daily', x => !isObject(x) ? {} : Object.fromEntries(Object.entries(x).filter(([date, v]) =>
       DATE.test(date) && isObject(v) && (v.score === null || typeof v.score === 'number') && [0, 1, 2, 3].includes(v.stars as number))) as Data['daily'], {}),
     settings: read('settings', x => {
@@ -68,9 +70,9 @@ export function startDaily(data: Data, date: string): { data: Data; mode: Mode }
   return { data: { ...data, daily: { ...data.daily, [date]: { score: null, stars: 0 } } }, mode: { kind: 'daily', date } }
 }
 
-export function finish(data: Data, mode: Mode, { total, stars }: Score): Data {
+export function finish(data: Data, mode: Mode, stageId: string, { total, stars }: Score): Data {
   return {
-    ...data, run: null, best: Math.max(data.best ?? 0, total),
+    ...data, run: null, best: { ...data.best, [stageId]: Math.max(data.best[stageId] ?? 0, total) },
     daily: mode.kind === 'daily' ? { ...data.daily, [mode.date]: { score: total, stars } } : data.daily,
   }
 }

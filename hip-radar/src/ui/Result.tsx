@@ -3,7 +3,7 @@ import { reviewOf, shareText } from '../game/review.ts'
 import { scoreOf } from '../game/score.ts'
 import type { State } from '../game/types.ts'
 
-type Props = { state: State; title: string; best: number | null; onAgain: () => void; onHome: () => void }
+type Props = { state: State; title: string; best: number | undefined; onAgain: () => void; onHome: () => void }
 
 export function Result({ state, title, best, onAgain, onHome }: Props) {
   const [notice, setNotice] = useState('')
@@ -29,7 +29,7 @@ export function Result({ state, title, best, onAgain, onHome }: Props) {
       <p>{state.ending === 'arrived' ? `${stage.stations.at(-1)!.name}에 도착했어요!` : `${stage.stations[state.station].name}에서 체력이 다했어요`}</p>
       <p className="stars" role="img" aria-label={`별 ${score.stars}개`}>{[1, 2, 3].map(n => <span key={n} className={n <= score.stars ? 'on' : ''}>★</span>)}</p>
       <p className="total">{score.total}<small>점</small></p>
-      <p className="hint">최고 점수 {best ?? score.total}점</p>
+      <p className="hint">{stage.line} 최고 점수 {best ?? score.total}점</p>
       <dl className="card">
         <dt>앉아서 간 구간 {player.seatedLegs}</dt><dd>+{score.seat}</dd>
         <dt>첫 착석 보너스</dt><dd>+{score.firstSeat}</dd>

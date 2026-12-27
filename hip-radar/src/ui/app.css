@@ -120,6 +120,7 @@ button small { display: block; font-size: .8rem; }
 .lines label { position: relative; flex: none; display: grid; place-items: center; width: 50px; height: 50px; border: var(--edge); border-radius: 50%; color: #fff; font-size: 24px; cursor: pointer; }
 .lines label:has(:checked) { box-shadow: 0 0 0 4px var(--sun), 0 0 0 7px var(--ink); } .lines label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 8px; }
 .lines input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.best b { display: inline-block; width: 1.5em; margin-right: 8px; border-radius: 50%; color: #fff; font-weight: 400; line-height: 1.5; text-align: center; }
 .about { display: grid; gap: 6px; font-size: .88rem; }
 .hint { font-size: .92rem; } .hint:empty { display: none; } .warn { color: #a12c18; }
 .stars { font-size: 3.4rem; line-height: 1; } .stars span { color: #fff; -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; margin: 0 5px; } .stars .on { color: var(--sun); }

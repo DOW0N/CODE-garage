@@ -200,12 +200,20 @@ const tests = {
     await quiet.getByRole('button', { name: /이어하기/ }).waitFor()
     return quiet
   },
-  async '연습은 노선을 골라 달리고, 오늘의 출근길은 2호선이다'() {
+  async '연습은 노선을 골라 달리고, 오늘의 출근길은 날마다 바뀐다'() {
     const page = await open('line', undefined, false)
     await page.getByRole('button', { name: '오늘의 출근길' }).click()
     assert.equal(await page.getByRole('radio').count(), 0)
     assert.match(await page.locator('.page').innerText(), /신도림에서 강남까지, 2호선/)
     await page.getByRole('button', { name: '뒤로' }).click()
+    await page.clock.pauseAt(86400_000 + 60000)
+    await page.reload()
+    assert.match(await page.getByRole('button', { name: '오늘의 출근길' }).innerText(), /1월 2일 3호선/)
+    await page.getByRole('button', { name: '오늘의 출근길' }).click()
+    assert.match(await page.locator('.page').innerText(), /동대입구에서 도곡까지, 3호선/)
+    await page.getByRole('button', { name: '출발!' }).click()
+    assert.match(await page.locator('.hud').innerText(), /3호선 다음 역\s*약수/)
+    await page.locator('.rest').click()
     await page.getByRole('button', { name: '연습 모드' }).click()
     assert.equal(await page.getByRole('radio').count(), 5)
     await page.getByRole('radio', { name: '5호선' }).check()
@@ -218,6 +226,15 @@ const tests = {
     await page.getByRole('button', { name: /이어하기/ }).click()
     for (let i = 0; i < 400 && !await over(page); i++) await page.clock.runFor(1000)
     assert.match(await page.locator('h1').innerText(), /5호선/)
+    const total = (await page.locator('.total').innerText()).replace(/\s/g, '')
+    await page.getByRole('button', { name: '처음으로' }).click()
+    await page.getByRole('button', { name: '내 기록' }).click()
+    assert.deepEqual((await page.locator('.best dd').allInnerTexts()).map(x => x.replace(/\s/g, '')), ['-', '-', '-', total, '-'])
+    await page.getByRole('button', { name: '뒤로' }).click()
+    await page.getByRole('button', { name: '연습 모드' }).click()
+    await page.getByRole('radio', { name: '5호선' }).check()
+    await page.getByRole('button', { name: '출발!' }).click()
+    for (let i = 0; i < 400 && !await over(page); i++) await page.clock.runFor(1000)
     await page.getByRole('button', { name: '다시 하기' }).click()
     assert.match(await page.locator('.hud').innerText(), /양평/)
     return page

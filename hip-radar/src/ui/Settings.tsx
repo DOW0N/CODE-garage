@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { Stage } from '../game/types.ts'
 import { dayScore, dayText } from './Home.tsx'
+import { lineOf } from './lines.ts'
+import { STAGES } from './stages.ts'
 import { TEXT_SCALES, type Data } from './storage.ts'
 
 export function Records({ data, onBack }: { data: Data; onBack: () => void }) {
@@ -8,8 +10,10 @@ export function Records({ data, onBack }: { data: Data; onBack: () => void }) {
   return (
     <main className="page">
       <h1>내 기록</h1>
-      <p className="total">{data.best ?? '-'}<small>점</small></p>
-      <p>연습을 포함한 최고 점수</p>
+      <section className="card best">
+        <h2>노선별 최고 점수</h2>
+        <dl>{STAGES.map(s => [<dt key={s.id}><b style={{ background: lineOf(s.line).color }}>{lineOf(s.line).label}</b>{s.line}</dt>, <dd key={`${s.id}s`}>{s.id in data.best ? `${data.best[s.id]}점` : '-'}</dd>])}</dl>
+      </section>
       <section className="card">
         <h2>최근 출근길</h2>
         {days.length ? <dl>{days.map(([date, day]) => [<dt key={date}>{dayText(date)}</dt>, <dd key={`${date}s`}>{dayScore(day)}</dd>])}</dl> : <p>아직 기록이 없어요</p>}

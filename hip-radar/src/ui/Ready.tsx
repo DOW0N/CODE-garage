@@ -2,13 +2,14 @@ import { useState } from 'react'
 import type { Stage } from '../game/types.ts'
 import type { Kind } from './App.tsx'
 import { lineOf } from './lines.ts'
-import { STAGES } from './stages.ts'
+import { dailyStage, STAGES } from './stages.ts'
+import { kstDate } from './storage.ts'
 
 type Props = { kind: Kind; played: boolean; losing: boolean; onStart: (stage: Stage, backpackFront: boolean) => void; onBack: () => void }
 
 export function Ready({ kind, played, losing, onStart, onBack }: Props) {
   const [backpack, setBackpack] = useState(false)
-  const [stage, setStage] = useState(STAGES[0]), { stations } = stage
+  const [stage, setStage] = useState(() => kind === 'daily' ? dailyStage(kstDate(new Date())) : STAGES[0]), { stations } = stage
   return (
     <main className="page">
       <h1>{kind === 'daily' ? '오늘의 출근길' : '연습 모드'}</h1>
