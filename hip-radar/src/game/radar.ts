@@ -26,7 +26,7 @@ export type SeatView = {
 }
 export type PlayerView = {
   arriving: number; last: number; phase: Phase; crowd: number; seats: SeatView[]
-  slotCounts: number[]; player: State['player']; event: LegEvent; stationTypes: PassengerType[]
+  slotCounts: number[]; doorCount: number; player: State['player']; event: LegEvent; stationTypes: PassengerType[]
   canSitPriority: boolean; visitor: 'elder' | 'pregnant' | null; contest: ReturnType<typeof contestView>
 }
 
@@ -49,6 +49,7 @@ export function playerView(s: State): PlayerView {
       }
     }),
     slotCounts: s.slots.map(x => x.length),
+    doorCount: s.door.length,
     player: s.player,
     event: { ...s.events[arriving] ?? s.events[0], visitor: null },
     stationTypes: s.stage.stations.map(x => x.mainType),
