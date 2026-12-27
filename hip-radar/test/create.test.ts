@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRun, lastStation, PLAYER } from '../src/game/create.ts'
-import { testStage } from './helpers.ts'
+import { testConfig, testStage } from './helpers.ts'
 
-const runs = Array.from({ length: 200 }, (_, i) => createRun(`c${i}`, testStage))
+const runs = Array.from({ length: 200 }, (_, i) => createRun(`c${i}`, testStage, { config: testConfig }))
 const people = runs.flatMap(s => s.passengers)
 
 test('같은 시드는 같은 판, 다른 시드는 다른 판', () => {

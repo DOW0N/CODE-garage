@@ -1,4 +1,5 @@
 // 시험용 값, 실제 데이터 아님
+import { CONFIG, type Config } from '../src/game/config.ts'
 import { createRun, PLAYER } from '../src/game/create.ts'
 import type { PassengerType, Stage, State } from '../src/game/types.ts'
 
@@ -14,6 +15,11 @@ export const testStage: Stage = {
   stations: rows.map(([name, transfer, mainType]) => ({ name, transfer, mainType, board: 1, alight: 1 })),
 }
 
+/** 밸런스를 조정해도 규칙 테스트가 흔들리지 않게 고정한 값. */
+export const testConfig: Config = {
+  ...CONFIG, boardersTotal: 40, pushFactor: [0, 0.1, 0.25, 0.4], stopRate: 0.15, stamina: { ...CONFIG.stamina, stop: -5 },
+}
+
 /** 깊게 얼려서, 상태를 직접 고치는 코드가 있으면 오류가 나게 한다. */
 export function freeze<T>(x: T): T {
   if (x && typeof x === 'object' && !Object.isFrozen(x)) { Object.freeze(x); Object.values(x).forEach(freeze) }
@@ -22,7 +28,7 @@ export function freeze<T>(x: T): T {
 
 /** 이벤트와 새 승객이 없고, 아무도 도중에 내리지 않는 조용한 판. */
 export function quietRun(seed = 'q'): State {
-  const s = createRun(seed, testStage)
+  const s = createRun(seed, testStage, { config: testConfig })
   s.events = s.events.map(() => ({ stop: null, delay: false, notice: false, visitor: null }))
   s.boarders = s.boarders.map(() => [])
   for (const p of s.passengers) Object.assign(p, { alight: 13, trap: null, scanStations: [13] })
