@@ -23,6 +23,8 @@ const [browser, browser3d] = await Promise.all([
 
 async function open(seed, setup = () => {}, start = true, touch = false) {
   const page = await browser.newPage({ viewport: { width: 360, height: 740 }, hasTouch: touch })
+  // 여러 화면이 한꺼번에 음악을 만들면 느려진다. 소리는 spy를 쓰는 확인과 3D 확인에서만 켠다
+  if (setup.name !== 'spy') await page.addInitScript(() => { window.AudioContext = undefined })
   await page.addInitScript(setup)
   page.setDefaultTimeout(5000)
   page.errors = []
@@ -143,6 +145,42 @@ const tests = {
     assert.equal(await station(page), 0)
     assert.equal(await phase(page), 'observe')
     return page
+  },
+  async '안내 방송은 역마다 한 번 나오고, 끄거나 화면을 벗어나면 멈춘다'() {
+    // 말하기와 소리 장치의 상태를 기록한다
+    const spy = () => {
+      window.spoken = []; window.cancels = 0
+      Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ lang: 'ko-KR' }], speak: u => window.spoken.push(u.text), cancel: () => window.cancels++ } })
+      window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text } }
+      const Real = AudioContext
+      window.AudioContext = class extends Real { constructor() { super(); window.audio = this } }
+    }
+    const spoken = page => page.evaluate(() => window.spoken)
+    const audio = (page, state) => page.waitForFunction(state => window.audio?.state === state, state)
+    const page = await open('say', spy)
+    await audio(page, 'running')
+    await page.clock.runFor(3000)
+    assert.equal((await spoken(page)).length, 1)
+    assert.match((await spoken(page))[0], /다음 역은 대림, 대림역입니다/)
+    const cancels = await page.evaluate(() => window.cancels)
+    await page.setViewportSize({ width: 740, height: 360 })
+    await audio(page, 'suspended')
+    assert.ok(await page.evaluate(() => window.cancels) > cancels)
+    await page.close()
+
+    const quiet = await open('say', spy, false)
+    await quiet.getByRole('button', { name: '설정' }).click()
+    await audio(quiet, 'running')
+    await quiet.getByRole('switch', { name: /배경음악/ }).click()
+    await quiet.getByRole('switch', { name: /안내방송/ }).click()
+    await audio(quiet, 'suspended')
+    await quiet.getByRole('button', { name: '뒤로' }).click()
+    await quiet.getByRole('button', { name: '연습 모드' }).click()
+    await quiet.getByRole('button', { name: '출발!' }).click()
+    await quiet.clock.runFor(3000)
+    assert.deepEqual(await spoken(quiet), [])
+    assert.equal(await quiet.evaluate(() => window.audio.state), 'suspended')
+    return quiet
   },
   async '저장소가 막혀도 게임을 할 수 있다'() {
     const page = await open('blocked', () => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('막힘', 'SecurityError') } }) })

@@ -1,5 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import line2 from '../../stages/line2_morning.json'
 import { createRun } from '../game/create.ts'
 import { scoreOf } from '../game/score.ts'
@@ -11,6 +11,8 @@ import { Ready } from './Ready.tsx'
 import { Result } from './Result.tsx'
 import { Records, Settings } from './Settings.tsx'
 import { EMPTY, finish, kstDate, load, save, startDaily, type Data, type Mode, type Saved, type Store } from './storage.ts'
+import { tune } from './sound.ts'
+import { useVisible } from './useClock.ts'
 
 const stage = line2 as Stage
 // localStorage는 막힌 브라우저에서 읽기만 해도 오류가 나므로, load와 save의 오류 처리 안에서 부른다
@@ -56,7 +58,13 @@ export function App() {
   }, [mode, update])
   const [tutorial] = useState(() => ({ state: createTutorial(stage), elapsed: 0 }))
   const noSave = useCallback(() => {}, [])
-  const { haptic } = data.settings
+  const { haptic, music, voice } = data.settings, visible = useVisible()
+  useEffect(() => {
+    tune({ music, voice }, visible)
+    const tap = () => tune({ music, voice }, visible, true)
+    window.addEventListener('click', tap, true)
+    return () => window.removeEventListener('click', tap, true)
+  }, [music, voice, visible])
   const home = () => setScreen({ at: 'home' })
 
   switch (screen.at) {
@@ -66,12 +74,12 @@ export function App() {
       onReady={kind => setScreen({ at: 'ready', kind })} onOpen={at => setScreen({ at })} />
     case 'ready': return <Ready kind={screen.kind} played={kstDate(new Date()) in data.daily} losing={data.run !== null}
       onStart={backpack => start(screen.kind, backpack)} onBack={home} />
-    case 'game': return <Game key={screen.initial.state.seed} initial={screen.initial} haptic={haptic} onSave={saveRun} onLeave={home}
+    case 'game': return <Game key={screen.initial.state.seed} initial={screen.initial} haptic={haptic} voice={voice} onSave={saveRun} onLeave={home}
       onOver={state => {
         const replay = state.seed.startsWith('daily-') ? state.seed : undefined
         setScreen({ at: 'result', mode: screen.mode, state, again: () => start('practice', state.player.backpackFront, replay) })
       }} />
-    case 'tutorial': return <Game initial={tutorial} tutorial haptic={haptic} onSave={noSave} onLeave={home} onOver={() => {
+    case 'tutorial': return <Game initial={tutorial} tutorial haptic={haptic} voice={voice} onSave={noSave} onLeave={home} onOver={() => {
       update({ ...latest.current, settings: { ...latest.current.settings, tutorialDone: true } })
       setScreen({ at: 'learned' })
     }} />

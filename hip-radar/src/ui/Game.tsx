@@ -5,18 +5,19 @@ import { phaseSeconds, stopAtSecond } from '../game/timing.ts'
 import type { Config } from '../game/config.ts'
 import type { Action, Row, State } from '../game/types.ts'
 import { TARGET_SEAT, TELL_SEAT, tipFor, tipText, tutorialAllows } from '../game/tutorial.ts'
-import { scanText } from '../game/words.ts'
+import { announceText, scanText } from '../game/words.ts'
 import { Car, ROWS } from './Car.tsx'
 import { Hud } from './Hud.tsx'
 import { buzz } from './haptic.ts'
+import { announce, hush } from './sound.ts'
 import type { Saved } from './storage.ts'
 import { useClock, useVisible } from './useClock.ts'
 
-type Props = { initial: Saved; tutorial?: boolean; haptic: boolean; onSave: (s: Saved) => void; onOver: (s: State) => void; onLeave: () => void }
+type Props = { initial: Saved; tutorial?: boolean; haptic: boolean; voice: boolean; onSave: (s: Saved) => void; onOver: (s: State) => void; onLeave: () => void }
 
 const ARRIVAL_SEC = 1.2
 
-export function Game({ initial, tutorial = false, haptic, onSave, onOver, onLeave }: Props) {
+export function Game({ initial, tutorial = false, haptic, voice, onSave, onOver, onLeave }: Props) {
   const [state, setState] = useState(initial.state)
   const [selected, setSelected] = useState<number | null>(null)
   const [arriving, setArriving] = useState(initial.state.phase === 'over' || initial.state.station > 0 || initial.elapsed > 0)
@@ -107,6 +108,12 @@ export function Game({ initial, tutorial = false, haptic, onSave, onOver, onLeav
     && view.seats.some(s => s.signal === 3 && s.kind !== 'priority' && Math.abs(s.slot - player.slot) <= 2)
   useEffect(() => { if (strong) buzz('strong', haptic) }, [strong, state.station])
   useEffect(() => { if (stopShown) buzz('stop', haptic) }, [stopShown])
+
+  const announcing = voice && !arriving && state.phase === 'observe'
+  useEffect(() => {
+    if (announcing) announce(announceText(state.stage.stations[state.station + 1], view.event.delay))
+  }, [announcing, state.station])
+  useEffect(() => hush, [])
 
   useEffect(() => {
     if (!visible) { setArriving(true); setBreaks(n => n + 1) }

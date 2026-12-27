@@ -27,6 +27,14 @@ export function Settings({ settings, stage, onChange, onClear, onBack }: Props) 
     <main className="page">
       <h1>설정</h1>
       <label className="card check">
+        <span>배경음악</span>
+        <input type="checkbox" role="switch" checked={settings.music} onChange={e => onChange({ ...settings, music: e.target.checked })} />
+      </label>
+      <label className="card check">
+        <span>안내방송<small>한국어 음성이 없는 기기에서는 알림음만 나요</small></span>
+        <input type="checkbox" role="switch" checked={settings.voice} onChange={e => onChange({ ...settings, voice: e.target.checked })} />
+      </label>
+      <label className="card check">
         <span>진동<small>지원하지 않는 기기에서는 울리지 않아요</small></span>
         <input type="checkbox" role="switch" checked={settings.haptic} onChange={e => onChange({ ...settings, haptic: e.target.checked })} />
       </label>

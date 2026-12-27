@@ -1,4 +1,4 @@
-import type { Signal, Stage, Trap } from './types.ts'
+import type { Signal, Stage, Station, Trap } from './types.ts'
 
 const DOING: Record<Signal, string[]> = {
   0: ['휴대폰을 보고 있다', '눈을 감고 있다', '창밖을 보고 있다'],
@@ -14,6 +14,10 @@ export function doingOf(signal: Signal, trap: Trap | null, id: number, calling =
   if (calling) return '"응, 거의 다 왔어"라고 통화한다'
   return DOING[signal][id % DOING[signal].length]
 }
+
+/** 소리로 읽는 안내 방송. 화면에 보이는 정보만 담는다. */
+export const announceText = ({ name, transfer }: Pick<Station, 'name' | 'transfer'>, delay: boolean) =>
+  `${delay ? '열차가 잠시 멈췄습니다. ' : ''}다음 역은 ${name}, ${name}역입니다.${transfer ? ` ${transfer}으로 갈아타실 분은 다음 역에서 내려 주세요.` : ''}`
 
 export const subject = (word: string) => word + ((word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '이' : '가')
 
