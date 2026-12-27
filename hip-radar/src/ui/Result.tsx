@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { reviewOf, shareText } from '../game/review.ts'
+import { achieved, type Mission } from '../game/missions.ts'
 import { scoreOf } from '../game/score.ts'
 import type { State } from '../game/types.ts'
 
-type Props = { state: State; title: string; best: number | undefined; onAgain: () => void; onHome: () => void }
+type Props = { state: State; mission: Mission | undefined; title: string; best: number | undefined; onAgain: () => void; onHome: () => void }
 
-export function Result({ state, title, best, onAgain, onHome }: Props) {
+export function Result({ state, mission, title, best, onAgain, onHome }: Props) {
   const [notice, setNotice] = useState('')
   const score = scoreOf(state), review = reviewOf(state), { player, stage } = state
   const missed = review.filter(r => r.missed).length
@@ -30,6 +31,8 @@ export function Result({ state, title, best, onAgain, onHome }: Props) {
       <p className="stars" role="img" aria-label={`별 ${score.stars}개`}>{[1, 2, 3].map(n => <span key={n} className={n <= score.stars ? 'on' : ''}>★</span>)}</p>
       <p className="total">{score.total}<small>점</small></p>
       <p className="hint">{stage.line} 최고 점수 {best ?? score.total}점</p>
+      {mission && <p className="card mission" data-done={achieved(state, mission)}><span>미션: {mission.text}</span>
+        <b>{achieved(state, mission) ? '성공! 도장을 받았어요' : state.ending === 'arrived' ? '아쉬워요. 다시 도전해 보세요' : '끝까지 가야 도장을 받아요'}</b></p>}
       <dl className="card">
         <dt>앉아서 간 구간 {player.seatedLegs}</dt><dd>+{score.seat}</dd>
         <dt>첫 착석 보너스</dt><dd>+{score.firstSeat}</dd>

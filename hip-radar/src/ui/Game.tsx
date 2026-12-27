@@ -13,11 +13,11 @@ import { announce, hush, play } from './sound.ts'
 import type { Saved } from './storage.ts'
 import { useClock, useVisible } from './useClock.ts'
 
-type Props = { initial: Saved; tutorial?: boolean; haptic: boolean; voice: boolean; onSave: (s: Saved) => void; onOver: (s: State) => void; onLeave: () => void }
+type Props = { initial: Saved; mission?: string; tutorial?: boolean; haptic: boolean; voice: boolean; onSave: (s: Saved) => void; onOver: (s: State) => void; onLeave: () => void }
 
 const ARRIVAL_SEC = 1.2
 
-export function Game({ initial, tutorial = false, haptic, voice, onSave, onOver, onLeave }: Props) {
+export function Game({ initial, mission, tutorial = false, haptic, voice, onSave, onOver, onLeave }: Props) {
   const [state, setState] = useState(initial.state)
   const [selected, setSelected] = useState<number | null>(null)
   const [arriving, setArriving] = useState(initial.state.phase === 'over' || initial.state.station > 0 || initial.elapsed > 0)
@@ -147,7 +147,7 @@ export function Game({ initial, tutorial = false, haptic, voice, onSave, onOver,
       <section className="talk" aria-live="polite">
         {seconds < Infinity && !arriving && timed &&
           <i key={phaseKey} className="timer" style={{ animationDuration: `${seconds}s`, animationDelay: `-${from}s`, animationPlayState: running ? 'running' : 'paused' }} />}
-        {tip ? <TipTalk text={tipText(tip, state)} /> : <Talk state={state} view={view} seat={stopShown ? null : passenger} message={stopShown ? '끼이익! 급정거!' : message} />}
+        {tip ? <TipTalk text={tipText(tip, state)} /> : <Talk mission={mission} state={state} view={view} seat={stopShown ? null : passenger} message={stopShown ? '끼이익! 급정거!' : message} />}
       </section>
       <section className="pad" inert={arriving} data-phase={state.phase} data-seated={player.seat !== null}>
         {state.phase === 'yield' ? <YieldButtons view={view} manner={state.config.manner} act={act} /> : <>
@@ -218,7 +218,7 @@ function Arrival({ state, back, told }: { state: State; back: boolean; told: str
 
 const TipTalk = ({ text }: { text: [string, string] }) => <><p><b>{text[0]}</b></p><p>{text[1]}</p></>
 
-function Talk({ state, view, seat, message }: { state: State; view: PlayerView; seat: PlayerView['seats'][number] | null; message: string }) {
+function Talk({ mission, state, view, seat, message }: { mission?: string; state: State; view: PlayerView; seat: PlayerView['seats'][number] | null; message: string }) {
   if (state.phase === 'yield') return <p><b>{view.visitor === 'elder' ? '어르신' : '임산부 승객'}</b>이 앞에 섰어요. 자리를 양보할까요?</p>
   if (state.phase === 'contest') return <><p><b>자리가 났어요!</b></p><p className="loud">앉기를 빨리 누르세요!</p></>
   if (state.phase === 'move') return <><p><b>곧 정차합니다</b></p><p>{view.crowd === 3 ? '매우 혼잡해서 움직일 수 없어요' : '안쪽이나 바깥쪽으로 한 칸 옮길 수 있어요'}</p></>
@@ -239,6 +239,7 @@ function Talk({ state, view, seat, message }: { state: State; view: PlayerView; 
   return <>
     <p><b>{message || title}</b></p>
     <p>{news || hint}</p>
+    {mission && <p className="goal">미션: {mission}</p>}
   </>
 }
 
