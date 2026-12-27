@@ -10,7 +10,7 @@ function seatLabel(s: SeatView, view: PlayerView) {
   const name = `${ROWS[s.row]} ${s.slot}번 좌석${s.kind === 'pregnant' ? ', 임산부 배려석' : ''}`
   if (view.player.seat === s.seat) return `${name}, 내 자리`
   if (s.who === null) return `${name}, 빈자리`
-  return `${name}, ${SIGNAL_NAMES[s.signal]}, ${s.cues.join(', ')}${view.player.claim === s.who ? ', 찜함' : ''}`
+  return `${name}, ${SIGNAL_NAMES[s.signal]}, ${s.cues.join(', ')}${view.player.claim === s.who ? ', 찜함' : ''}${view.player.tells.some(t => t.who === s.who) ? ', 알려 줌' : ''}`
 }
 
 type Props = { view: PlayerView; selected: number | null; hint: number | null; onSelect: (seat: number) => void; moving: boolean; jolt: boolean }
@@ -50,6 +50,7 @@ export function Car({ view, selected, hint, onSelect, moving, jolt }: Props) {
                 </span>}
                 {open && <span className="pop open" style={{ left: headX }}>빈자리!</span>}
                 {s.who !== null && player.claim === s.who && <span className="claim">찜</span>}
+                {s.who !== null && player.tells.some(t => t.who === s.who) && <span className="claim">알림</span>}
                 {s.kind === 'pregnant' && <span className="care">배려석</span>}
                 {flat && <span className="who">{mine ? '나' : s.who === null ? '빈자리' : s.cues[0]}</span>}
               </button>

@@ -32,7 +32,7 @@ export type Rival = { who: number; at: number; prefers: Row }
 export type Press = { row: Row; at: number }
 
 export type State = {
-  version: 2
+  version: 3
   seed: string
   stage: Stage
   config: Config
@@ -60,6 +60,9 @@ export type State = {
     seatedLegs: number
     firstSeat: { station: number; priority: boolean } | null
     manner: number
+    /** 곧 일어날 거라고 알려 준 승객. since = 알려 줄 때 마지막으로 떠난 역. */
+    tells: { who: number; since: number }[]
+    tellScore: { hits: number; streak: number; points: number }
     pushed: boolean
     /** 서 있을 때 2칸 이내에서 중간 이상 신호를 보인 승객. 결과 해설에 쓴다. */
     noticed: number[]
@@ -74,6 +77,7 @@ export type State = {
 export type Action =
   | { type: 'scan'; who: number }
   | { type: 'claim'; who: number | null }
+  | { type: 'tell'; who: number }
   | { type: 'grab'; reaction: number | null }
   /** station은 화면이 보고 있던 역. 두 번 눌려도 다음 구간까지 넘기지 않게 한다. */
   | { type: 'endObserve'; station: number }

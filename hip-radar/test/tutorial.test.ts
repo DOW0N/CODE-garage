@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { playerView } from '../src/game/radar.ts'
 import { step } from '../src/game/step.ts'
-import { createTutorial, TARGET_SEAT, tipFor, tutorialAllows } from '../src/game/tutorial.ts'
+import { createTutorial, TARGET_SEAT, TELL_SEAT, tipFor, tutorialAllows } from '../src/game/tutorial.ts'
 import type { Action } from '../src/game/types.ts'
 import { testStage } from './helpers.ts'
 
@@ -29,10 +29,13 @@ test('안내대로 하면 두 번째 역에서 앉아 완주한다', () => {
   assert.equal(go({ type: 'endObserve', station: 1 }), 'wait')
   assert.equal(go({ type: 'move', dir: 0, at: 3 }), 'sit')
   assert.deepEqual(playerView(s).contest, [{ row: 0, claimed: true, takenAt: null }])
-  assert.equal(go({ type: 'sit', presses: [{ row: 0, at: 0 }] }), 'done')
+  assert.equal(go({ type: 'sit', presses: [{ row: 0, at: 0 }] }), 'tell')
   assert.equal(s.player.seat, TARGET_SEAT)
+  assert.equal(playerView(s).seats[TELL_SEAT].signal, 3)
+  assert.equal(tutorialAllows(s, null, { type: 'endObserve', station: 2 }), false)
+  assert.equal(go({ type: 'tell', who: s.seats[TELL_SEAT].who! }), 'done')
   go({ type: 'endObserve', station: 2 })
-  assert.equal(s.ending, 'arrived')
+  assert.deepEqual([s.ending, s.player.tellScore.hits], ['arrived', 1])
 })
 test('안내하지 않은 행동은 막는다', () => {
   let s = createTutorial(testStage)

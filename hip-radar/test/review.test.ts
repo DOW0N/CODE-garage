@@ -63,6 +63,6 @@ test('노약자석 승객은 단서가 보이지 않으므로 뺀다', () => {
   assert.deepEqual(reviewOf(s), [])
 })
 test('공유 글에는 승객 정보가 없다', () => {
-  const score = { total: 84, seat: 70, firstSeat: 0, stamina: 14, manner: 0, stars: 2 } as const
+  const score = { total: 84, seat: 70, firstSeat: 0, stamina: 14, manner: 0, tell: 0, stars: 2 } as const
   assert.equal(shareText('오늘의 출근길 12/27', score, 7), '엉덩이 레이더 | 오늘의 출근길 12/27 | ★★☆ 84점 | 7구간 앉아 감')
 })

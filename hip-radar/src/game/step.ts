@@ -26,6 +26,7 @@ function allowed(s: State, a: Action): boolean {
     case 'claim':
       return phase === 'observe'
         && (a.who === null || a.who >= 0 && s.seats.some(x => x.who === a.who && x.kind !== 'priority'))
+    case 'tell': return phase === 'observe' && canTell(s, a.who)
     case 'grab': return phase === 'observe' && stopPending(s)
     case 'endObserve': return phase === 'observe' && a.station === s.station
     case 'move': return phase === 'move'
@@ -43,6 +44,9 @@ function apply(d: State, a: Action): void {
       return
     case 'claim':
       d.player.claim = a.who
+      return
+    case 'tell':
+      d.player.tells.push({ who: a.who, since: d.station })
       return
     case 'grab':
       grab(d, a.reaction)
@@ -75,6 +79,31 @@ function apply(d: State, a: Action): void {
       resolveContest(d, a.presses)
       return
   }
+}
+
+/** 노약자석에 앉아 있을 때는 점수를 얻을 수 없다. */
+export function canTell(s: State, who: number): boolean {
+  const { seat, tells } = s.player
+  return seat !== null && s.seats[seat].kind !== 'priority' && who >= 0
+    && s.seats.some(x => x.who === who && x.kind !== 'priority')
+    && !tells.some(t => t.since === s.station || t.who === who)
+}
+
+/** 막 도착한 역에서 내리는 승객을 알려 줬는지 따진다. */
+function settleTells(d: State): void {
+  const { points, streak, streakMax } = d.config.tell, score = d.player.tellScore
+  d.player.tells = d.player.tells.filter(({ who, since }) => {
+    const lead = d.station - since
+    if (d.passengers[who].alight === d.station) {
+      score.points += points[lead - 1] + Math.min(score.streak * streak, streakMax)
+      score.hits++
+      score.streak++
+      return false
+    }
+    if (lead < points.length) return true
+    score.streak = 0
+    return false
+  })
 }
 
 const emptyPriority = (s: State) => s.seats.findIndex(x => x.kind === 'priority' && x.who === null)
@@ -118,6 +147,7 @@ function arrive(d: State): void {
   if (seat && seat.kind !== 'priority') player.seatedLegs++
   d.station++
   Object.assign(player, { stopHandled: false, pushed: false, scansLeft: d.config.scansPerLeg })
+  settleTells(d)
   changeStamina(d, seat ? d.config.stamina.sit : d.config.stamina.stand)
   if (d.phase === 'over') return
   if (d.station === lastStation(d)) { d.phase = 'over'; d.ending = 'arrived'; return }

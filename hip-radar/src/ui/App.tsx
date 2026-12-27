@@ -82,6 +82,7 @@ export function App() {
         <ul className="card rules">
           <li>실제 판에서는 <b>8초</b> 안에 살펴봐야 해요.</li>
           <li>졸다가 깼거나 짐을 정리할 뿐인 <b>헷갈리는 사람</b>도 있어요.</li>
+          <li>앉은 뒤에는 구간마다 한 명씩 <b>알려 주기</b>를 할 수 있어요.</li>
           <li>급정거하면 <b>손잡이 잡기</b>를 바로 누르세요.</li>
         </ul>
         <div className="menu"><button className="big" onClick={() => setScreen({ at: 'ready', kind: 'daily' })}>오늘의 출근길</button><button className="wide" onClick={home}>처음으로</button></div>

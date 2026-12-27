@@ -80,7 +80,7 @@ button small { display: block; font-size: .8rem; }
 .yield button { font-size: 1.3rem; }
 .pad .grab { position: absolute; inset: 0 10px 16px; background: var(--red); color: #fff; font-size: 2.3rem; }
 .arrival { position: absolute; z-index: 4; top: 32%; left: 50%; width: min(80%, 340px); transform: translate(-50%, -50%) rotate(-2deg); padding: 12px 14px 16px; border: 4px solid var(--ink); border-radius: 22px; background: var(--paper); box-shadow: 0 7px 0 var(--ink); text-align: center; animation: land .25s; }
-.arrival strong { font-size: 2.1rem; font-weight: 400; } .arrival .pushed { color: var(--red); font-size: 1.4rem; }
+.arrival strong { font-size: 2.1rem; font-weight: 400; } .arrival .told { color: var(--green); font-size: 1.4rem; } .arrival .pushed { color: var(--red); font-size: 1.4rem; }
 @keyframes land { from { transform: translate(-50%, -90%) scale(.7); } }
 @media (max-height: 680px) {
   .pad { grid-template: 'a a a' 44px 'l s r' 66px / 62px 1fr 62px; } .yield { grid-area: 1 / 1 / 3 / 4; }
@@ -125,7 +125,7 @@ button small { display: block; font-size: .8rem; }
 .rest i::before { content: ''; position: absolute; inset: 5px 6px; border: solid var(--ink); border-width: 0 4px; }
 
 /* 튜토리얼에서 누를 곳 */
-.seat[data-hint=true]::after, [data-tip=scan] .pad .scan, [data-tip=claim] .claiming, [data-tip=move] .leave:enabled, [data-tip=move] .mv.right:enabled, [data-tip=wait] .leave:enabled { animation: here .6s infinite alternate; outline: 5px solid #1b62c4; outline-offset: 2px; }
+.seat[data-hint=true]::after, [data-tip=scan] .pad .scan, [data-tip=claim] .claiming, [data-tip=move] .leave:enabled, [data-tip=move] .mv.right:enabled, [data-tip=wait] .leave:enabled, [data-tip=tell] .tell:enabled { animation: here .6s infinite alternate; outline: 5px solid #1b62c4; outline-offset: 2px; }
 .seat[data-hint=true]::after { content: ''; position: absolute; inset: 2px; border-radius: 14px; }
 @keyframes here { to { outline-offset: 7px; } }
 

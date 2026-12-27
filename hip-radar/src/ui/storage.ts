@@ -25,7 +25,7 @@ function readRun(x: unknown): Data['run'] {
   if (!isObject(x) || !isObject(x.mode) || !isObject(x.saved)) return null
   const run = x as NonNullable<Data['run']>, { state, elapsed } = run.saved
   if (run.mode.kind !== 'practice' && !(run.mode.kind === 'daily' && DATE.test(run.mode.date))) return null
-  if (state.version !== 2 || !state.phase || typeof elapsed !== 'number' || elapsed < 0 || !state.stage.stations[state.station]) return null
+  if (state.version !== 3 || !state.phase || typeof elapsed !== 'number' || elapsed < 0 || !state.stage.stations[state.station]) return null
   // 화면이 쓰는 계산을 미리 해 본다. 깨진 판이면 여기서 오류가 나서 버려진다
   playerView(state)
   phaseSeconds(state)

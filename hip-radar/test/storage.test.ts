@@ -7,7 +7,7 @@ import { quietRun } from './helpers.ts'
 const memory = (init: Record<string, string> = {}): Store & { all: Record<string, string> } => ({
   all: init, getItem(k) { return this.all[k] ?? null }, setItem(k, v) { this.all[k] = v },
 })
-const score = (total: number, stars: Score['stars'] = 1): Score => ({ total, stars, seat: 0, firstSeat: 0, stamina: 0, manner: 0 })
+const score = (total: number, stars: Score['stars'] = 1): Score => ({ total, stars, seat: 0, firstSeat: 0, stamina: 0, manner: 0, tell: 0 })
 const full = (): Data => ({
   best: 90, daily: { '2026-12-27': { score: 84, stars: 2 } }, settings: { haptic: false, textScale: 1.3, tutorialDone: true },
   run: { mode: { kind: 'daily', date: '2026-12-27' }, saved: { state: quietRun(), elapsed: 2.5 } },

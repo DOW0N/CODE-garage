@@ -33,6 +33,7 @@ export function Result({ state, title, best, onAgain, onHome }: Props) {
       <dl className="card">
         <dt>앉아서 간 구간 {player.seatedLegs}</dt><dd>+{score.seat}</dd>
         <dt>첫 착석 보너스</dt><dd>+{score.firstSeat}</dd>
+        <dt>알려 줘서 맞힌 사람 {player.tellScore.hits}</dt><dd>+{score.tell}</dd>
         <dt>남은 체력 {player.stamina}</dt><dd>+{Math.round(score.stamina)}</dd>
         <dt>매너</dt><dd>{score.manner > 0 && '+'}{score.manner}</dd>
       </dl>

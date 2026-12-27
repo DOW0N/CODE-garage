@@ -30,6 +30,13 @@ export function planBy(view: PlayerView, remaining: Remaining): Plan {
   return { claim: best?.who ?? null, dir: Math.sign(target - here) as Plan['dir'] }
 }
 
+/** 앉은 뒤 알려 줄 승객. 점수가 가장 큰 때에 알려 준다. */
+function tellBy(view: PlayerView, remaining: Remaining, points: number[]): number | null {
+  const told = view.player.tells.map(t => t.who)
+  const rated = occupied(view).filter(s => !told.includes(s.who!)).map(s => ({ who: s.who!, value: points[Math.ceil(remaining(s) ?? 99) - 1] ?? 0 }))
+  return rated.filter(s => s.value > 0).sort((a, b) => b.value - a.value)[0]?.who ?? null
+}
+
 const typeOf = (cues: string[]) =>
   (Object.keys(CUES) as PassengerType[]).find(t => CUES[t].includes(cues[0]))
 
@@ -51,7 +58,7 @@ export function clueRemaining(view: PlayerView): Remaining {
 
 /** 2칸 안에서 신호가 강한 순서로 스캔한다. */
 const pickScans = (view: PlayerView) => occupied(view)
-  .filter(s => !s.scan && Math.abs(s.slot - view.player.slot) <= 2)
+  .filter(s => !s.scan && (view.player.seat !== null || Math.abs(s.slot - view.player.slot) <= 2))
   .sort((a, b) => b.signal - a.signal || a.seat - b.seat)
   .slice(0, view.player.scansLeft).map(s => s.who!)
 
@@ -62,7 +69,19 @@ export function play(seed: string, stage: Stage, bot: BotName, config?: Config):
     const r = (key: string) => roll(seed, 'bot', bot, s.station, key)
     switch (s.phase) {
       case 'observe': {
-        if (s.player.seat !== null) { act({ type: 'endObserve', station: s.station }); break }
+        const truth = (view: PlayerView): Remaining => seat => {
+          const { alight } = s.passengers[seat.who!]
+          return alight > view.last ? null : alight - view.arriving + 1
+        }
+        if (s.player.seat !== null) {
+          if (bot === 'clue') for (const who of pickScans(playerView(s))) act({ type: 'scan', who })
+          const view = playerView(s), seats = occupied(view)
+          const who = bot === 'random' ? seats[Math.floor(r('tell') * seats.length)]?.who ?? null
+            : tellBy(view, bot === 'clue' ? clueRemaining(view) : truth(view), s.config.tell.points)
+          if (who !== null) act({ type: 'tell', who })
+          act({ type: 'endObserve', station: s.station })
+          break
+        }
         if (s.events[s.station + 1].stop) act({ type: 'grab', reaction: r('grab') < (bot === 'random' ? 0.5 : 0.9) ? 0.4 : null })
         // 급정거로 체력이 다했을 수 있다
         if (playerView(s).phase === 'over') break
@@ -70,11 +89,7 @@ export function play(seed: string, stage: Stage, bot: BotName, config?: Config):
         if (bot !== 'random') {
           if (bot === 'clue') for (const who of pickScans(playerView(s))) act({ type: 'scan', who })
           const view = playerView(s)
-          const truth: Remaining = seat => {
-            const { alight } = s.passengers[seat.who!]
-            return alight > view.last ? null : alight - view.arriving + 1
-          }
-          const plan = planBy(view, bot === 'clue' ? clueRemaining(view) : truth)
+          const plan = planBy(view, bot === 'clue' ? clueRemaining(view) : truth(view))
           act({ type: 'claim', who: plan.claim })
           dir = plan.dir
         }
