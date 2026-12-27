@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRun, PLAYER } from '../src/game/create.ts'
 import { crowdLevel, playerView, signalOf } from '../src/game/radar.ts'
 import type { Passenger } from '../src/game/types.ts'
-import { testStage } from './helpers.ts'
+import { testConfig, testStage } from './helpers.ts'
 
 const base: Passenger = {
   id: 0, role: 'general', type: 'office', origin: 0, alight: 5, cues: [], trap: null, trapOffset: 2, scanStations: [5], seatedAt: 0,
@@ -34,7 +34,7 @@ function playerViewSignal(arriving: number) {
 }
 
 test('혼잡도 경계', () => {
-  const s = createRun('v', testStage)
+  const s = createRun('v', testStage, { config: testConfig })
   const level = (n: number) => crowdLevel({ ...s, slots: [[], [PLAYER]], door: Array(n - 1).fill(0) })
   assert.deepEqual([5, 6, 10, 11, 15, 16].map(level), [0, 1, 1, 2, 2, 3])
 })
@@ -47,6 +47,8 @@ test('스캔 전에는 세부 단서가 없고, 스캔하면 지난 역을 뺀 �
   assert.deepEqual(playerView(s).seats[3].scan, { stations: [4, 5], trap: null })
   s.station = 4
   assert.deepEqual(playerView(s).seats[3].scan, { stations: [5], trap: null })
+  s.passengers[id].trap = 'call'
+  assert.equal(playerView(s).seats[3].scan!.trap, 'call')
 })
 test('숨은 정보가 시야에 새지 않는다', () => {
   for (let i = 0; i < 50; i++) {

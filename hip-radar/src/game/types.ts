@@ -72,7 +72,8 @@ export type Action =
   | { type: 'scan'; who: number }
   | { type: 'claim'; who: number | null }
   | { type: 'grab'; reaction: number | null }
-  | { type: 'endObserve' }
+  /** station은 화면이 보고 있던 역. 두 번 눌려도 다음 구간까지 넘기지 않게 한다. */
+  | { type: 'endObserve'; station: number }
   | { type: 'move'; dir: -1 | 0 | 1; at: number }
   | { type: 'sitPriority' }
   | { type: 'yield'; accept: boolean }

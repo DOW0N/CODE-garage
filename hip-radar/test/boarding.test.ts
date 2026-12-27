@@ -60,6 +60,8 @@ test('매우 혼잡할 때 문 옆 칸의 밀림 확률은 40%, 백팩을 앞으
   const normal = pushRate(7, false), backpack = pushRate(7, true)
   assert.ok(normal > 0.37 && normal < 0.43, String(normal))
   assert.ok(backpack > 0.17 && backpack < 0.23, String(backpack))
+  const middle = pushRate(3, false) // 혼잡도 2라서 25% × 3/7
+  assert.ok(middle > 0.08 && middle < 0.135, String(middle))
 })
 test('칸 1, 꽉 찬 옆 칸, 탄 사람이 많지 않을 때는 밀리지 않는다', () => {
   for (let i = 0; i < 60; i++) {
@@ -152,7 +154,7 @@ test('아주 붐벼도 사람이 겹치거나 칸을 넘지 않는다', () => {
       assert.ok(n < 60)
       const pick = (max: number) => rollInt(`busy${i}`, 0, max, n)
       const actions: Record<string, Action> = {
-        observe: { type: 'endObserve' },
+        observe: { type: 'endObserve', station: s.station },
         move: { type: 'move', dir: (pick(2) - 1) as -1 | 0 | 1, at: 0 },
         yield: { type: 'yield', accept: pick(1) === 1 },
         contest: { type: 'sit', presses: [{ row: pick(1) as 0 | 1, at: 0.5 }] },
@@ -164,4 +166,27 @@ test('아주 붐벼도 사람이 겹치거나 칸을 넘지 않는다', () => {
       assert.ok(s.slots.every(x => x.length <= 2) && s.door.length <= 11)
     }
   }
+})
+
+test('방문 승객도 탄 사람으로 센다', () => {
+  const { s } = withVisitor('elder', s => {
+    empty(putPlayer(s, 5))
+    s.config = { ...s.config, pushFactor: [9, 9, 9, 9] }
+  })
+  assert.equal(s.player.slot, 4)
+})
+test('기본 설정에서 양보 이벤트가 실제로 나온다', () => {
+  let yields = 0
+  for (let i = 0; i < 300; i++) {
+    let s = createRun(`y${i}`, testStage)
+    while (s.phase !== 'over') {
+      if (s.phase === 'yield') yields++
+      const actions: Record<string, Action> = {
+        observe: { type: 'endObserve', station: s.station }, move: { type: 'move', dir: 0, at: 0 },
+        yield: { type: 'yield', accept: false }, contest: { type: 'sit', presses: [{ row: 0, at: 0.3 }, { row: 1, at: 0.3 }] },
+      }
+      s = step(s, actions[s.phase])
+    }
+  }
+  assert.ok(yields > 0)
 })

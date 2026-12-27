@@ -13,7 +13,7 @@ function randomAction(s: State, seed: string, n: number): Action {
     case 'observe': {
       const who = s.seats[rollInt(seed, 0, 19, n, 'seat')].who
       return ([
-        { type: 'endObserve' }, { type: 'endObserve' }, { type: 'grab', reaction: roll(seed, n, 'grab') },
+        { type: 'endObserve', station: s.station }, { type: 'endObserve', station: s.station }, { type: 'grab', reaction: roll(seed, n, 'grab') },
         { type: 'scan', who: who ?? 0 }, { type: 'claim', who },
       ] as Action[])[int(4)]
     }

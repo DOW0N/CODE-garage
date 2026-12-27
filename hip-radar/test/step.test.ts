@@ -5,7 +5,9 @@ import { step } from '../src/game/step.ts'
 import type { Action, State } from '../src/game/types.ts'
 import { freeze, putPlayer, quietRun, seatPlayer } from './helpers.ts'
 
-const go = (s: State, ...actions: Action[]) => actions.reduce(step, freeze(s))
+const end = (s: State): Action => ({ type: 'endObserve', station: s.station })
+const go = (s: State, ...actions: (Action | 'end')[]) =>
+  actions.reduce<State>((x, a) => step(x, a === 'end' ? end(x) : a), freeze(s))
 const stay: Action = { type: 'move', dir: 0, at: 0 }
 /** 플레이어 칸만 남기고 비운다. */
 const alone = (slot: number) => {
@@ -16,12 +18,12 @@ const alone = (slot: number) => {
 const withStop = (s: State, dir: -1 | 1 = 1) => { s.events[1].stop = dir; return s }
 
 test('서서 가면 체력 -8, 앉아 가면 +3이고 100을 넘지 않는다', () => {
-  const standing = go(quietRun(), { type: 'endObserve' }, stay)
+  const standing = go(quietRun(), 'end', stay)
   assert.deepEqual([standing.player.stamina, standing.station, standing.player.seatedLegs], [92, 1, 0])
   for (const [from, to] of [[90, 93], [99, 100]]) {
     const s = seatPlayer(quietRun(), 3)
     s.player.stamina = from
-    const next = go(s, { type: 'endObserve' })
+    const next = go(s, 'end')
     assert.deepEqual([next.player.stamina, next.player.seatedLegs, next.station], [to, 1, 1])
   }
 })
@@ -33,19 +35,19 @@ test('급정거: 0.8초까지 성공', () => {
   }
 })
 test('급정거를 처리하지 않고 넘기면 놓친 것이다', () => {
-  assert.equal(go(withStop(alone(4)), { type: 'endObserve' }).player.stamina, 95)
-  assert.equal(go(withStop(alone(4)), { type: 'grab', reaction: 0.1 }, { type: 'endObserve' }).player.stamina, 100)
+  assert.equal(go(withStop(alone(4)), 'end').player.stamina, 95)
+  assert.equal(go(withStop(alone(4)), { type: 'grab', reaction: 0.1 }, 'end').player.stamina, 100)
 })
 test('급정거로 밀릴 칸이 없거나 꽉 차면 제자리', () => {
-  assert.equal(go(withStop(alone(7)), { type: 'endObserve' }).player.slot, 7)
+  assert.equal(go(withStop(alone(7)), 'end').player.slot, 7)
   const s = withStop(alone(4))
   s.slots[5] = [20, 21]
-  assert.equal(go(s, { type: 'endObserve' }).player.slot, 4)
+  assert.equal(go(s, 'end').player.slot, 4)
 })
 test('앉아 있으면 급정거의 영향이 없다', () => {
   const s = withStop(seatPlayer(quietRun(), 3))
   s.player.stamina = 50
-  assert.equal(go(s, { type: 'endObserve' }).player.stamina, 53)
+  assert.equal(go(s, 'end').player.stamina, 53)
 })
 test('급정거로 체력이 0이 되면 바로 끝난다', () => {
   const s = withStop(alone(4))
@@ -58,7 +60,7 @@ test('도착해서 체력이 0이면 강남이어도 녹초', () => {
     const s = alone(4)
     s.station = 11
     s.player.stamina = stamina
-    return go(s, { type: 'endObserve' }, stay)
+    return go(s, 'end', stay)
   }
   assert.equal(finish(8).ending, 'exhausted')
   const ok = finish(9)
@@ -76,14 +78,14 @@ test('단계에 맞지 않는 행동은 상태를 바꾸지 않는다', () => {
   same(s, { type: 'scan', who: 9999 })
   same(s, { type: 'scan', who: PLAYER })
   same(s, { type: 'claim', who: s.seats.find(x => x.kind === 'priority' && x.who !== null)!.who })
-  const moving = go(s, { type: 'endObserve' })
+  const moving = go(s, 'end')
   assert.equal(moving.phase, 'move')
-  same(moving, { type: 'endObserve' })
+  same(moving, end(moving))
   same(moving, { type: 'scan', who })
   const grabbed = go(withStop(quietRun()), { type: 'grab', reaction: 0.1 })
   same(grabbed, { type: 'grab', reaction: null })
   const over = go({ ...s, phase: 'over' })
-  same(over, { type: 'endObserve' })
+  same(over, end(over))
 })
 test('스캔은 구간마다 2회, 같은 승객은 한 번만', () => {
   const s = freeze(quietRun())
@@ -93,7 +95,7 @@ test('스캔은 구간마다 2회, 같은 승객은 한 번만', () => {
   assert.equal(step(one, { type: 'scan', who: a }), one)
   const two = step(one, { type: 'scan', who: b })
   assert.equal(step(two, { type: 'scan', who: c }), two)
-  assert.equal(go(two, { type: 'endObserve' }, stay).player.scansLeft, 2)
+  assert.equal(go(two, 'end', stay).player.scansLeft, 2)
 })
 test('찜은 바꾸거나 풀 수 있다', () => {
   const s = quietRun()
@@ -102,7 +104,7 @@ test('찜은 바꾸거나 풀 수 있다', () => {
   assert.equal(go(s, { type: 'claim', who: a }, { type: 'claim', who: null }).player.claim, null)
 })
 
-const moved = (s: State, dir: -1 | 1, at = 0) => go(s, { type: 'endObserve' }, { type: 'move', dir, at }).player.slot
+const moved = (s: State, dir: -1 | 1, at = 0) => go(s, 'end', { type: 'move', dir, at }).player.slot
 test('이동', () => {
   assert.equal(moved(alone(4), 1, 3), 5)
   assert.equal(moved(alone(4), -1), 3)
@@ -138,7 +140,7 @@ test('출근러는 옆 칸의 강함 좌석 앞으로 간다. 함정에도 속�
   for (const [seat, trap, expected] of [[5, null, 5], [3, 'wake', 3], [6, null, 4], [4, null, 4]] as const) {
     const { s, slotOf } = setup(seat, trap)
     if (seat === 4) s.passengers[s.seats[4].who!].alight = 1 // 옆 칸에도 강함이 있지만 이미 강함 앞
-    const next = go(s, { type: 'endObserve' }, stay)
+    const next = go(s, 'end', stay)
     const at = slotOf(next)
     // 자리가 나서 앉았으면 좌석의 칸으로 본다
     const seat2 = next.seats.find(x => x.who === s.slots[4][0])
@@ -147,7 +149,7 @@ test('출근러는 옆 칸의 강함 좌석 앞으로 간다. 함정에도 속�
 })
 
 test('노약자석: 칸 1에서만, 매너 -20, 구간 점수 없음', () => {
-  const at = (slot: number) => go(alone(slot), { type: 'endObserve' })
+  const at = (slot: number) => go(alone(slot), 'end')
   const far = at(2)
   assert.equal(step(far, { type: 'sitPriority' }), far)
   const next = go(at(1), { type: 'sitPriority' })
@@ -155,11 +157,48 @@ test('노약자석: 칸 1에서만, 매너 -20, 구간 점수 없음', () => {
   assert.deepEqual([next.player.manner, next.player.seatedLegs, next.player.stamina], [-20, 0, 100])
   assert.equal(next.player.firstSeat!.priority, true)
   assert.ok(!next.slots.flat().includes(PLAYER))
-  assert.equal(go(next, { type: 'endObserve' }).player.seatedLegs, 0)
+  assert.equal(go(next, 'end').player.seatedLegs, 0)
 })
 test('노약자석이 꽉 차 있으면 앉을 수 없다', () => {
   const s = alone(1)
   for (const x of s.seats) x.who ??= 5
-  const moving = go(s, { type: 'endObserve' })
+  const moving = go(s, 'end')
   assert.equal(step(moving, { type: 'sitPriority' }), moving)
+})
+
+test('앉아 있을 때 관찰 끝내기가 두 번 와도 한 구간만 간다', () => {
+  const s = freeze(seatPlayer(quietRun(), 3))
+  const next = step(s, end(s))
+  assert.equal(next.station, 1)
+  assert.equal(step(next, end(s)), next)
+})
+test('빈 좌석을 눌러도 스캔 횟수가 줄지 않는다', () => {
+  const s = freeze(quietRun())
+  const who = s.seats.find(x => x.who === null)!.who
+  assert.equal(step(s, { type: 'scan', who: who as unknown as number }), s)
+})
+test('처리하지 않은 급정거로 체력이 0이 되면 이동 단계로 가지 않는다', () => {
+  const s = withStop(alone(4))
+  s.player.stamina = 5
+  assert.deepEqual([go(s, 'end').phase, go(s, 'end').ending], ['over', 'exhausted'])
+})
+test('다음 구간의 급정거도 다시 대응해야 한다', () => {
+  const s = withStop(alone(4))
+  s.events[2].stop = 1
+  const second = go(s, { type: 'grab', reaction: 0.1 }, 'end', stay)
+  assert.equal(second.player.stamina, 92)
+  assert.equal(go(second, 'end').player.stamina, 87)
+})
+test('출근러는 매우 혼잡하면 못 움직이고, 플레이어가 앉아 있어도 움직인다', () => {
+  const setup = (crowd: number) => {
+    const s = seatPlayer(quietRun(), 0)
+    const fast = s.passengers.find(p => p.role === 'fast')!.id
+    s.slots = s.slots.map((_, i) => i === 4 ? [fast] : [])
+    s.door = Array.from({ length: crowd }, (_, i) => 900 + i)
+    for (const id of s.door) s.passengers[id] = { ...s.passengers[0], id, seatedAt: null }
+    Object.assign(s.passengers[s.seats[4].who!], { trap: 'wake', trapOffset: 1 })
+    return go(s, 'end').slots.findIndex(ids => ids.includes(fast))
+  }
+  assert.equal(setup(0), 5)
+  assert.equal(setup(15), 4)
 })

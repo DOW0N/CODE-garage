@@ -62,7 +62,7 @@ export function play(seed: string, stage: Stage, bot: BotName, config?: Config):
     const r = (key: string) => roll(seed, 'bot', bot, s.station, key)
     switch (s.phase) {
       case 'observe': {
-        if (s.player.seat !== null) { act({ type: 'endObserve' }); break }
+        if (s.player.seat !== null) { act({ type: 'endObserve', station: s.station }); break }
         if (s.events[s.station + 1].stop) act({ type: 'grab', reaction: r('grab') < (bot === 'random' ? 0.5 : 0.9) ? 0.4 : null })
         // 급정거로 체력이 다했을 수 있다
         if (playerView(s).phase === 'over') break
@@ -78,7 +78,7 @@ export function play(seed: string, stage: Stage, bot: BotName, config?: Config):
           act({ type: 'claim', who: plan.claim })
           dir = plan.dir
         }
-        act({ type: 'endObserve' })
+        act({ type: 'endObserve', station: s.station })
         act({ type: 'move', dir, at: 1 })
         break
       }

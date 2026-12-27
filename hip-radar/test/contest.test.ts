@@ -147,3 +147,16 @@ test('찜한 승객이 아직 앉아 있으면 찜이 유지된다', () => {
   startContest(s)
   assert.equal(s.player.claim, s.seats[0].who)
 })
+
+test('노리던 자리를 뺏긴 경쟁자는 다른 자리에 앉는다', () => {
+  const { s, rival } = setup('fast', [UP, DOWN])
+  const row = s.rivals[0].prefers
+  resolveContest(s, [{ row, at: 0.1 }])
+  assert.deepEqual([s.seats[row === 0 ? UP : DOWN].who, s.seats[row === 0 ? DOWN : UP].who], [PLAYER, rival])
+})
+test('첫 착석 기록은 다시 앉아도 바뀌지 않는다', () => {
+  const { s } = setup(null, [UP])
+  s.player.firstSeat = { station: 0, priority: true }
+  resolveContest(s, up(0.1))
+  assert.deepEqual([s.player.seat, s.player.firstSeat], [UP, { station: 0, priority: true }])
+})

@@ -17,7 +17,8 @@ export const testStage: Stage = {
 
 /** 밸런스를 조정해도 규칙 테스트가 흔들리지 않게 고정한 값. */
 export const testConfig: Config = {
-  ...CONFIG, boardersTotal: 40, pushFactor: [0, 0.1, 0.25, 0.4], stopRate: 0.15, stamina: { ...CONFIG.stamina, stop: -5 },
+  ...CONFIG, boardersTotal: 40, pushFactor: [0, 0.1, 0.25, 0.4], stopRate: 0.15,
+  startPriority: 4, doorKeep: 4, crowdMax: [5, 10, 15], stamina: { ...CONFIG.stamina, stop: -5 },
 }
 
 /** 깊게 얼려서, 상태를 직접 고치는 코드가 있으면 오류가 나게 한다. */

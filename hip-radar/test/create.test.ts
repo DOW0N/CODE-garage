@@ -92,3 +92,11 @@ test('이벤트', () => {
 test('저장했다 읽어도 같다', () => {
   for (const s of runs) assert.deepEqual(JSON.parse(JSON.stringify(s)), s)
 })
+
+test('내릴 역은 하차 비율(환승역 1.5배)을 따르고 25%는 강남 이후까지 간다', () => {
+  const honest = people.filter(p => p.role === 'general' && !p.trap && p.origin === 0)
+  const share = (...stations: number[]) => honest.filter(p => stations.includes(p.alight)).length / honest.length
+  assert.ok(Math.abs(share(13) - 0.25) < 0.03, String(share(13)))
+  const ratio = share(1, 4, 8, 11, 12) / 5 / (share(2, 3, 5, 6, 7, 9, 10) / 7)
+  assert.ok(ratio > 1.3 && ratio < 1.7, String(ratio))
+})

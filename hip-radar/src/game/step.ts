@@ -21,12 +21,12 @@ function allowed(s: State, a: Action): boolean {
   switch (a.type) {
     case 'scan':
       return phase === 'observe' && player.scansLeft > 0 && !player.scanned.includes(a.who)
-        && a.who >= 0 && s.seats.some(x => x.who === a.who)
+        && a.who !== null && a.who >= 0 && s.seats.some(x => x.who === a.who)
     case 'claim':
       return phase === 'observe'
         && (a.who === null || a.who >= 0 && s.seats.some(x => x.who === a.who && x.kind !== 'priority'))
     case 'grab': return phase === 'observe' && stopPending(s)
-    case 'endObserve': return phase === 'observe'
+    case 'endObserve': return phase === 'observe' && a.station === s.station
     case 'move': return phase === 'move'
     case 'sitPriority': return phase === 'move' && player.slot === 1 && emptyPriority(s) >= 0
     case 'yield': return phase === 'yield'
