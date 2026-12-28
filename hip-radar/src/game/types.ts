@@ -1,6 +1,7 @@
 import type { Config } from './config.ts'
 
-export type PassengerType = 'it' | 'student' | 'transfer' | 'office'
+/** 자주 내리는 역의 특징. far는 이 판의 마지막 역보다 멀리 가는 사람이다. */
+export type PassengerType = 'far' | 'it' | 'student' | 'transfer' | 'office'
 export type Trap = 'wake' | 'luggage' | 'call'
 export type Role = 'general' | 'fast' | 'phone' | 'elder' | 'pregnant'
 export type Signal = 0 | 1 | 2 | 3

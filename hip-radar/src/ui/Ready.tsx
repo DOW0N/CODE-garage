@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { missionAt } from '../game/missions.ts'
 import type { Stage } from '../game/types.ts'
 import type { Kind } from './App.tsx'
+import { Place, placeOf } from './Place.tsx'
 import { lineOf } from './lines.ts'
 import { dailyStage, STAGES } from './stages.ts'
 import { kstDate, type Data } from './storage.ts'
@@ -41,10 +42,13 @@ export function Ready({ kind, data, losing, onStart, onBack }: Props) {
         <ul className="rules">
           <li>말풍선 막대가 많을수록 곧 내려요. <b>들썩!</b>이면 다음 역!</li>
           <li>승객을 누르면 단서가 보여요. 헷갈리는 사람도 있으니 <b>스캔</b>해 보세요.</li>
+          <li><b>소지품과 역 그림</b>을 맞혀 보세요. 대학 점퍼면 학교 역!
+            <span className="legend">{(['office', 'it', 'student', 'transfer'] as const).map(t => <span key={t}><Place type={t} />{placeOf(t).name}</span>)}</span></li>
+          <li>목베개나 뜨개질감이 있으면 멀리 가는 사람이에요. 들썩여도 안 내려요.</li>
           <li>역에 서기 전에 ▲▼로 한 칸. 곧 내릴 사람 앞에 서세요.</li>
           <li>길이 막히면 <b>잠시만요</b> 하고 지나가요. 한 판에 두 번!</li>
           <li>자리가 나면 <b>앉기!</b>를 빨리 누르세요. <b>찜</b>해 두면 유리해요.</li>
-          <li>앉은 뒤에는 곧 일어날 사람을 <b>알려 주기!</b> 일찍 맞힐수록 점수가 커요.</li>
+          <li>앉은 뒤에는 곧 일어날 사람을 <b>알려 주기!</b> 말풍선이 뜨기 전에 맞히면 점수가 훨씬 커요.</li>
           <li>서 있으면 체력이 줄어요. 0이 되면 끝!</li>
         </ul>
       </details>

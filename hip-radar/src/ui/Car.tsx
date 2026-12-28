@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PlayerView, SeatView } from '../game/radar.ts'
+import { GUESTS } from '../game/words.ts'
 import { carStage, spots } from './stage3d.ts'
 
 export const ROWS = ['왼쪽', '오른쪽']
@@ -33,6 +34,8 @@ export function Car({ view, selected, hint, onSelect, moving, jolt }: Props) {
 
   const { player } = view, [w, h] = size
   const at = w && h ? spots(w, h) : null
+  const mine = view.seats.find(s => s.seat === player.seat)
+  const guest = at && mine && view.visitor && at.guest(mine.row, mine.slot)
   const priority = view.seats.filter(s => s.kind === 'priority')
   return (
     <section className={flat ? 'car flat' : 'car'} aria-label="객차" ref={el}>
@@ -66,6 +69,7 @@ export function Car({ view, selected, hint, onSelect, moving, jolt }: Props) {
             aria-label={`손잡이 칸 ${slot}, ${here ? '나, ' : ''}다른 사람 ${count - +here}명`}>{here ? '나' : flat ? count : ''}</span>
         )
       })}
+      {guest && <span className="slot guest" style={{ left: guest.x, top: guest.y }}>{GUESTS[view.visitor!.guest!]}</span>}
       <p className="edge left">노약자석 {priority.some(s => s.seat === player.seat) ? '내가 앉음' : `${priority.filter(s => s.who === null).length}석 빔`}</p>
       <p className="edge right">문 앞 {view.doorCount}명</p>
     </section>

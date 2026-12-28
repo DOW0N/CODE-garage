@@ -26,8 +26,8 @@ export const MISSIONS: Record<string, Mission[]> = {
   ],
   line7_morning: [hits(1), legs(6), points(140)],
   line1_morning: [legs(4), { text: '체력 80 이상으로 도착하기', done: s => s.player.stamina >= 80 }, hits(4)],
-  line6_morning: [{ text: '4구간 안에 자리에 앉기', done: seatedBy(4) }, { text: '스캔 3번 이하로 쓰고 앉아서 도착하기', done: s => s.player.scanned.length <= 3 && seated(s) }, points(190)],
-  line8_morning: [hits(2), { text: '백팩을 앞으로 메고 5구간 이상 앉아서 가기', done: s => s.player.backpackFront && s.player.seatedLegs >= 5 }, points(180)],
+  line6_morning: [{ text: '4구간 안에 자리에 앉기', done: seatedBy(4) }, { text: '스캔 3번 이하로 쓰고 앉아서 도착하기', done: s => s.player.scanned.length <= 3 && seated(s) }, points(200)],
+  line8_morning: [hits(2), { text: '백팩을 앞으로 메고 5구간 이상 앉아서 가기', done: s => s.player.backpackFront && s.player.seatedLegs >= 5 }, points(190)],
   line9_morning: [{ text: '앉아서 도착하기', done: seated }, legs(5), points(140)],
 }
 

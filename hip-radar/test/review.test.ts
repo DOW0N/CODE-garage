@@ -47,14 +47,14 @@ test('속은 함정을 설명한다', () => {
   const s = quietRun()
   const [a, b, c] = [0, 1, 2].map(i => s.seats[i].who!)
   s.passengers[a].trap = 'wake'
-  s.passengers[b].trap = 'luggage'
+  Object.assign(s.passengers[b], { trap: 'luggage', type: 'far', cues: ['목베개'] })
   Object.assign(s.passengers[c], { trap: 'call', alight: 4, type: 'office' })
   s.player.noticed = [a, b, c]
   s.history = [{ station: 4, who: c, seat: 2, taken: false }]
   assert.deepEqual(reviewOf(s).map(r => r.text), [
     '신림에서 내렸어요. 겉모습만으로는 알기 어려웠어요. 통화할 때는 아직 멀었어요',
     '내리지 않았어요. 졸다가 깼을 뿐이었어요',
-    '내리지 않았어요. 짐을 정리했을 뿐이었어요',
+    '내리지 않았어요. 짐을 정리했을 뿐이었어요. 목베개가 단서였어요',
   ])
 })
 test('노약자석 승객은 단서가 보이지 않으므로 뺀다', () => {

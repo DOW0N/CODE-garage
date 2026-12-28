@@ -6,6 +6,7 @@ import { carSet, SIDE, titleSet, TURN, Z } from './sets.ts'
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+const GUEST_X = .8
 /** 객차 끝에서 통로를 내려다보는 카메라 */
 export function carCamera(w: number, h: number): THREE.PerspectiveCamera {
   const fov = 15, c = new THREE.PerspectiveCamera(fov, w / h, 1, 200), half = Math.tan(fov / 2 * Math.PI / 180), tilt = .83
@@ -26,7 +27,7 @@ export function spots(w: number, h: number) {
     const left = row ? inner : 0
     return { left, top, width: row ? w - inner : inner, height: bottom - top, headX: head.x - left }
   }
-  return { seat, slot: (slot: number) => at(.0, .5, Z(slot) + .3) }
+  return { seat, guest: (row: 0 | 1, slot: number) => at(GUEST_X * (row ? 1 : -1), .5, Z(slot) + .6), slot: (slot: number) => at(.0, .5, Z(slot) + .3) }
 }
 
 // 판마다 새로 만들면 예전 것이 메모리에 남으므로 하나를 계속 쓴다. 한 번에 한 화면만 그린다
@@ -109,7 +110,7 @@ export function titleStage(el: HTMLElement): () => void {
 
 const IDLE: Mood[] = ['phone', 'sleep', 'calm'] // doingOf의 순서와 같다
 const moodOf = (s: SeatView): Mood => s.signal === 3 ? 'excited' : s.signal === 2 ? 'curious' : s.signal === 1 ? 'calm' : IDLE[s.who! % 3]
-const typeOf = (cues: string[]) => cues.some(c => /후드|노트북|사원증/.test(c)) ? 'tech' : cues.some(c => /대학|전공|태블릿/.test(c)) ? 'student' : cues.some(c => /환승|노선/.test(c)) ? 'transfer' : 'suit'
+const typeOf = (cues: string[]) => cues.some(c => /후드|노트북|사원증/.test(c)) ? 'tech' : cues.some(c => /대학|전공|태블릿/.test(c)) ? 'student' : cues.some(c => /환승|노선/.test(c)) ? 'transfer' : cues.some(c => /목베개|뜨개|소설/.test(c)) ? 'far' : 'suit'
 type Actor = { group: THREE.Group; look: string; goal: THREE.Vector3; excited: boolean }
 
 export function carStage(el: HTMLElement, onFlat: (flat: boolean) => void) {
@@ -167,7 +168,7 @@ export function carStage(el: HTMLElement, onFlat: (flat: boolean) => void) {
       const seen = new Set<string>(), { player } = view
       for (const s of view.seats) {
         if (s.kind === 'priority' || s.who === null || s.who < 0) continue
-        put(`p${s.who}`, { id: s.who, mood: moodOf(s), cues: s.cues, type: typeOf(s.cues), tilt: -.78, big: true }, [s.row ? SIDE : -SIDE, 0, Z(s.slot)], 1, s.row ? -TURN : TURN, s.signal === 3, seen)
+        put(`p${s.who}`, { id: s.who, mood: s.guest && !s.signal ? 'happy' : moodOf(s), cues: s.cues, guest: s.guest, type: typeOf(s.cues), tilt: -.78, big: true }, [s.row ? SIDE : -SIDE, 0, Z(s.slot)], 1, s.row ? -TURN : TURN, s.signal === 3, seen)
       }
       view.slotCounts.forEach((count, slot) => {
         const here = player.seat === null && player.slot === slot, others = count - +here
@@ -179,6 +180,8 @@ export function carStage(el: HTMLElement, onFlat: (flat: boolean) => void) {
       })
       const mine = view.seats.find(s => s.seat === player.seat)
       if (mine) put('me', { id: 0, mood: 'hero', cues: [], hero: true, tilt: -.78, big: true }, mine.kind === 'priority' ? [-1.7, 0, -5.1] : [mine.row ? SIDE : -SIDE, 0, Z(mine.slot)], 1, mine.kind === 'priority' ? 0 : mine.row ? -TURN : TURN, false, seen)
+      // 양보를 기다리는 분은 내 자리 앞에 선다. 자리를 받으면 같은 key로 이어져 좌석으로 옮겨 앉는다
+      if (mine && view.visitor) put(`p${view.visitor.who}`, { id: view.visitor.who, mood: 'calm', cues: [], guest: view.visitor.guest, standing: true, hold: true, tilt: -.7 }, [GUEST_X * (mine.row ? 1 : -1), 0, Z(mine.slot) + .3], 1.05, mine.row ? .5 : -.5, false, seen)
       for (const [key, a] of actors) {
         if (seen.has(key)) continue
         actors.delete(key)

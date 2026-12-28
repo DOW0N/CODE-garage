@@ -5,7 +5,7 @@ import { phaseSeconds, stopAtSecond } from '../game/timing.ts'
 import type { Config } from '../game/config.ts'
 import type { Action, Row, State } from '../game/types.ts'
 import { TARGET_SEAT, TELL_SEAT, tipFor, tipText, tutorialAllows } from '../game/tutorial.ts'
-import { announceText, scanText, stationName } from '../game/words.ts'
+import { announceText, GUESTS, scanText, stationName } from '../game/words.ts'
 import { Car, ROWS } from './Car.tsx'
 import { Hud } from './Hud.tsx'
 import { buzz } from './haptic.ts'
@@ -76,7 +76,7 @@ export function Game({ initial, mission, tutorial = false, haptic, voice, onSave
     if (a.type === 'sit') play(next.player.seat === null ? 'miss' : 'sit')
     if (arrived && next.player.pushed) buzz('push', haptic)
     if (a.type === 'sit') setMessage(next.player.seat === null ? '이번 자리는 놓쳤어요' : '앉았어요! 야호!')
-    if (a.type === 'yield' && a.accept) setMessage(`자리를 양보했어요. 매너 +${next.config.manner.yield}`)
+    if (a.type === 'yield' && a.accept) setMessage(`"고마워요!" 매너 +${next.config.manner.yield}`)
     onSave({ state: next, elapsed: !arrived && next.phase === before.phase ? elapsed() : 0 })
   }
   const endObserve = () => act({ type: 'endObserve', station: latest.current.station })
@@ -219,7 +219,7 @@ function Arrival({ state, back, told }: { state: State; back: boolean; told: str
 const TipTalk = ({ text }: { text: [string, string] }) => <><p><b>{text[0]}</b></p><p>{text[1]}</p></>
 
 function Talk({ mission, state, view, seat, message }: { mission?: string; state: State; view: PlayerView; seat: PlayerView['seats'][number] | null; message: string }) {
-  if (state.phase === 'yield') return <p><b>{view.visitor === 'elder' ? '어르신' : '임산부 승객'}</b>이 앞에 섰어요. 자리를 양보할까요?</p>
+  if (state.phase === 'yield') return <p><b>{GUESTS[view.visitor!.guest!]}</b>이 앞에 섰어요. 자리를 양보할까요?</p>
   if (state.phase === 'contest') return <><p><b>자리가 났어요!</b></p><p className="loud">앉기를 빨리 누르세요!</p></>
   if (state.phase === 'move') return <><p><b>곧 정차합니다</b></p><p>{view.crowd < 3 ? '안쪽이나 바깥쪽으로 한 칸 옮길 수 있어요' : view.player.excuses ? '매우 혼잡해요. "잠시만요" 하고 지나가요' : '매우 혼잡해서 움직일 수 없어요'}</p>
     <p className="goal">잠시만요 {view.player.excuses}번 남음</p></>
@@ -233,10 +233,10 @@ function Talk({ mission, state, view, seat, message }: { mission?: string; state
     </>
   }
   const { seat: mine, tells } = view.player
-  const [title, hint] = mine === null ? ['누가 곧 일어날까요?', '승객을 눌러 단서를 살펴보세요']
+  const [title, hint] = mine === null ? ['누가 곧 일어날까요?', '소지품과 역 그림을 맞혀 보세요']
     : view.seats[mine].kind === 'priority' ? ['앉아서 가는 중이에요', '여기는 필요한 분의 자리예요']
-    : tells.some(t => t.since === state.station) ? ['서 있는 분에게 알려 줬어요', '네 역 안에 일어나면 맞힌 거예요']
-    : ['누가 일어날지 알려 주세요', '일찍 맞힐수록 점수가 커요']
+    : tells.some(t => t.since === state.station) ? ['서 있는 분에게 알려 줬어요', '여섯 역 안에 일어나면 맞힌 거예요']
+    : ['누가 일어날지 알려 주세요', '말풍선보다 먼저 맞히면 점수가 커요']
   return <>
     <p><b>{message || title}</b></p>
     <p>{news || hint}</p>
@@ -280,7 +280,7 @@ function SitButtons({ view, taken, manner, act }: { view: PlayerView; taken: boo
 }
 
 function YieldButtons({ view, manner, act }: { view: PlayerView; manner: Config['manner']; act: (a: Action) => void }) {
-  const care = view.visitor === 'pregnant' && view.seats[view.player.seat!].kind === 'pregnant'
+  const care = view.visitor?.guest === 'pregnant' && view.seats[view.player.seat!].kind === 'pregnant'
   return (
     <div className="yield">
       <button onClick={() => act({ type: 'yield', accept: true })}>양보하기<small>매너 +{manner.yield}</small></button>

@@ -14,9 +14,9 @@ export function reviewOf(s: State): ReviewItem[] {
     return { who, station, cues, text: `${name}에서 내렸어요. ${hint}${call}`, missed: noticed(who) && !taken }
   })
   const fooled = s.player.noticed.flatMap((who): ReviewItem[] => {
-    const { trap, cues } = s.passengers[who]
+    const { trap, cues, type } = s.passengers[who]
     if (trap !== 'wake' && trap !== 'luggage') return []
-    return [{ who, station: null, cues, text: `내리지 않았어요. ${trap === 'wake' ? '졸다가 깼을' : '짐을 정리했을'} 뿐이었어요`, missed: false }]
+    return [{ who, station: null, cues, text: `내리지 않았어요. ${trap === 'wake' ? '졸다가 깼을' : '짐을 정리했을'} 뿐이었어요${type === 'far' ? `. ${subject(cues[0])} 단서였어요` : ''}`, missed: false }]
   })
   return [...left.filter(r => r.missed), ...left.filter(r => !r.missed), ...fooled]
 }

@@ -16,26 +16,26 @@ const next = (s: State) => step(s, { type: 'endObserve', station: s.station })
 const result = (s: State) => { const { hits, streak, points } = s.player.tellScore; return [hits, streak, points] }
 
 test('일찍 알려 줄수록 점수가 크다', () => {
-  for (const [lead, points] of [[1, 2], [2, 4], [3, 6], [4, 10]]) {
+  for (const [lead, points] of [[1, 1], [2, 2], [3, 4], [4, 12], [5, 14], [6, 16]]) {
     let s = tell(seated({ 2: lead }), 2)
     for (let i = 0; i < lead; i++) { assert.deepEqual(result(s), [0, 0, 0]); s = next(s) }
     assert.deepEqual(result(s), [1, 1, points], `${lead}역 전`)
     assert.deepEqual(s.player.tells, [])
   }
 })
-test('네 역 안에 내리지 않으면 빗나가고 연속 기록이 끊긴다', () => {
+test('여섯 역 안에 내리지 않으면 빗나가고 연속 기록이 끊긴다', () => {
   let s = next(tell(seated({ 2: 1 }), 2))
   s = tell(s, 3)
-  for (let i = 0; i < 3; i++) s = next(s)
+  for (let i = 0; i < 5; i++) s = next(s)
   assert.equal(s.player.tells.length, 1)
   s = next(s)
-  assert.deepEqual([result(s), s.player.tells], [[1, 0, 2], []])
+  assert.deepEqual([result(s), s.player.tells], [[1, 0, 1], []])
 })
 test('연속으로 맞히면 1점씩, 최대 3점까지 더한다', () => {
   let s = seated({ 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 })
   const points: number[] = []
   for (let seat = 1; seat <= 5; seat++) { s = next(tell(s, seat)); points.push(s.player.tellScore.points) }
-  assert.deepEqual(points, [2, 5, 9, 14, 19])
+  assert.deepEqual(points, [1, 3, 6, 10, 14])
 })
 test('구간마다 한 명만, 일반석에 앉아 있을 때만, 앉은 다른 승객만 알려 줄 수 있다', () => {
   const s = seated(), told = tell(s, 2)
@@ -56,5 +56,5 @@ test('종점에서 내리는 승객도 맞힌 것으로 친다', () => {
   base.station = 11
   base.passengers[base.seats[2].who!].alight = 12
   const s = next(tell(base, 2))
-  assert.deepEqual([s.ending, result(s), scoreOf(s).tell], ['arrived', [1, 1, 2], 2])
+  assert.deepEqual([s.ending, result(s), scoreOf(s).tell], ['arrived', [1, 1, 1], 1])
 })

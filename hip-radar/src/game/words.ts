@@ -18,6 +18,8 @@ export function doingOf(signal: Signal, trap: Trap | null, id: number, calling =
 /** "서울역"처럼 이름에 이미 "역"이 있으면 더 붙이지 않는다. */
 export const stationName = (name: string) => name.endsWith('역') ? name : `${name}역`
 
+export const GUESTS = { elder: '어르신', pregnant: '임산부 승객' }
+
 /** 소리로 읽는 안내 방송. 화면에 보이는 정보만 담는다. */
 export const announceText = ({ name, transfer }: Pick<Station, 'name' | 'transfer'>, delay: boolean) =>
   `${delay ? '열차가 잠시 멈췄습니다. ' : ''}다음 역은 ${name.endsWith('역') ? '' : `${name}, `}${stationName(name)}입니다.${transfer ? ` ${transfer}으로 갈아타실 분은 다음 역에서 내려 주세요.` : ''}`

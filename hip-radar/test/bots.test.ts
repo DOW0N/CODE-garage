@@ -24,6 +24,7 @@ test('단서로 남은 역을 추정한다', () => {
   assert.deepEqual([3, 2, 1].map(signal => left(seat({ signal: signal as 1 | 2 | 3 }))), [1, 2, 3])
   assert.equal(left(seat({ cues: ['전공 서적'] })), 6) // 서울대입구
   assert.equal(left(seat({ cues: ['노트북 백팩'] })), null) // 구로디지털단지는 2역 남음 → 신호가 없으니 아니다
+  assert.equal(left(seat({ signal: 3, cues: ['목베개'] })), null) // 들썩여도 멀리 간다
   assert.equal(left(seat({ signal: 3, scan: { stations: [13], trap: 'wake' } })), null)
   assert.equal(left(seat({ signal: 3, scan: { stations: [3], trap: 'call' } })), 3)
   assert.equal(left(seat({ scan: { stations: [4, 5], trap: null } })), 4.5)

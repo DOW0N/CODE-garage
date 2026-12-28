@@ -53,7 +53,7 @@ export const scenery = () => canvas(2048, 512, g => {
   for (let i = 0; i < 260; i++) { g.fillStyle = ['#3f7f3a', '#569a45', '#7dba50'][i % 3]; g.beginPath(); g.arc(rnd() * 2048, 446 + rnd() * 6, 6 + rnd() * 9, Math.PI, 0); g.fill() }
 }, true)
 
-export type Mood = 'sleep' | 'calm' | 'phone' | 'curious' | 'excited' | 'hero'
+export type Mood = 'sleep' | 'calm' | 'phone' | 'curious' | 'excited' | 'hero' | 'happy'
 export const face = (mood: Mood, glasses = false) => canvas(256, 256, g => {
   g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = INK
   for (const x of [52, 204]) { const b = g.createRadialGradient(x, 164, 2, x, 164, 30); b.addColorStop(0, 'rgba(240,110,90,.75)'); b.addColorStop(1, 'rgba(240,110,90,0)'); g.fillStyle = b; g.fillRect(x - 30, 134, 60, 60) }
@@ -65,6 +65,7 @@ export const face = (mood: Mood, glasses = false) => canvas(256, 256, g => {
   const arc = (x: number, y: number, r: number, a: number, b: number, w = 7) => { g.lineWidth = w; g.beginPath(); g.arc(x, y, r, a, b); g.stroke() }
   const brow = (x: number, y: number, t: number) => { g.lineWidth = 8; g.beginPath(); g.moveTo(x - 17, y + t); g.lineTo(x + 17, y - t); g.stroke() }
   if (mood === 'sleep') { arc(80, 116, 20, .3, 2.8); arc(176, 116, 20, .3, 2.8); g.fillStyle = '#8e3d33'; g.beginPath(); g.ellipse(128, 172, 12, 15, 0, 0, 7); g.fill() }
+  if (mood === 'happy') { arc(80, 128, 20, 3.4, 6); arc(176, 128, 20, 3.4, 6); arc(128, 146, 24, .3, 2.84) }
   if (mood === 'calm') { eye(80, 17); eye(176, 17); arc(128, 154, 15, .4, 2.7, 6) }
   if (mood === 'phone') { arc(80, 118, 18, .15, 3, 8); arc(176, 118, 18, .15, 3, 8); arc(128, 158, 9, .4, 2.7, 6) }
   if (mood === 'curious') { eye(80, 23); eye(176, 23); brow(80, 82, 5); brow(176, 78, -5); g.fillStyle = '#8e3d33'; g.beginPath(); g.ellipse(128, 170, 8, 9, 0, 0, 7); g.fill() }

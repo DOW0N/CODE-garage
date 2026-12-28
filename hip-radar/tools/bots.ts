@@ -48,9 +48,11 @@ export function clueRemaining(view: PlayerView): Remaining {
       const mean = stations.reduce((a, b) => a + b, 0) / stations.length
       return mean > view.last ? null : mean - view.arriving + 1
     }
+    // 멀리 가는 사람은 들썩여도 내리지 않는다
+    const type = typeOf(seat.cues)
+    if (type === 'far') return null
     if (seat.signal) return 4 - seat.signal
     // 신호가 없으면 4역 이상 남았다
-    const type = typeOf(seat.cues)
     const station = view.stationTypes.findIndex((t, i) => t === type && i - view.arriving + 1 >= 4)
     return station < 0 ? null : station - view.arriving + 1
   }

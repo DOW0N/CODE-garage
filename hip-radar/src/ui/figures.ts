@@ -28,10 +28,10 @@ const faceMat = (m: Mood, g: boolean) => { const k = m + g; if (!faces.has(k)) f
 
 const HAIR = ['#3b2a25', '#6b4027', '#2f3340', '#9a5a2c', '#5b3a4a']
 const SKIN = ['#ffd9b8', '#f7c79f', '#ffe2c8', '#e8b288']
-const TOP: Record<string, string> = { suit: '#4d5f86', tech: '#58a08c', student: '#ef9a45', transfer: '#c8705d' }
+const TOP: Record<string, string> = { suit: '#4d5f86', tech: '#58a08c', student: '#ef9a45', transfer: '#c8705d', far: '#9a86bd' }
 
-function hair(head: THREE.Group, id: number) {
-  const c = HAIR[id % HAIR.length], style = id % 6
+function hair(head: THREE.Group, id: number, gray = false) {
+  const c = gray ? '#d8d3cc' : HAIR[id % HAIR.length], style = gray ? id % 2 * 3 : id % 6
   add(head, new THREE.SphereGeometry(1.09, 28, 16, 0, Math.PI * 2, 0, 1.25), c, [0, .06, -.1], 1, [-.42, 0, 0])
   add(head, sphere, c, [0, -.02, -.3], [1.02, .95, .86], undefined, false)
   if (style !== 4) for (const [x, s] of [[-.52, .4], [-.08, .46], [.42, .42]]) add(head, dot, c, [x, .7, .66], [s, .24, .28], [.5, 0, x * -.7], false)
@@ -51,6 +51,8 @@ function prop(cue: string): THREE.Group {
   if (cue === '다른 노선 색 카드 지갑') { add(g, box(.4, .28, .09, .05), '#8a5a3c', [0, .16, 0], 1, [-.3, 0, 0]); add(g, box(.3, .16, .05, .02), '#009bce', [0, .33, 0], 1, [-.3, 0, 0]) }
   if (cue === '환승 시간표 메모') { add(g, box(.34, .42, .03, .01), '#fff3b8', [0, .24, .05], 1, [-.4, 0, .1]); for (const y of [.14, .23, .32]) add(g, box(.22, .025, .01, .004), '#b5763e', [0, y, .13 - y * .2], 1, [-.4, 0, .1], false) }
   if (cue === '서류 가방') { add(g, box(.6, .4, .2, .06), '#9c5b33', [0, .21, 0]); add(g, box(.12, .1, .05, .02), '#f2c14e', [0, .25, .11], 1, undefined, false); add(g, new THREE.TorusGeometry(.11, .03, 6, 12, Math.PI), '#6d3d22', [0, .4, 0]) }
+  if (cue === '뜨개질감') { add(g, sphere, '#e2788f', [0, .22, 0], .22); add(g, new THREE.TorusGeometry(.2, .025, 6, 16), '#f6b3c0', [0, .22, 0], 1.08, [.5, .6, 0], false); for (const x of [-1, 1]) add(g, new THREE.CylinderGeometry(.022, .022, .62, 6), '#f2c14e', [x * .1, .42, .05], 1, [0, 0, x * -.6]) }
+  if (cue === '두꺼운 소설책') { for (const x of [-1, 1]) { add(g, box(.3, .06, .4, .02), '#5a6fa8', [x * .15, .16, .02], 1, [.35, 0, x * .3]); add(g, box(.26, .09, .35, .02), '#fff6e0', [x * .14, .21, .02], 1, [.35, 0, x * .3], false) } }
   if (cue === '텀블러') { add(g, new THREE.CylinderGeometry(.13, .1, .4, 16), '#f6efe0', [0, .2, 0]); add(g, new THREE.CylinderGeometry(.145, .145, .08, 16), '#5e8c6a', [0, .43, 0]); add(g, new THREE.CylinderGeometry(.125, .118, .12, 16), '#e2603a', [0, .2, 0], 1.03, undefined, false) }
   return g
 }
@@ -71,10 +73,10 @@ export function bake(g: THREE.Object3D, skip: THREE.Object3D[] = []) {
   walk(g); gone.forEach(m => m.removeFromParent())
   for (const [m, list] of by) { const mesh = new THREE.Mesh(mergeGeometries(list), m); mesh.castShadow = m === painted; mesh.receiveShadow = !(m instanceof THREE.MeshBasicMaterial); g.add(mesh) }
 }
-export type Kid = { id: number; mood: Mood; cues: string[]; type?: string; hero?: boolean; standing?: boolean; hold?: boolean; big?: boolean; tilt?: number }
+export type Kid = { id: number; mood: Mood; cues: string[]; type?: string; guest?: 'elder' | 'pregnant' | null; hero?: boolean; standing?: boolean; hold?: boolean; big?: boolean; tilt?: number }
 /** 승객 한 명. 다 쓰면 discard로 버린다. */
-export function person({ id, mood, cues, type = 'suit', hero, standing, hold, big, tilt = -.36 }: Kid) {
-  const g = new THREE.Group(), skin = SKIN[id % SKIN.length], top = hero ? '#ffc93c' : TOP[type]
+export function person({ id, mood, cues, type = 'suit', guest, hero, standing, hold, big, tilt = -.36 }: Kid) {
+  const g = new THREE.Group(), skin = SKIN[id % SKIN.length], top = hero ? '#ffc93c' : guest === 'elder' ? '#7d9c74' : guest ? '#e9a7a0' : TOP[type]
   const body = new THREE.Group(); g.add(body)
   const seat = standing ? .42 : .62
   add(body, sphere, top, [0, seat + .32, 0], [.36, .42, .3])
@@ -91,13 +93,17 @@ export function person({ id, mood, cues, type = 'suit', hero, standing, hold, bi
   if (cues.includes('후드 집업')) { add(body, new THREE.TorusGeometry(.27, .1, 10, 20), '#ffb868', [0, seat + .66, -.02], 1, [1.4, 0, 0]); add(body, box(.03, .4, .03, .01), '#fff6e0', [0, chest - .02, .3], 1, undefined, false) }
   if (cues.includes('대학 점퍼')) { add(body, new THREE.TorusGeometry(.33, .05, 8, 24), '#fff6e0', [0, seat + .1, 0], 1, [1.57, 0, 0], false); add(body, box(.15, .17, .04, .03), '#fff6e0', [.15, chest + .08, .28], 1, [0, .4, 0]) }
   if (cues.includes('목에 건 사원증')) { for (const x of [-1, 1]) add(body, box(.035, .36, .03, .01), '#2d6fb0', [x * .09, chest + .08, .29], 1, [-.1, 0, x * .4], false); add(body, box(.2, .25, .04, .03), '#ffffff', [0, chest - .14, .33]); add(body, dot, '#4f9fd0', [0, chest - .11, .355], [.05, .05, .02], undefined, false) }
+  if (cues.includes('목베개')) add(body, new THREE.TorusGeometry(.27, .13, 10, 20), '#7fc4c9', [0, seat + .7, .02], 1, [1.45, 0, 0])
+  // 배려가 필요한 분: 어르신은 흰머리와 조끼, 임산부 승객은 가방에 단 분홍 리본으로 알린다
+  if (guest === 'elder') { add(body, box(.05, .5, .04, .01), '#fff6e0', [0, chest - .06, .3], 1, undefined, false); for (const y of [-.14, .06]) add(body, dot, '#f2c14e', [0, chest + y, .33], .035, undefined, false) }
+  if (guest === 'pregnant') { add(body, box(.34, .36, .16, .08), '#fff1dc', [-.3, seat + .16, .34]); for (const x of [-1, 1]) add(body, dot, '#f2799a', [-.3 + x * .1, seat + .26, .46], [.12, .09, .06]) }
   cues.map(prop).filter(p => p.children.length).forEach((p, i, all) => { p.position.set(all.length > 1 ? (i ? .27 : -.17) : 0, seat + .16, .52); p.rotation.y = i ? -.2 : .15; if (big) { p.scale.setScalar(1.35); p.position.z += .24; p.position.y += .04; p.rotation.x = .2 } body.add(p) })
   if (hero) { add(body, box(.5, .56, .3, .12), '#e2603a', [0, chest + .05, -.36]) }
   const head = new THREE.Group(); head.position.set(0, seat + 1.05, .04); head.scale.setScalar(big ? .39 : .45); body.add(head)
   add(head, sphere, skin, [0, 0, 0], [1.06, .98, 1])
   for (const x of [-1, 1]) add(head, dot, skin, [x * 1.04, -.12, 0], [.18, .24, .16])
-  const f = new THREE.Mesh(faceGeo, faceMat(mood, !hero && id % 4 === 1)); f.scale.set(1.06, .98, 1); head.add(f)
-  hair(head, hero ? 13 : id)
+  const f = new THREE.Mesh(faceGeo, faceMat(mood, guest === 'elder' || !hero && id % 4 === 1)); f.scale.set(1.06, .98, 1); head.add(f)
+  hair(head, hero ? 13 : id, guest === 'elder')
   if (hero) {
     add(head, new THREE.TorusGeometry(1.1, .09, 8, 28), '#3f9a63', [0, .28, -.05], 1, [1.25, 0, 0])
     add(head, new THREE.CylinderGeometry(.05, .05, .7, 8), INK, [0, 1.42, 0], 1, undefined, false)

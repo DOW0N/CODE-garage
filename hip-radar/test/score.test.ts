@@ -19,6 +19,6 @@ test('노약자석만 앉으면 보너스가 없다', () => {
 test('점수는 0보다 작아지지 않는다', () => assert.equal(scoreOf(ended({ stamina: 4, manner: -30 })).total, 0))
 test('별 기준', () => {
   const stars = (total: number) => scoreOf(ended({ stamina: 0, manner: total })).stars
-  assert.deepEqual([89, 90, 169, 170].map(stars), [1, 2, 2, 3])
+  assert.deepEqual([89, 90, 189, 190].map(stars), [1, 2, 2, 3])
 })
 test('녹초면 점수와 상관없이 별이 없다', () => assert.equal(scoreOf(ended({ manner: 100 }, 'exhausted')).stars, 0))

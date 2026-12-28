@@ -130,7 +130,7 @@ const tests = {
     await press(/^오른쪽 4번/); await press('알려 주기!'); await tip('done')
     assert.ok(await page.getByRole('button', { name: '알려 줬어요' }).isDisabled())
     for (let i = 0; i < 20 && await phase(page) !== 'over'; i++) await page.clock.runFor(500)
-    await page.getByText('맞혔어요! +2').waitFor()
+    await page.getByText('맞혔어요! +1').waitFor()
     for (let i = 0; i < 8; i++) await page.clock.runFor(500)
     assert.ok(await page.getByText('참 잘했어요').isVisible())
     await page.getByRole('button', { name: '처음으로' }).click()
@@ -212,7 +212,7 @@ const tests = {
     await page.getByRole('radio', { name: '5호선' }).check()
     assert.match(await page.locator('.mission').innerText(), /매너 점수를 지키며/)
     await click('출발!')
-    assert.match(await page.locator('.hud').innerText(), /5호선 다음 역\s*양평/)
+    assert.match(await page.locator('.hud').innerText(), /5호선 다음 역 · IT\s*양평/)
     await settle(page)
     assert.match(await page.locator('.talk').innerText(), /미션: 매너 점수를 지키며/)
     // 쉬었다 이어도 같은 노선이다
@@ -233,7 +233,7 @@ const tests = {
     assert.ok(await page.getByText('이제부터는 연습이에요').isVisible())
     await page.getByRole('radio', { name: '3호선' }).check()
     await click('출발!')
-    assert.match(await page.locator('.hud').innerText(), /3호선 다음 역\s*약수/)
+    assert.match(await page.locator('.hud').innerText(), /3호선 다음 역 · 환승\s*약수/)
     assert.equal((await page.evaluate(() => JSON.parse(localStorage['hip-radar:daily'])))['1970-01-01'].line, '5호선')
     // 앉아서 도착한 판을 이어 끝내면 도장이 찍히고 다음 미션으로 넘어간다
     let s = createRun('stamp', stage)
@@ -484,6 +484,7 @@ tests['폭 320px, 글자 130%에서도 모든 단계의 버튼이 보인다'] = 
     await openRun(state, 0, page)
     assert.equal(await phase(page), name.replace(/\d|Seated/, ''))
     assert.deepEqual(await badButtons(page), [], name)
+    if (name === 'yield') assert.match(await page.locator('.slot.guest').innerText(), /어르신|임산부/)
   }
   // 역 이름과 환승 표시가 화면을 벗어나거나 겹치지 않는다
   const hudFits = async (state, name) => {

@@ -30,13 +30,18 @@ test('함정 종류마다 실제 내릴 역이 맞다', () => {
     else assert.equal(p.alight, 13)
   }
 })
-test('함정 비율은 약 15%, 유형 일치율은 약 80%', () => {
+test('함정 비율은 약 15%, 유형 일치율은 약 90%', () => {
   const general = people.filter(p => p.role === 'general')
   const trapRate = general.filter(p => p.trap).length / general.length
   assert.ok(trapRate > 0.12 && trapRate < 0.18, String(trapRate))
   const honest = general.filter(p => !p.trap)
-  const match = honest.filter(p => p.type === (testStage.stations[p.alight]?.mainType ?? 'office')).length / honest.length
-  assert.ok(match > 0.77 && match < 0.83, String(match))
+  const match = honest.filter(p => p.type === (testStage.stations[p.alight]?.mainType ?? 'far')).length / honest.length
+  assert.ok(match > 0.87 && match < 0.93, String(match))
+})
+test('멀리 가는 소지품을 가진 사람은 이 판에서 내리지 않는다', () => {
+  const far = people.filter(p => p.type === 'far')
+  assert.ok(far.length > 100)
+  assert.ok(far.every(p => p.alight === 13))
 })
 test('일반 승객이 아니면 함정이 없고, 경쟁 NPC는 끝까지 간다', () => {
   for (const p of people.filter(p => p.role !== 'general')) {

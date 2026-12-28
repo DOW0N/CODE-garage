@@ -63,7 +63,7 @@ test('숨은 정보가 시야에 새지 않는다', () => {
 test('양보할 사람과 노약자석 앉기는 해당 단계에서만 보인다', () => {
   const s = putPlayer(quietRun(), 1)
   const who = s.seats.find(x => x.kind === 'pregnant')!.who!
-  assert.equal(playerView({ ...s, visitor: who, phase: 'yield' }).visitor, 'pregnant')
+  assert.deepEqual(playerView({ ...s, visitor: who, phase: 'yield' }).visitor, { who, guest: 'pregnant' })
   assert.equal(playerView(s).visitor, null)
   assert.equal(playerView({ ...s, phase: 'move' }).canSitPriority, true)
   assert.equal(playerView(s).canSitPriority, false)

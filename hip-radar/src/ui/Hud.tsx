@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { crowdLevel } from '../game/radar.ts'
 import type { State } from '../game/types.ts'
 import { lineOf } from './lines.ts'
+import { Place, placeOf } from './Place.tsx'
 
 const CROWD = ['여유', '보통', '혼잡', '매우 혼잡']
 
@@ -18,13 +19,13 @@ export function Hud({ state }: { state: State }) {
           const rows = [numbered, transfers.filter(t => t.label.length > 1)].filter(r => r.length)
           return (
             <li key={s.name} className={i < arriving ? 'past' : i === arriving ? 'now' : ''}>
-              <i /><span>{rows.map((r, n) => <u key={n}>{r.map(t => <b key={t.name} style={{ background: t.color, color: t.text }}>{t.label}</b>)}</u>)}</span>
+              <i role="img" aria-label={`${s.name}, ${placeOf(s.mainType).name}`}><Place type={s.mainType} /></i><span>{rows.map((r, n) => <u key={n}>{r.map(t => <b key={t.name} style={{ background: t.color, color: t.text }}>{t.label}</b>)}</u>)}</span>
             </li>
           )
         })}
       </ol>
       <div className="row">
-        <p className="next" data-long={next.name.length >= 8 ? 'very' : next.name.length >= 5}><small>{line} 다음 역</small>{next.name}</p>
+        <p className="next" data-long={next.name.length >= 8 ? 'very' : next.name.length >= 5}><small>{line} 다음 역 · {placeOf(next.mainType).name}</small>{next.name}</p>
         <div className="meters">
           <p data-low={stamina <= 30}>체력 <span className="bar"><i style={{ transform: `scaleX(${stamina / state.config.stamina.max})` }} /></span> {stamina}</p>
           <p>{CROWD.map((_, n) => <em key={n} className={n <= crowd ? 'on' : ''} />)} {CROWD[crowd]}</p>

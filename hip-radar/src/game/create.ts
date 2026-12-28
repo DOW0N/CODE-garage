@@ -13,6 +13,7 @@ export const CUES: Record<PassengerType, string[]> = {
   student: ['대학 점퍼', '전공 서적', '태블릿'],
   transfer: ['환승 안내 화면', '다른 노선 색 카드 지갑', '환승 시간표 메모'],
   office: ['정장', '서류 가방', '텀블러'],
+  far: ['목베개', '뜨개질감', '두꺼운 소설책'],
 }
 const TYPES = Object.keys(CUES) as PassengerType[]
 const TRAPS: Trap[] = ['wake', 'luggage', 'call']
@@ -37,8 +38,8 @@ export function createRun(seed: string, stage: Stage, opts: { backpackFront?: bo
     if (trap === 'call') alight = pickAlight(origin + 3)
     else if (!trap && !isNpc && origin < last && r('through') >= config.throughRate) alight = pickAlight(origin + 1)
 
-    const main = stage.stations[alight]?.mainType ?? 'office'
-    const others = TYPES.filter(t => t !== main)
+    const main = stage.stations[alight]?.mainType ?? 'far'
+    const others = TYPES.filter(t => t !== main && t !== 'far')
     const type = r('typeMatch') < config.typeMatch ? main : others[Math.floor(r('type') * others.length)]
     const skip = Math.floor(r('cue') * CUES[type].length)
 
