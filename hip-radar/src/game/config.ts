@@ -10,7 +10,7 @@ export const CONFIG = {
   score: { leg: 10, firstSeat: 3, stamina: 0.2 }, stars: [90, 170],
   /** points[n]: n+1역 전에 알려 줬을 때의 점수. 이보다 오래 앉아 있으면 빗나간 것이다. */
   tell: { points: [2, 4, 6, 10], streak: 1, streakMax: 3 },
-  manner: { priority: -20, pregnant: -15, pregnantRefuse: -15, yield: 20 },
+  manner: { priority: -20, pregnant: -15, pregnantRefuse: -15, yield: 35 },
   stopRate: 0.25, delayRate: 0.1, noticeRate: 0.2, visitorRate: 0.2, visitorMax: 3,
 }
 export type Config = typeof CONFIG

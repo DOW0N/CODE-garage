@@ -115,11 +115,11 @@ test('플레이어가 서 있으면 양보 이벤트가 없고 방문 승객은 
   assert.notEqual(s.phase, 'yield')
   assert.ok(everywhere(s).includes(who))
 })
-test('양보하면 +20이고 그 좌석 앞에 선다', () => {
+test('양보하면 +35이고 그 좌석 앞에 선다', () => {
   const { s, who } = withVisitor('elder', s => { seatPlayer(s, 4); s.slots[5] = [person(s), person(s)] })
   assert.deepEqual([s.phase, s.visitor], ['yield', who])
   answerYield(s, true)
-  assert.deepEqual([s.seats[4].who, s.player.seat, s.player.slot, s.player.manner, s.visitor], [who, null, 5, 20, null])
+  assert.deepEqual([s.seats[4].who, s.player.seat, s.player.slot, s.player.manner, s.visitor], [who, null, 5, 35, null])
   assert.ok(s.slots[5].includes(PLAYER) && s.slots.every(x => x.length <= 2))
   assert.equal(new Set(everywhere(s)).size, everywhere(s).length)
 })
