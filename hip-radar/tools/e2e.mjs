@@ -485,6 +485,8 @@ tests['폭 320px, 글자 130%에서도 모든 단계의 버튼이 보인다'] = 
     await openRun(state, 0, page)
     assert.equal(await phase(page), name.replace(/\d|Seated/, ''))
     assert.deepEqual(await badButtons(page), [], name)
+    // 그 단계에서 쓸 수 없는 버튼은 두지 않는다. 옆 칸 상태와 알려 주기 안내만 납작한 표시로 남는다
+    assert.equal(await page.locator('.pad button:disabled:not(.mv, .tell)').count(), 0, name)
     if (name === 'yield') assert.match(await page.locator('.slot.guest').innerText(), /어르신|임산부/)
   }
   // 역 이름과 환승 표시가 화면을 벗어나거나 겹치지 않는다

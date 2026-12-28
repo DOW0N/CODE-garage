@@ -135,7 +135,7 @@ export function Game({ initial, mission, tutorial = false, haptic, voice, onSave
 
   const seat = selected === null ? null : view.seats[selected]
   const passenger = seat && seat.who !== null && seat.who >= 0 ? seat : null
-  const observing = state.phase === 'observe'
+  const observing = state.phase === 'observe', tellable = passenger !== null && canTell(state, passenger.who!)
   return (
     <main className="game" data-phase={state.phase} data-station={state.station} data-ready={!arriving} data-tip={tip}>
       <Hud state={state} />
@@ -149,22 +149,25 @@ export function Game({ initial, mission, tutorial = false, haptic, voice, onSave
           <i key={phaseKey} className="timer" style={{ animationDuration: `${seconds}s`, animationDelay: `-${from}s`, animationPlayState: running ? 'running' : 'paused' }} />}
         {tip ? <TipTalk text={tipText(tip, state)} /> : <Talk mission={mission} state={state} view={view} seat={stopShown ? null : passenger} message={stopShown ? '끼이익! 급정거!' : message} />}
       </section>
-      <section className="pad" inert={arriving} data-phase={state.phase} data-seated={player.seat !== null}>
+      <section className="pad" inert={arriving} data-phase={state.phase}>
         {state.phase === 'yield' ? <YieldButtons view={view} manner={state.config.manner} act={act} /> : <>
           <div className="acts">
-              <button className="scan" disabled={!observing || !passenger || passenger.scan !== null || player.scansLeft === 0}
-                  onClick={() => passenger && act({ type: 'scan', who: passenger.who! })}>스캔 {player.scansLeft}</button>
-              <button className="claiming" disabled={!observing || player.seat !== null || !passenger}
-                  onClick={() => passenger && act({ type: 'claim', who: player.claim === passenger.who ? null : passenger.who })}>
-                  {passenger && player.claim === passenger.who ? '찜 풀기' : '찜하기'}</button>
-              <button className="leave" disabled={!observing || leaving} onClick={leave}>{player.seat === null ? '바로 이동' : '다음 역으로'}</button>
+            {!observing ? <p className="note">{state.phase === 'contest' ? `${view.contest.map(c => `${ROWS[c.row]} ${player.slot}번`).join(', ')} 자리가 비었어요` : '그냥 있으면 이 자리에 서 있어요'}</p>
+              : passenger ? <>
+                <button className="scan" disabled={passenger.scan !== null || player.scansLeft === 0}
+                  onClick={() => act({ type: 'scan', who: passenger.who! })}>스캔 {player.scansLeft}</button>
+                {player.seat === null && <button className="claiming"
+                  onClick={() => act({ type: 'claim', who: player.claim === passenger.who ? null : passenger.who })}>
+                  {player.claim === passenger.who ? '찜 풀기' : '찜하기'}</button>}
+              </> : <p className="note">승객을 누르면 {player.seat === null ? '스캔하고 찜할' : '스캔할'} 수 있어요</p>}
+            {observing && <button className="leave" disabled={leaving} onClick={leave}>{player.seat === null ? '바로 이동' : '다음 역으로'}</button>}
           </div>
-          <MoveButtons view={view} slotCap={state.config.slotCap} late={late} act={dir => act({ type: 'move', dir, at: elapsed() })} />
+          {player.seat === null && state.phase !== 'contest' && <MoveButtons view={view} slotCap={state.config.slotCap} late={late} act={dir => act({ type: 'move', dir, at: elapsed() })} />}
           {view.canSitPriority
-            ? <div className="sits"><button onClick={() => act({ type: 'sitPriority' })}>노약자석에 앉기<small>매너 {state.config.manner.priority}, 앉아도 점수는 없어요</small></button></div>
+            ? <div className="sits"><button onClick={() => act({ type: 'sitPriority' })}>노약자석에 앉기<small>매너 {state.config.manner.priority}, 점수 없음</small></button></div>
             : player.seat !== null
-            ? <div className="sits"><button className="sit tell" disabled={!passenger || !canTell(state, passenger.who!)} onClick={() => act({ type: 'tell', who: passenger!.who! })}>
-                {player.tells.some(t => t.since === state.station) ? '알려 줬어요' : '알려 주기!'}</button></div>
+            ? <div className="sits"><button className="sit tell" disabled={!tellable} onClick={() => act({ type: 'tell', who: passenger!.who! })}>
+                {tellable ? '알려 주기!' : player.tells.some(t => t.since === state.station) ? '알려 줬어요' : view.seats[player.seat].kind === 'priority' ? '노약자석에서는 알려 줄 수 없어요' : `${passenger ? '다른' : '일어날'} 승객을 골라 주세요`}</button></div>
             : <SitButtons view={view} taken={taken} manner={state.config.manner} act={row => {
             const at = elapsed(), target = view.contest.find(c => c.row === row)!
             if (target.takenAt === null || at <= target.takenAt) act({ type: 'sit', presses: [{ row, at }] })
@@ -251,11 +254,12 @@ function MoveButtons({ view, slotCap, late, act }: { view: PlayerView; slotCap: 
     const full = !edge && count >= slotCap, stuck = !edge && (full || view.crowd === 3)
     // 움직일 때가 아니면 남은 횟수로 미리 알려 주지 않고 막힌 것만 보여 준다
     const excuse = stuck && !late && view.phase === 'move' && view.player.excuses > 0
+    if (edge && view.canSitPriority) return null // 그 자리에 노약자석 버튼이 온다
     return (
       <button key={dir} className={dir < 0 ? 'mv left' : 'mv right'} disabled={view.phase !== 'move' || late || edge || stuck && !excuse}
         onClick={() => act(dir)} aria-label={`${dir < 0 ? '안쪽' : '바깥쪽'}으로 이동${excuse ? ', 잠시만요 쓰기' : ''}`}>
         <span aria-hidden="true">{dir < 0 ? '▲' : '▼'}</span>
-        {view.player.seat === null && (edge ? <small>끝 칸</small> : excuse ? <small>잠시만요</small> : full ? <small>꽉 참</small> : late ? <small>늦었어요</small> : null)}
+        <small>{edge ? '끝 칸' : excuse ? '잠시만요' : full ? '꽉 참' : stuck ? '붐벼요' : late ? '늦었어요' : view.phase === 'move' ? `${dir < 0 ? '안쪽' : '바깥쪽'}으로` : '갈 수 있어요'}</small>
       </button>
     )
   })}</>
@@ -264,7 +268,6 @@ function MoveButtons({ view, slotCap, late, act }: { view: PlayerView; slotCap: 
 function SitButtons({ view, taken, manner, act }: { view: PlayerView; taken: boolean; manner: Config['manner']; act: (row: Row) => void }) {
   return (
     <div className="sits">
-      {!view.contest.length && <button className="sit" disabled>앉기!</button>}
       {view.contest.map(c => {
         const lost = taken && c.takenAt !== null
         const care = view.seats.some(s => s.slot === view.player.slot && s.row === c.row && s.kind === 'pregnant')
