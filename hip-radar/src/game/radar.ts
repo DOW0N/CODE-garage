@@ -30,6 +30,10 @@ export type PlayerView = {
   canSitPriority: boolean; visitor: 'elder' | 'pregnant' | null; contest: ReturnType<typeof contestView>
 }
 
+/** 서 있는 칸에서 두 칸 안에 뜬 중간 이상 신호. */
+export const nearSignals = ({ seats, player }: PlayerView) =>
+  seats.filter(x => x.signal >= 2 && x.kind !== 'priority' && Math.abs(x.slot - player.slot) <= 2)
+
 /** 플레이어가 볼 수 있는 정보만 담는다. 화면과 단서 봇은 이것만 읽는다. */
 export function playerView(s: State): PlayerView {
   const arriving = s.station + 1

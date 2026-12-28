@@ -66,6 +66,11 @@ test('잠시만요가 생기기 전에 하던 판도 이어진다', () => {
   assert.equal(m.all['hip-radar:run'].includes('"excuses":0,"tells"'), false)
   assert.equal(load(m).run!.saved.state.player.excuses, 0)
 })
+test('조용한 구간이 짧아지기 전에 하던 판은 예전 시간으로 이어진다', () => {
+  const m = memory(); save(m, full())
+  m.all['hip-radar:run'] = m.all['hip-radar:run'].replace('"quietObserveSec":5,', '')
+  assert.equal(load(m).run!.saved.state.config.quietObserveSec, 8)
+})
 test('자정이 지나도 시작한 날짜에 기록된다', () => {
   const { data, mode } = startDaily(EMPTY, '2026-12-27', '4호선')
   assert.deepEqual(data.daily, { '2026-12-27': { score: null, stars: 0, line: '4호선' } })

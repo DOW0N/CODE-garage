@@ -1,6 +1,6 @@
 /** 밸런스를 조정하는 값은 모두 여기에 둔다. */
 export const CONFIG = {
-  observeSec: 8, seatedObserveSec: 8, delaySec: 5, moveSec: 3, backpackDelaySec: 0.5, sitSec: 1.5, grabSec: 0.8,
+  observeSec: 8, quietObserveSec: 5, seatedObserveSec: 8, delaySec: 5, moveSec: 3, backpackDelaySec: 0.5, sitSec: 1.5, grabSec: 0.8,
   claimBonusSec: 0.3, scansPerLeg: 2, slotCap: 2, excuses: 2, doorCap: 10, doorKeep: 10,
   startSlot: 4, startStanding: 9, startPriority: 6, prioritySeats: 6, pregnantSeat: { row: 1, slot: 1 },
   boardersTotal: 40, transferFactor: 1.5, throughRate: 0.25, typeMatch: 0.8, trapRate: 0.15, scanExactRate: 0.5,
