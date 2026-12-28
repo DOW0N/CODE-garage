@@ -1,6 +1,7 @@
 :root {
   --ink: #4a3428; --paper: #fff6df; --green: #2f7f48; --leaf: #4fa567; --red: #c9402a; --sun: #ffc93c; --sky: #86cdea;
   --edge: 3px solid var(--ink);
+  color-scheme: only light; /* 브라우저의 강제 다크 모드가 버튼 색을 뒤집지 않게 */
   font-family: Jua, 'Apple SD Gothic Neo', sans-serif; color: var(--ink); background: var(--paper);
 }
 * { box-sizing: border-box; margin: 0; }

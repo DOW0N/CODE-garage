@@ -281,6 +281,16 @@ const tests = {
     assert.ok(await page.getByRole('button', { name: '바깥쪽으로 이동' }).isDisabled())
     return page
   },
+  async '휴대폰의 강제 다크 모드가 색을 바꾸지 않는다'() {
+    const page = await open('dark', () => {}, false)
+    const cdp = await page.context().newCDPSession(page), button = page.getByRole('button', { name: '설정' })
+    const shot = async enabled => {
+      await cdp.send('Emulation.setAutoDarkModeOverride', { enabled })
+      return button.screenshot({ animations: 'disabled' })
+    }
+    assert.ok((await shot(false)).equals(await shot(true)))
+    return page
+  },
   async '저장소가 막혀도 게임을 할 수 있다'() {
     const page = await open('blocked', () => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('막힘', 'SecurityError') } }) })
     assert.equal(await phase(page), 'observe')
