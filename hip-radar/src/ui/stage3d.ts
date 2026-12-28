@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { PlayerView, SeatView } from '../game/radar.ts'
 import { discard, person, type Kid } from './figures.ts'
 import type { Mood } from './paint.ts'
+import { themeOf } from './themes.ts'
 import { carSet, SIDE, titleSet, TURN, Z } from './sets.ts'
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -113,8 +114,8 @@ const moodOf = (s: SeatView): Mood => s.signal === 3 ? 'excited' : s.signal === 
 const typeOf = (cues: string[]) => cues.some(c => /후드|노트북|사원증/.test(c)) ? 'tech' : cues.some(c => /대학|전공|태블릿/.test(c)) ? 'student' : cues.some(c => /환승|노선/.test(c)) ? 'transfer' : cues.some(c => /목베개|뜨개|소설/.test(c)) ? 'far' : 'suit'
 type Actor = { group: THREE.Group; look: string; goal: THREE.Vector3; excited: boolean }
 
-export function carStage(el: HTMLElement, onFlat: (flat: boolean) => void) {
-  const { scene, view3 } = carSet(), still = calm()
+export function carStage(el: HTMLElement, line: string, onFlat: (flat: boolean) => void) {
+  const { scene, view3 } = carSet(themeOf(line)), still = calm()
   const actors = new Map<string, Actor>()
   let leaving: { group: THREE.Group; age: number }[] = []
   let speed = 0, target = 0, jolt = 0

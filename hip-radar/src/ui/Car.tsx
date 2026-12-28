@@ -14,21 +14,21 @@ function seatLabel(s: SeatView, view: PlayerView) {
   return `${name}, ${SIGNAL_NAMES[s.signal]}, ${s.cues.join(', ')}${view.player.claim === s.who ? ', 찜함' : ''}${view.player.tells.some(t => t.who === s.who) ? ', 알려 줌' : ''}`
 }
 
-type Props = { view: PlayerView; selected: number | null; hint: number | null; onSelect: (seat: number) => void; moving: boolean; jolt: boolean }
+type Props = { line: string; view: PlayerView; selected: number | null; hint: number | null; onSelect: (seat: number) => void; moving: boolean; jolt: boolean }
 
 /** 3D 객차 위에 투명한 좌석 버튼과 말풍선을 겹친다. */
-export function Car({ view, selected, hint, onSelect, moving, jolt }: Props) {
+export function Car({ line, view, selected, hint, onSelect, moving, jolt }: Props) {
   const el = useRef<HTMLElement>(null)
   const stage = useRef<ReturnType<typeof carStage>>(null)
   const [size, setSize] = useState([0, 0])
   const [flat, setFlat] = useState(false)
 
   useEffect(() => {
-    const box = el.current!, s = stage.current = carStage(box, setFlat)
+    const box = el.current!, s = stage.current = carStage(box, line, setFlat)
     const watch = new ResizeObserver(() => setSize([box.clientWidth, box.clientHeight]))
     watch.observe(box)
     return () => { watch.disconnect(); s.dispose() }
-  }, [])
+  }, [line])
   useEffect(() => { stage.current!.sync(view, moving) })
   useEffect(() => { if (jolt) stage.current!.shake() }, [jolt])
 

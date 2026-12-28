@@ -29,6 +29,9 @@ button small { display: block; font-size: .8rem; }
 .hud .now i { width: 27px; height: 27px; left: calc(50% - 13.5px); top: -4px; background: var(--sun); box-shadow: 0 3px 0 var(--ink); }
 .hud .past i { background: #efe6cf; } .hud .past svg { opacity: .35; }
 .place { width: 13px; height: 13px; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .now .place { width: 18px; height: 18px; }
+.view { position: relative; margin: 0; flex: none; height: 104px; overflow: hidden; border: 3px solid var(--ink); border-radius: 18px; }
+.view canvas { position: absolute; bottom: -34px; left: 0; height: 170px; }
+.view figcaption { position: absolute; left: 8px; bottom: 8px; padding: 1px 9px 2px; border: 2.5px solid var(--ink); border-radius: 10px; background: #fff; }
 .legend { display: flex; flex-wrap: wrap; gap: 2px 12px; white-space: nowrap; margin-top: 4px; } .legend > span { display: flex; align-items: center; gap: 4px; } .legend .place { flex: none; width: 18px; height: 18px; }
 .hud li span { position: absolute; z-index: 1; top: 21px; left: 50%; transform: translateX(-50%); display: grid; } .hud li:first-child span { left: -7px; transform: none; min-width: calc(100% + 14px); } .hud li:last-child span { left: auto; right: -7px; transform: none; min-width: calc(100% + 14px); }
 .hud li u { display: flex; justify-content: center; text-decoration: none; } .hud ol:has(u + u) { height: 56px; }

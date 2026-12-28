@@ -7,6 +7,7 @@ import { preview } from 'vite'
 import { createRun } from '../src/game/create.ts'
 import { playerView } from '../src/game/radar.ts'
 import { step } from '../src/game/step.ts'
+import { themeOf } from '../src/ui/themes.ts'
 
 // Playwright는 저장소 의존성이 아니다. 전역으로 설치된 것을 쓴다
 let chromium
@@ -504,6 +505,23 @@ tests['폭 320px, 글자 130%에서도 모든 단계의 버튼이 보인다'] = 
     const other = JSON.parse(readFileSync(new URL(`../stages/line${n}_morning.json`, import.meta.url), 'utf8'))
     const long = other.stations.reduce((a, s, i) => i && s.name.length > other.stations[a].name.length ? i : a, 1)
     await hudFits({ ...states.observe, stage: other, station: long - 1 }, other.line)
+  }
+  return page
+}
+tests['노선마다 이름, 의자, 바닥, 하늘이 다른 객차가 있다'] = async () => {
+  const themes = Object.values(JSON.parse(readFileSync(new URL('../lines.json', import.meta.url), 'utf8'))).filter(l => /^\d호선$/.test(l.name)).map(l => themeOf(l.name))
+  assert.equal(themes.length, 9)
+  for (const key of ['name', 'seat', 'floor', 'sky']) assert.equal(new Set(themes.map(t => String(t[key]))).size, 9, key)
+  const page = await browser.newPage()
+  page.errors = []
+  page.on('pageerror', e => page.errors.push(e.message))
+  await page.goto(base)
+  await page.getByRole('button', { name: '눌러서 시작' }).click()
+  await page.getByRole('button', { name: '연습 모드' }).click()
+  for (const [i, { name }] of themes.entries()) {
+    await page.getByRole('radio', { name: `${i + 1}호선` }).check()
+    assert.equal(await page.locator('.view').innerText(), `${name} 객차`)
+    assert.equal(await page.locator('.view canvas').count(), 1)
   }
   return page
 }

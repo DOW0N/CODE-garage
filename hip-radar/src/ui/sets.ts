@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { add, bake, box, cushion, person, ramp, sphere, type Kid } from './figures.ts'
 import { canvas, daub, scenery } from './paint.ts'
+import { HILLS, type Theme } from './themes.ts'
 
 /** 손잡이 칸의 앞뒤 위치. 1번이 가장 안쪽이다. */
 export const Z = (slot: number) => (slot - 4) * 1.3
@@ -8,12 +9,13 @@ export const Z = (slot: number) => (slot - 4) * 1.3
 export const SIDE = 2.05, TURN = .62
 
 /** 빈 객차 */
-export function carSet() {
+export function carSet(theme: Theme) {
   const s = new THREE.Scene(); s.background = new THREE.Color('#e9cf9c')
-  const wood = canvas(512, 512, g => { for (let i = 0; i < 6; i++) { g.fillStyle = ['#d79f62', '#cd9356', '#dca96e'][i % 3]; g.fillRect(i * 86, 0, 86, 512); g.fillStyle = '#a86f3f'; g.fillRect(i * 86, 0, 4, 512) } daub(g, 512, 512, ['#f0c488', '#b67b45'], 420, 60, .3) }, true)
-  wood.repeat.set(1, 2)
-  const view3 = scenery(), L = 13, solid = (map: THREE.Texture) => new THREE.MeshToonMaterial({ map, gradientMap: ramp })
-  add(s, new THREE.PlaneGeometry(6.2, L), solid(wood), [0, 0, 0], 1, [-Math.PI / 2, 0, 0], false)
+  const [seat, back] = theme.seat, { wall: cream, trim } = theme
+  const floor = canvas(512, 512, g => { theme.floor(g); daub(g, 512, 512, ['#fff2d6', '#8a5a3c'], 420, 60, .08) }, true)
+  floor.repeat.set(1, 2)
+  const view3 = scenery(theme), L = 13, solid = (map: THREE.Texture) => new THREE.MeshToonMaterial({ map, gradientMap: ramp })
+  add(s, new THREE.PlaneGeometry(6.2, L), solid(floor), [0, 0, 0], 1, [-Math.PI / 2, 0, 0], false)
   // 통로 안내선
   for (const x of [-1.12, 1.12]) add(s, box(.07, .02, L, .01), '#f2c14e', [x, .01, 0], 1, undefined, false)
   const outs: THREE.Mesh[] = []
@@ -25,22 +27,22 @@ export function carSet() {
       const w = 1.25, a = 1.6, b = 3.05, r = .28, p = new THREE.Path()
       p.moveTo(x - w + r, a); p.lineTo(x + w - r, a); p.quadraticCurveTo(x + w, a, x + w, a + r); p.lineTo(x + w, b - r); p.quadraticCurveTo(x + w, b, x + w - r, b); p.lineTo(x - w + r, b); p.quadraticCurveTo(x - w, b, x - w, b - r); p.lineTo(x - w, a + r); p.quadraticCurveTo(x - w, a, x - w + r, a)
       shape.holes.push(p)
-      add(wall, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.getPoints(12).map(q => new THREE.Vector3(q.x, q.y, 0)), true, 'catmullrom', 0), 90, .075, 8, true), '#c98a4b', [0, 0, .02])
+      add(wall, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.getPoints(12).map(q => new THREE.Vector3(q.x, q.y, 0)), true, 'catmullrom', 0), 90, .075, 8, true), trim, [0, 0, .02])
     }
-    add(wall, new THREE.ExtrudeGeometry(shape, { depth: .14, bevelEnabled: false }), '#fbe6bd', [0, 0, -.16], 1, undefined, false)
-    add(wall, box(L, .12, .14), '#c98a4b', [0, 1.4, .04])
+    add(wall, new THREE.ExtrudeGeometry(shape, { depth: .14, bevelEnabled: false }), cream, [0, 0, -.16], 1, undefined, false)
+    add(wall, box(L, .12, .14), trim, [0, 1.4, .04])
     const out = new THREE.Mesh(new THREE.PlaneGeometry(L, 2.6), new THREE.MeshBasicMaterial({ map: view3, side: THREE.DoubleSide })); out.position.set(0, 2.1, -.5); out.scale.x = -side; // 양쪽 풍경이 같은 쪽으로 흐른다
     wall.add(out); outs.push(out)
     // 긴 의자 7석
     for (let slot = 1; slot <= 7; slot++) {
       const care = side > 0 && slot === 1
-      add(s, box(.86, .3, 1.22, .13), care ? '#f59bb0' : '#6fb58a', [side * (SIDE + .1), .45, Z(slot)]); add(s, box(.24, .86, 1.22, .12), care ? '#ffb3c3' : '#86c79c', [side * (SIDE + .56), .98, Z(slot)])
+      add(s, box(.86, .3, 1.22, .13), care ? '#f59bb0' : seat, [side * (SIDE + .1), .45, Z(slot)]); add(s, box(.24, .86, 1.22, .12), care ? '#ffb3c3' : back, [side * (SIDE + .56), .98, Z(slot)])
     }
-    add(s, box(.6, .3, 9.1), '#b0733f', [side * (SIDE + .12), .17, 0])
-    for (const z of [-4.65, 4.65]) { add(s, box(.95, 1.3, .1, .05), '#c98a4b', [side * (SIDE + .15), .72, z]); if (z < 0) add(s, new THREE.CylinderGeometry(.05, .05, 3.9, 10), '#d9b25a', [side * 1.66, 1.95, z]) }
+    add(s, box(.6, .3, 9.1), trim, [side * (SIDE + .12), .17, 0])
+    for (const z of [-4.65, 4.65]) { add(s, box(.95, 1.3, .1, .05), trim, [side * (SIDE + .15), .72, z]); if (z < 0) add(s, new THREE.CylinderGeometry(.05, .05, 3.9, 10), '#d9b25a', [side * 1.66, 1.95, z]) }
   }
   // 안쪽 끝: 다음 칸으로 가는 문
-  add(s, box(6.2, 4.3, .2), '#f3d9a6', [0, 2.15, -5.6]); add(s, box(1.7, 3.1, .12, .1), '#c98a4b', [0, 1.55, -5.45]); add(s, box(1.4, 2.8, .1, .08), '#86c79c', [0, 1.45, -5.38]); add(s, box(.8, 1.1, .06, .08), '#d8f1f7', [0, 2, -5.32])
+  add(s, box(6.2, 4.3, .2), cream, [0, 2.15, -5.6]); add(s, box(1.7, 3.1, .12, .1), trim, [0, 1.55, -5.45]); add(s, box(1.4, 2.8, .1, .08), back, [0, 1.45, -5.38]); add(s, box(.8, 1.1, .06, .08), '#d8f1f7', [0, 2, -5.32])
   // 노약자석
   for (const x of [-1.95, 1.95]) { add(s, box(1.7, .3, .7, .12), '#f2c14e', [x, .5, -5.1]); add(s, box(1.7, .8, .2, .1), '#ffd978', [x, 1, -5.42]) }
   bake(s, outs)
@@ -52,7 +54,7 @@ export function carSet() {
 
 /** 첫 화면의 언덕 */
 export function titleSet() {
-  const s = new THREE.Scene(), actors: THREE.Group[] = [], sky = scenery(); sky.repeat.set(.18, 1); sky.offset.set(.4, 0)
+  const s = new THREE.Scene(), actors: THREE.Group[] = [], sky = scenery(HILLS); sky.repeat.set(.18, 1); sky.offset.set(.4, 0)
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(11, 13.5), new THREE.MeshBasicMaterial({ map: sky })); bg.position.set(0, 3, -4); s.add(bg)
   const grass = add(s, sphere, '#86c45a', [0, -4.08, 0], [9, 4, 5], undefined, false); grass.castShadow = false
   for (let i = 0; i < 90; i++) { const x = Math.sin(i * 12.9) * 3.3, z = -.4 + Math.cos(i * 7.3) * 1.2 + (i % 3 ? 0 : 2.4); add(s, new THREE.ConeGeometry(.035, .28, 4), i % 2 ? '#a5dc6b' : '#64a845', [x, -.02 - x * x * .025, z], 1, [0, 0, Math.sin(i) * .3], false); if (i % 6 === 0) add(s, sphere, ['#fff', '#ffd54a', '#ff9d8a'][i % 3], [x + .1, .14 - x * x * .025, z], .06, undefined, false) }

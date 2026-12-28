@@ -1,16 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { missionAt } from '../game/missions.ts'
 import type { Stage } from '../game/types.ts'
 import type { Kind } from './App.tsx'
 import { Place, placeOf } from './Place.tsx'
 import { lineOf } from './lines.ts'
 import { dailyStage, STAGES } from './stages.ts'
+import { scenery } from './paint.ts'
 import { kstDate, type Data } from './storage.ts'
+import { themeOf } from './themes.ts'
 
 type Props = { kind: Kind; data: Data; losing: boolean; onStart: (stage: Stage, backpackFront: boolean) => void; onBack: () => void }
 
 export const Stamps = ({ count }: { count: number }) =>
   <span className="stamps" role="img" aria-label={`도장 ${count}개`}>{[0, 1, 2].map(n => <i key={n} className={n < count ? 'on' : ''} />)}</span>
+
+/** 그 노선의 객차에서 보이는 창밖 풍경 */
+function View({ line }: { line: string }) {
+  const el = useRef<HTMLElement>(null), theme = themeOf(line)
+  useEffect(() => { el.current!.prepend(scenery(theme).image); return () => el.current?.querySelector('canvas')?.remove() }, [theme])
+  return <figure className="view" ref={el}><figcaption>{theme.name} 객차</figcaption></figure>
+}
 
 const route = ({ stations }: Stage) => `${stations[0].name}에서 ${stations.at(-1)!.name}까지`
 
@@ -33,6 +42,7 @@ export function Ready({ kind, data, losing, onStart, onBack }: Props) {
         ))}
       </fieldset>
       <p className="card mission" aria-live="polite"><strong>{stage.line} {route(stage)}</strong><small>{stage.id in data.best ? `최고 ${data.best[stage.id]}점` : '아직 안 해 본 노선'}</small>{mission ? <><span>미션: {mission.text}</span><b>해내고 끝까지 가면 도장!</b></> : <b>이 노선의 도장을 다 모았어요!</b>}</p>
+      <View line={stage.line} />
       <label className="card check">
         <span>백팩 앞으로 메기<small>덜 밀리지만 이동이 0.5초 늦어요</small></span>
         <input type="checkbox" role="switch" checked={backpack} onChange={e => setBackpack(e.target.checked)} />

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Theme } from './themes.ts'
 export const INK = '#4a3428'
 let n = 7
 export const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647
@@ -26,11 +27,11 @@ function cloud(g: CanvasRenderingContext2D, x: number, y: number, s: number) {
   g.fillStyle = '#ffffff'
   for (const [px, py, r] of puffs.slice(0, 12)) { g.beginPath(); g.arc(px - r * .2, py - r * .3, r * .5, 0, 7); g.fill() }
 }
-/** 창밖 풍경: 뭉게구름, 언덕, 강, 작은 집들 */
-export const scenery = () => canvas(2048, 512, g => {
+/** 창밖 풍경: 뭉게구름과 언덕, 그리고 노선마다 다른 주인공. 없으면 강과 작은 집들 */
+export const scenery = ({ sky: tones, hills, view }: Pick<Theme, 'sky' | 'hills'> & Partial<Theme>) => canvas(2048, 512, g => {
   const sky = g.createLinearGradient(0, 0, 0, 400)
-  sky.addColorStop(0, '#2f9bd8'); sky.addColorStop(.55, '#86cdea'); sky.addColorStop(1, '#e2f3e2')
-  g.fillStyle = sky; g.fillRect(0, 0, 2048, 512); daub(g, 2048, 300, ['#fff', '#59b4e0'], 260, 70, .12)
+  tones.forEach((tone, i) => sky.addColorStop([0, .55, 1][i], tone))
+  g.fillStyle = sky; g.fillRect(0, 0, 2048, 512); daub(g, 2048, 300, ['#fff', tones[0]], 260, 70, .12)
   for (const [x, y, s] of [[180, 250, 105], [620, 210, 75], [1050, 262, 125], [1480, 215, 85], [1850, 255, 100]]) cloud(g, x, y, s)
   const hill = (y: number, amp: number, color: string, light: string, f: number) => {
     const top = (x: number) => y + Math.sin(x / 2048 * Math.PI * 2 * f) * amp + Math.sin(x / 2048 * Math.PI * 2 * f * 3 + 1) * amp * .3
@@ -39,8 +40,9 @@ export const scenery = () => canvas(2048, 512, g => {
     for (let i = 0; i < 700; i++) { const x = rnd() * 2048, d = rnd(); g.globalAlpha = .5; g.fillStyle = d < .5 ? light : color; g.beginPath(); g.arc(x, top(x) + d * 90, 5 + rnd() * 9, 0, 7); g.fill() }
     g.globalAlpha = 1; return top
   }
-  hill(318, 26, '#6fae9a', '#8cc4a8', 2)
-  const near = hill(362, 20, '#5fa04a', '#8cc95a', 3)
+  hill(318, 26, hills[0], hills[1], 2)
+  const near = hill(362, 20, hills[2], hills[3], 3)
+  if (view) return view(g)
   for (let i = 0; i < 46; i++) {
     const x = rnd() * 2048, y = near(x) + 18 + rnd() * 26, w = 20 + rnd() * 16
     g.fillStyle = '#fbf0d8'; g.fillRect(x, y, w, 20); g.fillStyle = ['#d9674a', '#e2904b', '#5b86a8'][i % 3]

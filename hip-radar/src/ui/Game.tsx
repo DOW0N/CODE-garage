@@ -140,7 +140,7 @@ export function Game({ initial, mission, tutorial = false, haptic, voice, onSave
     <main className="game" data-phase={state.phase} data-station={state.station} data-ready={!arriving} data-tip={tip}>
       <Hud state={state} />
       <div className="ride">
-        <Car view={view} selected={selected} hint={tip === 'tap' ? TARGET_SEAT : tip === 'tell' && selected !== TELL_SEAT ? TELL_SEAT : null} onSelect={setSelected} moving={!arriving && (observing || state.phase === 'move')} jolt={stopShown} />
+        <Car line={state.stage.line} view={view} selected={selected} hint={tip === 'tap' ? TARGET_SEAT : tip === 'tell' && selected !== TELL_SEAT ? TELL_SEAT : null} onSelect={setSelected} moving={!arriving && (observing || state.phase === 'move')} jolt={stopShown} />
         <button className="rest" aria-label="쉬기" onClick={() => { onSave({ state: latest.current, elapsed: elapsed() }); onLeave() }}><i aria-hidden="true" /></button>
       </div>
       {arriving && <Arrival state={state} back={breaks > 0} told={told} />}
