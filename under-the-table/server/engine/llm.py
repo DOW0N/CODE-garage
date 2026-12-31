@@ -88,7 +88,9 @@ class LLM:
         return self._ask(ANSWER_RULES, material, {"history": history, "submission": text}, ANSWER_SCHEMA,
                          lambda r: r["verdict"] in VERDICTS and type(r["chain_ok"]) is bool
                          and _ids_ok(r["missing_keywords"], range(len(case["keywords"]))),
-                         timeout=config.LLM_ANSWER_TIMEOUT_SEC)
+                         timeout=config.LLM_ANSWER_TIMEOUT_SEC,
+                         # 예비 모델은 틀린 추리를 정답으로 통과시킨 적이 있어 채점은 맡기지 않는다. 안 되면 B모드로 간다
+                         models=config.LLM_MODELS[:1] * 2)
 
     def generate_questions(self, case: dict, count: int) -> list[str]:
         material = {key: case[key] for key in ("problem", "truth", "facts", "irrelevant")}
@@ -97,7 +99,7 @@ class LLM:
                          lambda r: isinstance(r["questions"], list) and all(isinstance(q, str) for q in r["questions"]),
                          timeout=config.LLM_MAKE_TIMEOUT_SEC)["questions"]
 
-    def _ask(self, rules: str, material: dict, data: dict, schema: dict, valid, timeout=None) -> dict:
+    def _ask(self, rules: str, material: dict, data: dict, schema: dict, valid, timeout=None, models=None) -> dict:
         limit = timeout or config.LLM_TIMEOUT_SEC
         deadline = self.now() + limit
         body = {
@@ -108,9 +110,10 @@ class LLM:
             ],
             "response_format": {"type": "json_schema", "json_schema": {"name": "result", "strict": True, "schema": schema}},
         }
-        models = [m for m in config.LLM_MODELS if self._ready(m)]
+        models = list(models or config.LLM_MODELS)
         running, error = set(), LLMUnavailable("쉬는 중입니다")
         while (left := deadline - self.now()) > 0:
+            models = [m for m in models if self._ready(m)]
             if models and self.available():
                 self.store.count_llm_call()
                 running.add(self.pool.submit(self._call, models.pop(0), body, schema, valid, left))

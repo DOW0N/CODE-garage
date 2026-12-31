@@ -162,6 +162,17 @@ def test_judge_answer(make):
     assert llm.judge_answer(CASE, "모두 잤다", []) == good
 
 
+def test_the_backup_model_never_grades_a_proposal(make):
+    good = {"verdict": "오답", "chain_ok": False, "missing_keywords": []}
+    llm, server = make(503, good)
+    assert llm.judge_answer(CASE, "모두 잤다", []) == good
+    assert [s["json"]["model"] for s in server.sent] == [config.LLM_MODELS[0]] * 2
+    llm, server = make(429)  # a paused model is not asked again
+    with pytest.raises(LLMUnavailable):
+        llm.judge_answer(CASE, "모두 잤다", [])
+    assert len(server.sent) == 1 and llm.available()
+
+
 def test_a_proposal_may_take_longer_than_a_question(make):
     llm, server = make({"verdict": "정답", "chain_ok": True, "missing_keywords": []}, GOOD)
     llm.judge_answer(CASE, "모두 잤다", [])
