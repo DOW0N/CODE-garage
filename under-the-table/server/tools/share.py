@@ -14,6 +14,7 @@ import config
 from tools import get_model
 
 PORT = 8000
+MODELS = "https://generativelanguage.googleapis.com/v1beta/openai/models"
 CLOUDFLARED = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
 # 실패 안내에 나오는 api.trycloudflare.com은 게임 주소가 아니다
 ADDRESS = re.compile(r"https://(?!api\.)[a-z0-9-]+\.trycloudflare\.com")
@@ -25,6 +26,30 @@ def saved(path: Path, make) -> str:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(make().strip(), encoding="utf-8")
     return path.read_text(encoding="utf-8").strip()
+
+
+def key_works(key: str) -> bool:
+    """모델 목록을 읽어 본다. 하루 한도를 쓰지 않는다. 인터넷 문제처럼 키 탓이 아닌 실패는 통과시킨다."""
+    try:
+        return httpx.get(MODELS, headers={"Authorization": f"Bearer {key}"}, timeout=15).status_code not in (400, 401, 403)
+    except UnicodeError:  # 한글이 섞인 키
+        return False
+    except httpx.HTTPError:
+        return True
+
+
+def gemini_key(path: Path, ask, works=key_works) -> str:
+    """맞는 키만 저장한다. 키 없이 넘어가면 다음에 켤 때 다시 묻는다."""
+    key = path.read_text(encoding="utf-8").strip() if path.exists() else ""
+    while not key or not works(key):
+        if key:
+            print("\n이 키로는 Gemini를 쓸 수 없습니다. 키를 다시 복사해 주세요.")
+        key = ask().strip()
+        if not key:
+            return ""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(key, encoding="utf-8")
+    return key
 
 
 def ask_key() -> str:
@@ -70,7 +95,8 @@ def main() -> None:
     data = config.ROOT / "data"
     get_model.main()
     program = Path(sys.argv[1]) if len(sys.argv) > 1 else cloudflared(data / "cloudflared.exe")
-    key = saved(data / "gemini_key.txt", ask_key)
+    key = gemini_key(data / "gemini_key.txt", ask_key)
+    print("Gemini 키를 확인했습니다." if key else "Gemini 없이 켭니다. 경감이 답 대신 비슷한 질문을 자주 보여 줍니다.")
     if key:
         os.environ["GEMINI_API_KEY"] = key
     password = os.environ["ADMIN_PASSWORD"] = saved(data / "admin_password.txt", lambda: secrets.token_urlsafe(12))

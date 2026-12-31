@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError, type Game, type Reply } from './api.ts'
 import Minigame from './Minigame.tsx'
+import { clearDraft, loadDraft, saveDraft } from './draft.ts'
 import Result from './Result.tsx'
 import { caseNumber, clock, coach, DIFFICULTY, line, say } from './text.ts'
 import { Modal, Scene } from './ui.tsx'
@@ -28,8 +29,8 @@ export default function Play({ id }: { id: string }) {
   const [panel, setPanel] = useState<Panel>(null)
   const [newHint, setNewHint] = useState(0)
   const [question, setQuestion] = useState('')
-  const [words, setWords] = useState<string[]>([])
-  const [text, setText] = useState('')
+  const [words, setWords] = useState(() => loadDraft(id).words)
+  const [text, setText] = useState(() => loadDraft(id).text)
   const [disputed, setDisputed] = useState<number[]>([])
   const [disputing, setDisputing] = useState<{ log_id: number; question: string }>()
   const input = useRef<HTMLInputElement>(null)
@@ -62,6 +63,9 @@ export default function Play({ id }: { id: string }) {
       clearInterval(timer)
     }
   }, [refresh])
+
+  const done = Boolean(game?.result)
+  useEffect(() => (done ? clearDraft(id) : saveDraft(id, { words, text })), [done, id, words, text])
 
   const passed = Math.max(0, (now - at) / 1000)
   const minigame = game?.minigame

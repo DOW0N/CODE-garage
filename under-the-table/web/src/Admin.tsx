@@ -115,12 +115,25 @@ export default function Admin() {
     }
   }
 
+  async function download() {
+    try {
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(await api('/admin/export', undefined, password), null, 1)], { type: 'application/json' }))
+      link.download = `play-record-${new Date().toLocaleDateString('sv')}.json`
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+
   return (
     <main className="admin">
       <h1>관리자</h1>
       <p>
         LLM {data.status.llm_available ? '사용 가능' : '사용 불가'} · 오늘 호출 {data.status.calls_today}/{data.status.daily_limit}회{' '}
-        <button onClick={() => void load(password)}>새로고침</button>
+        <button onClick={() => void load(password)}>새로고침</button>{' '}
+        <button className="primary" onClick={() => void download()}>플레이 기록 내려받기</button>
       </p>
       {error && <p className="alert" role="alert">{error}</p>}
       <h2>사건별 지표</h2>

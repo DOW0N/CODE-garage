@@ -56,11 +56,19 @@ class Dispute(BaseModel):
     reason: str = Field(default="", max_length=500)
 
 
+class Code(BaseModel):
+    code: str = Field(max_length=50)
+
+
 class Reviewed(BaseModel):
     case_id: str
     q: str = Field(min_length=2, max_length=config.MAX_QUESTION_CHARS)
     answer: str
     fact_ids: list[int]
+
+
+def remember(request: Request, response: Response, player_id: str) -> None:
+    response.set_cookie("player", player_id, max_age=YEAR, httponly=True, samesite="lax", secure=request.url.scheme == "https")
 
 
 def player(request: Request, response: Response) -> str:
@@ -69,7 +77,7 @@ def player(request: Request, response: Response) -> str:
     if re.fullmatch(r"[0-9a-f]{32}", found):
         return found
     new = uuid.uuid4().hex
-    response.set_cookie("player", new, max_age=YEAR, httponly=True, samesite="lax", secure=request.url.scheme == "https")
+    remember(request, response, new)
     return new
 
 
@@ -211,6 +219,19 @@ def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastA
             raise HTTPException(404, "이의를 제기할 답변을 찾지 못했습니다")
         return {"ok": True}
 
+    @app.post("/api/code")
+    def my_code(player_id: Player):
+        return {"code": store.player_code(player_id)}
+
+    @app.post("/api/resume")
+    def resume(body: Code, request: Request, response: Response):
+        """쿠키는 접속 주소마다 따로라, 주소가 바뀌거나 다른 기기로 옮기면 코드로 같은 플레이어를 찾는다."""
+        found = store.player_of(re.sub(r"[^0-9A-Z]", "", body.code.upper()))
+        if found is None:
+            raise HTTPException(404, "없는 코드입니다. 다시 확인해 주세요")
+        remember(request, response, found)
+        return {"ok": True}
+
     # --- 관리자 ---
 
     def unknown(case_id: str, question: str) -> bool:
@@ -236,6 +257,10 @@ def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastA
     @app.get("/api/admin/disputes", dependencies=[Depends(admin)])
     def disputes():
         return {"disputes": store.disputes()}
+
+    @app.get("/api/admin/export", dependencies=[Depends(admin)])
+    def export():
+        return store.export()
 
     @app.get("/api/admin/metrics", dependencies=[Depends(admin)])
     def metrics():

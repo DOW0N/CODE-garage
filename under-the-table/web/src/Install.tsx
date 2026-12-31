@@ -33,7 +33,7 @@ export default function Install() {
 
   return (
     <>
-      <button className="install" onClick={install}>앱으로 설치</button>
+      <button onClick={install}>앱으로 설치</button>
       {guide && (
         <Modal title="앱으로 설치" onClose={() => setGuide(false)}>
           <h2>앱으로 설치</h2>
@@ -42,7 +42,7 @@ export default function Install() {
             <li>공유 단추를 누릅니다.</li>
             <li>‘홈 화면에 추가’를 누릅니다.</li>
           </ol>
-          <p>앱에서는 기록이 새로 시작됩니다. 수사를 시작하기 전에 설치하세요.</p>
+          <p>앱에서는 기록이 새로 시작됩니다. 하던 기록은 ‘이어하기’ 코드로 옮길 수 있습니다.</p>
           <div className="actions"><button className="primary" onClick={() => setGuide(false)}>확인</button></div>
         </Modal>
       )}

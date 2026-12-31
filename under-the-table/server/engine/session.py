@@ -14,12 +14,14 @@ class Session:
         self.penalty = state.get("penalty", 0)
         self.credit = state.get("credit", 0)  # LLM 장애로 기다린 시간은 기록에서 뺀다
         self.record = state.get("record", [])
+        self.proposals = state.get("proposals", [])  # 플레이 기록 내보내기에만 쓴다
         self.minigame = restore_minigame(state["minigame"], now) if state.get("minigame") else None
         if "game" in state:
             game.restore(state["game"])
 
     def dump(self) -> dict:
-        return {"penalty": self.penalty, "credit": self.credit, "record": self.record, "game": self.game.dump(),
+        return {"penalty": self.penalty, "credit": self.credit, "record": self.record, "proposals": self.proposals,
+                "game": self.game.dump(),
                 "minigame": self.minigame and self.minigame.dump()}
 
     @property
@@ -59,7 +61,8 @@ class Session:
 
     # --- 정답 발의 ---
 
-    def _judged(self, verdict) -> dict:
+    def _judged(self, text: str, verdict) -> dict:
+        self.proposals.append({"text": text, "verdict": verdict.verdict})
         self.penalty += verdict.penalty
         if self.game.solved or self.game.failed:
             self._end("solved" if self.game.solved else "gave_up")
@@ -69,7 +72,7 @@ class Session:
         self._require_open()
         start = self.now()
         try:
-            return self._judged(self.game.submit_text(text))
+            return self._judged(text, self.game.submit_text(text))
         except LLMUnavailable:
             self.credit += self.now() - start
             return {"kind": "fallback", "penalty": 0}
@@ -81,7 +84,8 @@ class Session:
 
     def option(self, index: int) -> dict:
         self._require_open()
-        return self._judged(self.game.submit_option(index))
+        options = self.game.options
+        return self._judged(options[index] if 0 <= index < len(options) else "", self.game.submit_option(index))
 
     def give_up(self) -> dict:
         self._require_open()

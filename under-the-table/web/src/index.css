@@ -218,5 +218,6 @@ th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #4a3b3c;
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; } }
 
-.install { margin-top: 12px; }
+.hero-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.code { font-size: 28px; font-weight: 900; letter-spacing: 2px; text-align: center; user-select: all; }
 .steps { list-style: decimal; padding-left: 24px; }

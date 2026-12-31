@@ -386,3 +386,31 @@ def test_status_and_metrics(world):
 def test_metrics_with_no_plays(world):
     metrics = TestClient(world.app).get("/api/admin/metrics", headers=ADMIN).json()["metrics"]
     assert {m["finished"] for m in metrics} == {0} and not any(m["needs_review"] for m in metrics)
+
+
+def test_a_code_brings_the_player_back_at_a_new_address(world):
+    p = world.player().start()
+    p.post("ask", question="관객이 모두 잠들었나요?")
+    code = p.http.post("/api/code", json={}).json()["code"]
+    assert p.http.post("/api/code", json={}).json()["code"] == code
+    world.restart()
+    other = world.player()
+    assert other.http.post("/api/resume", json={"code": "AAAA-AAAA"}).status_code == 404
+    assert other.listed()["status"] == "unsolved"
+    assert other.http.post("/api/resume", json={"code": f" {code[:4].lower()}-{code[4:]} "}).status_code == 200
+    assert other.listed()["status"] == "playing"
+    assert len(other.start().state()["record"]) == 1
+
+
+def test_the_export_has_questions_and_proposals_but_no_player_ids(world):
+    p = world.player().start()
+    p.post("ask", question="관객이 모두 잠들었나요?")
+    p.post("dispute", log_id=1, reason="이상해요")
+    p.option(LOST)
+    p.http.post("/api/code", json={})
+    assert p.http.get("/api/admin/export").status_code == 401
+    response = p.http.get("/api/admin/export", headers=ADMIN)
+    data = response.json()
+    assert [(q["player"], q["question"], q["answer"], q["dispute"]) for q in data["questions"]] == [(1, "관객이 모두 잠들었나요?", "네", "이상해요")]
+    assert (data["games"][0]["player"], data["games"][0]["proposals"][0]["verdict"]) == (1, "오답")
+    assert p.http.cookies["player"] not in response.text and p.game not in response.text

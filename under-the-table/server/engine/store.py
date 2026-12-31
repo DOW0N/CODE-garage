@@ -1,4 +1,5 @@
 import json
+import secrets
 import sqlite3
 import threading
 import time
@@ -8,6 +9,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import config
+
+CODE_LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # 헷갈리는 0·O, 1·I·L은 뺐다
 
 SCHEMA = """
 create table if not exists judge_log (
@@ -24,6 +27,7 @@ create unique index if not exists one_open_game on games (player_id, case_id) wh
 create table if not exists disputes (log_id integer primary key, at real not null, reason text not null);
 create table if not exists reviewed_questions (
   case_id text not null, question text not null, entry text not null, primary key (case_id, question));
+create table if not exists player_codes (player_id text primary key, code text not null unique);
 create table if not exists llm_calls (day text primary key, count integer not null);
 """
 
@@ -126,7 +130,31 @@ class Store:
         return {r["case_id"]: r["best"] for r in self._rows(
             "select case_id, min(seconds) best from games where first_play and result='solved' group by case_id")}
 
+    # --- 이어하기 코드 ---
+
+    def player_code(self, player_id: str) -> str:
+        with self.db:
+            self.db.execute("insert or ignore into player_codes values (?,?)",
+                            (player_id, "".join(secrets.choice(CODE_LETTERS) for _ in range(8))))
+        return self._rows("select code from player_codes where player_id=?", player_id)[0]["code"]
+
+    def player_of(self, code: str) -> str | None:
+        rows = self._rows("select player_id from player_codes where code=?", code)
+        return rows[0]["player_id"] if rows else None
+
     # --- 이의 제기와 관리자 ---
+
+    def export(self) -> dict:
+        """플레이 기록 전부. 플레이어 번호는 그대로 쿠키 값이라 순번으로 바꾼다."""
+        games = self._rows("select * from games order by started_at")
+        log = self._rows("select l.*, d.reason dispute from judge_log l left join disputes d on d.log_id = l.id order by l.id")
+        names: dict[str, int] = {}
+        for row in [*games, *log]:
+            row["player"] = names.setdefault(row.pop("player_id"), len(names) + 1)
+        for game in games:
+            del game["id"], game["version"]
+            game["proposals"] = json.loads(game.pop("state")).get("proposals", [])
+        return {"games": games, "questions": log}
 
     def dispute(self, log_id: int, player_id: str, reason: str) -> bool:
         with self.db:

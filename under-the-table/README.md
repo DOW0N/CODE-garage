@@ -38,6 +38,9 @@ Gemini 키와 관리자 비밀번호는 `server/data/`에 저장된다. 키를 �
 
 폰에서는 첫 화면의 "앱으로 설치"로 홈 화면에 넣는다. 스토어 앱이 아니라 웹 앱이라 인터넷이 있어야 한다.
 
+관리자 화면의 "플레이 기록 내려받기"는 질문, 답, 이의 제기, 발의한 추리를 JSON 한 파일로 준다. 플레이어는 순번으로만 나온다. 답이 들어 있으니 플레이어에게 보내지 않는다.
+접속 주소가 바뀌면 첫 화면의 "이어하기" 코드로 기록을 잇는다.
+
 ## API
 게임 요청은 `{"reply": 이번 결과, "game": 판 전체 상태}`를 돌려준다. 규칙에 어긋나면 400, 같은 판에 요청이 겹치면 409이며 `detail`에 안내 문구가 있다.
 
@@ -52,7 +55,8 @@ Gemini 키와 관리자 비밀번호는 `server/data/`에 저장된다. 키를 �
 | `POST …/keywords` `{words}`, `…/option` `{index}` | B모드 정답 발의 1, 2단계 |
 | `POST …/hint`, `…/minigame` `{answer}` | 힌트 요청, 미니게임 답 |
 | `POST …/give-up`, `…/dispute` `{log_id, reason}` | 포기, 이의 제기 |
-| `GET /api/admin/status`, `facts`, `unresolved`, `pending`, `disputes`, `metrics` | 관리자 조회 (`Authorization: Bearer 비밀번호`) |
+| `POST /api/code`, `POST /api/resume` `{code}` | 내 이어하기 코드, 코드로 기록 잇기 |
+| `GET /api/admin/status`, `facts`, `unresolved`, `pending`, `disputes`, `metrics`, `export` | 관리자 조회 (`Authorization: Bearer 비밀번호`) |
 | `POST /api/admin/questions` `{case_id, q, answer, fact_ids}` | 검수한 답을 `verified`로 사전에 저장 |
 
 ## 구조

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type CaseItem, type Difficulty, type Game } from './api.ts'
 import Install from './Install.tsx'
+import Resume from './Resume.tsx'
 import { caseNumber, clock, DIFFICULTY, STATUS } from './text.ts'
 import { Modal, TableScene } from './ui.tsx'
 
@@ -41,7 +42,10 @@ export default function CaseList() {
         <div>
           <h1>언더 더 테이블</h1>
           <p>예, 아니오로만 답하는 경감에게 물어 사건의 진상을 밝히세요.</p>
-          <Install />
+          <div className="hero-buttons">
+            <Resume onDone={load} />
+            <Install />
+          </div>
         </div>
       </header>
       <div className="filters" role="group" aria-label="난이도">
