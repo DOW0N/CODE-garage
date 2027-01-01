@@ -284,7 +284,7 @@ function beat(n, at, len) {  // 쿵-짝-쿵-짝 산책하듯 걷는 반주에 �
 function runMusic() {  // 조금 앞서 예약해 화면이 버벅여도 박자가 흔들리지 않는다. 피버와 막판 15초엔 조금 빨라진다
   if (!G.run || G.pause || !pref.mus || ac?.state !== 'running') { beatAt = 0; return; }
   if (beatAt < ac.currentTime) beatAt = ac.currentTime + 0.05;
-  for (let len; beatAt < ac.currentTime + 0.2; beatAt += len) { len = 15 / (G.fever > 0 ? 116 : G.time < 15 ? 110 : 100); bus = music; beat(step++, beatAt - ac.currentTime, len); bus = master; }
+  for (let len; beatAt < ac.currentTime + 0.2; beatAt += len) { len = 15 / (G.fever > 0 ? 126 : G.time < 15 ? 118 : 110); bus = music; beat(step++, beatAt - ac.currentTime, len); bus = master; }
 }
 const CUES = {  // 이름: [소리, 진동(ms)]
   coin: [() => bells([523, 659, 784, 1047], 0.09, 0.22), [20, 250, 30]],
