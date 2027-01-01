@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>붕어빵 아케이드 3D 초안</title>
-<meta name="claude:search" content="겨울 골목 붕어빵 노점을 운영하는 모바일 요리 아케이드 게임의 플레이 가능한 디자인 초안이다. 3D 무쇠 틀에 반죽을 붓고 팥이나 슈크림을 넣어 닫고, 뒤집어 굽다가 황금빛일 때 꺼내 동물 손님에게 판다. 둥글고 포근한 손그림 느낌의 2D 화면 위에 3D 붕어빵 틀이 놓인 구성이다.">
+<meta name="claude:search" content="겨울 골목 붕어빵 노점을 운영하는 모바일 요리 아케이드 게임의 플레이 가능한 디자인 초안이다. 3D 무쇠 틀에 반죽을 붓고 팥, 슈크림, 피자를 넣어 닫고, 뒤집어 굽다가 황금빛일 때 꺼내 동물 손님에게 판다. 둥글고 포근한 손그림 느낌의 2D 화면 위에 3D 붕어빵 틀이 놓인 구성이다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 </style>
 <div class="app" id="app">
 <header class="hud">
-  <div><small>STAGE 1</small>하굣길 노점</div>
+  <div><small id="stage-n">STAGE 1</small><span id="stage-t">하굣길 노점</span></div>
   <div style="text-align:center"><small>SCORE</small><span class="px" id="score">000000</span></div>
   <div class="hearts" id="hearts" role="img" aria-label="목숨 3개"></div>
 </header>
@@ -86,6 +86,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 .tool{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff;border:3px solid var(--ink);border-radius:18px;font-size:15px}
 .tool[aria-pressed=true]{background:#FFE7A8;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
 .tool:disabled{background:#EFE6D8;border-style:dashed;border-color:#A8937B;color:#8A7460;cursor:default}
+.tool:disabled .dot,.tool:enabled svg{display:none}
 .dot{width:14px;height:14px;border-radius:50%}
 .fever{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:#fff;border:3px solid var(--gold);border-radius:99px;font-size:14px}
 .fever.on{background:#FFE7A8;border-color:var(--red)}
@@ -101,15 +102,15 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 <section class="tools" aria-label="앙금 고르기">
   <button class="tool" id="t-pat" aria-pressed="true"><span class="dot" style="background:#7A3B2E"></span>팥</button>
   <button class="tool" id="t-shu" aria-pressed="false"><span class="dot" style="background:#FFE08A;border:2px solid #E2B94E"></span>슈크림</button>
-  <button class="tool" disabled aria-label="피자, 스테이지 2에서 열림"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A7460" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>피자</button>
+  <button class="tool" id="t-pizza" aria-pressed="false" disabled><span class="dot" style="background:#E8622C;border:2px solid #FFD36B"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A7460" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>피자</button>
 </section>
 <div class="fever" id="fever"><span id="fever-t">피버까지</span><span class="ds" id="dots"></span><span style="color:#8A6A4E">황금 5연속</span></div>
 <footer class="foot">
   <div class="stat">남은 시간<span class="px" id="time">1:30</span></div>
-  <div class="stat">오늘 매출<span class="px" id="money">0</span></div>
+  <div class="stat"><span id="goal">오늘 매출</span><span class="px" id="money">0</span></div>
   <button class="pause" id="pause" aria-label="일시 정지">쉬기</button>
 </footer>
-<p class="note">틀을 누르면 반죽 건으로 쏘기 → 주걱으로 앙금 넣기 → 뚜껑 닫기 → 집게로 뒤집기 순서예요. 황금빛일 때 꼬챙이로 꺼내 손님에게 팔아요. 양옆 버튼으로 원판을 돌릴 수 있어요.</p>
+<p class="note">틀을 누르면 반죽 건으로 쏘기 → 주걱으로 앙금 넣기 → 뚜껑 닫기 → 집게로 뒤집기 순서예요. 황금빛일 때 꼬챙이로 꺼내 손님에게 팔아요. 양옆 버튼으로 원판을 돌릴 수 있어요. 시간 안에 목표 매출을 채우면 다음 스테이지가 열려요.</p>
 
 <style>
 .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(63,78,114,.92);z-index:5}
@@ -139,6 +140,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
       <span>점수</span><span class="px" id="r-score">0</span>
       <span>황금 붕어빵</span><span class="px" id="r-gold">0</span>
       <span>오늘 매출</span><span class="px" id="r-money">0</span>
+      <span>목표 매출</span><span class="px" id="r-goal">0</span>
       <span>최고 기록</span><span class="px" id="r-best">0</span>
     </div>
     <button class="big" id="b-again">CONTINUE?</button>
@@ -162,7 +164,13 @@ const ANIMALS = {
   duck: { name: '오리 꼬마', max: 22, fur: 0xFFF0A0, pale: 0xFFA94D }
 };
 const SHIRTS = [0xFF8FA3, 0x7FD1F0, 0x9BE08A, 0xFFC857, 0xB79CF2, 0xFF9F68, 0x6ED3C1];
-const FILL = { pat: { name: '팥', label: '팥붕', price: 500, color: 0x6B2E22 }, shu: { name: '슈크림', label: '슈붕', price: 600, color: 0xFFE08A } };
+const FILL = { pat: { name: '팥', label: '팥붕', price: 500, color: 0x6B2E22 }, shu: { name: '슈크림', label: '슈붕', price: 600, color: 0xFFE08A }, pizza: { name: '피자', label: '피자붕', price: 800, color: 0xE8622C } };
+// menu: 주문 비율, hurry: 손님이 기다림에 지치는 빠르기
+const STAGES = [
+  { name: '하굣길 노점', goal: 4000, hurry: 0.55, menu: { pat: 0.6, shu: 0.4 } },
+  { name: '노을 진 시장 골목', goal: 6000, hurry: 0.65, menu: { pat: 0.4, shu: 0.3, pizza: 0.3 } }
+];
+let stage = 0, carry = 0;  // carry: 앞 스테이지에서 이어 온 점수
 const STOPS = [[0, '#FFF3DC'], [0.45, '#F2C77F'], [0.75, '#E8A84A'], [1.0, '#B56A2A'], [1.25, '#3E2A1F']];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -182,19 +190,28 @@ const shade = d => new THREE.Color(css(d));
 
 function newCustomer(others) {  // 줄에 이미 있는 동물은 빼고 뽑는다
   const kinds = Object.keys(ANIMALS).filter(k => !others.some(c => c.kind === k)), kind = kinds[Math.floor(Math.random() * kinds.length)];
-  const type = Math.random() < 0.6 ? 'pat' : 'shu';
+  let p = Math.random(); const type = Object.entries(STAGES[stage].menu).find(([, w]) => (p -= w) < 0)?.[0] || 'pat';
   const n = kind === 'squirrel' ? 3 : 1 + Math.floor(Math.random() * 2);
   return { kind, type, n, pat: ANIMALS[kind].max, mood: '', shirt: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], pattern: Math.floor(Math.random() * 3) };
 }
 
 function reset() {
-  G = { score: 0, hearts: 3, time: 90, money: 0, streak: 0, fever: 0, gold: 0, run: false, pause: false,
+  G = { score: carry, rush: 0, hearts: 3, time: 90, money: 0, streak: 0, fever: 0, gold: 0, run: false, pause: false,
     queue: [],
     slots: Array.from({ length: 6 }, () => ({ st: 'empty', fill: null, down: 0, up: 0 })) };
   for (let i = 0; i < 3; i++) G.queue.push(newCustomer(G.queue));
   slotsVisual?.forEach(v => { v.flipping = false; Object.assign(v.t, { lid: OPEN, flip: 0, bread: 0 }); });
   if (tools) { Object.values(tools).forEach(t => { t.q.length = 0; t.cur = null; t.obj.position.copy(t.home); }); fx.stream.visible = fx.scoop.visible = false; }
-  drawQueue(); drawHud();
+  dressStage(); drawQueue(); drawHud();
+}
+function dressStage() {  // 스테이지 이름, 피자 버튼과 그릇, 하늘과 햇빛
+  const st = STAGES[stage], pizza = 'pizza' in st.menu;
+  $('stage-n').textContent = 'STAGE ' + (stage + 1); $('stage-t').textContent = st.name; $('goal').textContent = `매출 · 목표 ${st.goal}`;
+  $('t-pizza').disabled = !pizza; $('t-pizza').setAttribute('aria-label', pizza ? '피자' : '피자, 스테이지 2에서 열림');
+  if (!pizza && tool === 'pizza') setTool('pat');
+  if (!tools) return;
+  fx.pizza.visible = pizza; scene.background = fx.skies[stage]; scene.fog.color.setHex([0xDCEFF8, 0xF7C9A0][stage]);
+  fx.sun.color.setHex([0xFFF1DA, 0xFFB98A][stage]); fx.hemi.color.setHex([0xF4FAFF, 0xFFE0D6][stage]); fx.hemi.intensity = [0.75, 0.62][stage];
 }
 function placeQueueFallback() {
   [...$('queue').children].forEach((el, i) => { el.style.left = (17 + i * 33) + '%'; el.style.top = flat ? '25%' : '40%'; if (flat) el.insertAdjacentHTML('beforeend', '<img class="doll" alt="">'); });
@@ -235,9 +252,10 @@ function pop(i, text) {
   p.style.left = v.sx + 'px'; p.style.top = (v.sy + 40) + 'px';
   $('chips').appendChild(p); setTimeout(() => p.remove(), 1000);
 }
-function setTool(t) { tool = t; $('t-pat').setAttribute('aria-pressed', t === 'pat'); $('t-shu').setAttribute('aria-pressed', t === 'shu'); }
+function setTool(t) { tool = t; $('t-pat').setAttribute('aria-pressed', t === 'pat'); $('t-shu').setAttribute('aria-pressed', t === 'shu'); $('t-pizza').setAttribute('aria-pressed', t === 'pizza'); }
 $('t-pat').onclick = () => { setTool('pat'); cue('tick'); };
 $('t-shu').onclick = () => { setTool('shu'); cue('tick'); };
+$('t-pizza').onclick = () => { setTool('pizza'); cue('tick'); };
 
 /* ---------- 소리와 진동: 파일 없이 Web Audio 로 바로 만든다 ---------- */
 const pref = { snd: true, mus: true, vib: true }; let ac = null, master, music, bus, beatAt = 0, step = 0, hissBuf, sizzle, sizzleVol = 0;
@@ -272,6 +290,18 @@ const bells = (list, gap, vol) => list.forEach((f, k) => bell(f, k * gap, 0.3, v
 const _ = null, CHORD = [[131, 330, 392], [110, 262, 330], [87.3, 349, 440], [98, 294, 392]];  // 도 · 라 · 파 · 솔
 const TUNE = [[7, _, 4, 7, 9, 7, 4, _], [4, _, 0, 4, 9, _, 7, _], [5, _, 9, 12, 9, _, 5, 7], [7, _, 2, 5, 4, 2, -1, _],
   [12, _, 7, 4, 7, _, 9, 7], [9, _, 12, 9, 7, _, 4, _], [5, 9, _, 5, 4, _, 2, _], [2, 4, 7, _, 11, _, 7, _]];  // 높은 도에서 반음 몇 개 (한 칸 = 8분음표)
+// 허둥지둥: 단조로 바뀌어 쉬지 않고 종종걸음 친다
+const RUSH_CHORD = [[110, 262, 330], [110, 262, 330], [87.3, 349, 440], [82.4, 330, 415]];
+const RUSH_TUNE = [[-3, 0, 4, 0, -3, 0, 4, 7], [9, 7, 4, 7, 4, 0, 4, 0], [5, 9, 5, 0, 5, 9, 12, 9], [4, 8, 11, 8, 4, 8, 11, 12]];
+function beatRush(n, at) {
+  if (n % 2) return;
+  const k = n / 2 % 8, bar = (n >> 4) % 4, [root, ...chord] = RUSH_CHORD[bar];
+  if (k % 4 === 0) boom(at, 0.36);
+  if (k % 2 === 0) tone(root * (k % 4 ? 2 : 1), root * (k % 4 ? 2 : 1), at, 0.16, 0.28, 'triangle');
+  else { chord.forEach(f => tone(f, f, at, 0.07, 0.08, 'triangle')); hiss(at, 0.03, 7000, 0.07); }
+  if (k % 4 === 2) clap(at, 0.13);
+  bell(523.25 * 2 ** (RUSH_TUNE[bar][k] / 12), at, 0.18, 0.18);
+}
 function beat(n, at, len) {  // 쿵-짝-쿵-짝 산책하듯 걷는 반주에 실로폰 멜로디. 8분음표 뒷박을 살짝 늦춰 통통 튄다
   if (n % 2) return;
   const k = n / 2 % 8, bar = (n >> 4) % 8, [root, ...chord] = CHORD[bar % 4], note = TUNE[bar][k];
@@ -281,10 +311,15 @@ function beat(n, at, len) {  // 쿵-짝-쿵-짝 산책하듯 걷는 반주에 �
   if (k % 2) hiss(at, 0.04, 7000, 0.06);
   if (note !== _) bell(523.25 * 2 ** (note / 12), at, 0.32, 0.2);
 }
+let rushing = false;
 function runMusic() {  // 조금 앞서 예약해 화면이 버벅여도 박자가 흔들리지 않는다. 피버와 막판 15초엔 조금 빨라진다
   if (!G.run || G.pause || !pref.mus || ac?.state !== 'running') { beatAt = 0; return; }
   if (beatAt < ac.currentTime) beatAt = ac.currentTime + 0.05;
-  for (let len; beatAt < ac.currentTime + 0.2; beatAt += len) { len = 15 / (G.fever > 0 ? 126 : G.time < 15 ? 118 : 110); bus = music; beat(step++, beatAt - ac.currentTime, len); bus = master; }
+  for (let len; beatAt < ac.currentTime + 0.2; beatAt += len) {
+    if (step % 8 === 0) rushing = G.rush > 0;  // 반 마디 단위로 곡을 갈아탄다
+    len = 15 / (rushing ? 138 : G.fever > 0 ? 126 : G.time < 15 ? 118 : 110);
+    bus = music; (rushing ? beatRush : beat)(step++, beatAt - ac.currentTime, len); bus = master;
+  }
 }
 const CUES = {  // 이름: [소리, 진동(ms)]
   coin: [() => bells([523, 659, 784, 1047], 0.09, 0.22), [20, 250, 30]],
@@ -695,11 +730,12 @@ function init3d() {
   host.prepend(renderer.domElement);
   renderer.domElement.setAttribute('aria-label', '3D 붕어빵 노점. 아래 버튼으로도 조작할 수 있어요');
   scene = new THREE.Scene();
-  scene.background = canvasTex(4, 256, x => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#7FC3EC'); g.addColorStop(1, '#E6F4FB'); x.fillStyle = g; x.fillRect(0, 0, 4, 256); });
+  fx.skies = [['#7FC3EC', '#E6F4FB'], ['#6C6FB5', '#FFC08A']].map(([top, low]) => canvasTex(4, 256, x => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, top); g.addColorStop(1, low); x.fillStyle = g; x.fillRect(0, 0, 4, 256); }));
+  scene.background = fx.skies[0];
   scene.fog = new THREE.Fog(0xDCEFF8, 16, 34);
   camera = new THREE.PerspectiveCamera(26, 1, 0.1, 200);  // 좁은 화각으로 원근감을 줄인다
-  scene.add(new THREE.HemisphereLight(0xF4FAFF, 0xEADBC6, 0.75));
-  const sun = new THREE.DirectionalLight(0xFFF1DA, 0.8); sun.position.set(5, 11, 6); sun.castShadow = true;
+  fx.hemi = new THREE.HemisphereLight(0xF4FAFF, 0xEADBC6, 0.75); scene.add(fx.hemi);
+  const sun = new THREE.DirectionalLight(0xFFF1DA, 0.8); sun.position.set(5, 11, 6); sun.castShadow = true; fx.sun = sun;
   Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 });
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 4; sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03; scene.add(sun);
   fire = new THREE.PointLight(0xff8a3a, 0.8, 9); fire.position.set(0, 0.6, 0); scene.add(fire);
@@ -784,10 +820,12 @@ function init3d() {
   add(gun, cyl, steel, 0, 0.62, 0, 0.27, 0.65, 0.27); add(gun, BALL, steel, 0, 0.95, 0, 0.27, 0.12, 0.27);
   add(gun, box, dark, 0.34, 0.7, 0, 0.14, 0.55, 0.16).rotation.z = -0.25; add(gun, box, M(0xE2574C), 0.24, 0.45, 0, 0.06, 0.2, 0.1);
   fx.stream = add(scene, cyl, M(0xFFF3DC, { roughness: 0.3 }), 0, 0, 0, 0.05, 1, 0.05); fx.stream.visible = false;
-  fx.bowlAt = { pat: new THREE.Vector3(-4.25, -0.35, -1.0), shu: new THREE.Vector3(-4.25, -0.35, 0.2) };
+  fx.bowlAt = { pat: new THREE.Vector3(-4.25, -0.35, -1.0), shu: new THREE.Vector3(-4.25, -0.35, 0.2), pizza: new THREE.Vector3(-4.25, -0.35, -2.05) };
+  fx.pizza = new THREE.Group(); scene.add(fx.pizza);
   Object.entries(fx.bowlAt).forEach(([k, p]) => {
-    add(scene, new THREE.CylinderGeometry(0.5, 0.32, 0.36, 24, 1, true), M(0xFFFFFF, { roughness: 0.3, side: THREE.DoubleSide }), p.x, p.y + 0.18, p.z);
-    add(scene, new THREE.CylinderGeometry(0.46, 0.46, 0.05, 24), M(FILL[k].color, { roughness: 0.5 }), p.x, p.y + 0.3, p.z);
+    const to = k === 'pizza' ? fx.pizza : scene;
+    add(to, new THREE.CylinderGeometry(0.5, 0.32, 0.36, 24, 1, true), M(0xFFFFFF, { roughness: 0.3, side: THREE.DoubleSide }), p.x, p.y + 0.18, p.z);
+    add(to, new THREE.CylinderGeometry(0.46, 0.46, 0.05, 24), M(FILL[k].color, { roughness: 0.5 }), p.x, p.y + 0.3, p.z);
   });
   const spoon = new THREE.Group(); scene.add(spoon);
   add(spoon, BALL, steel, 0, 0.05, 0, 0.17, 0.07, 0.13); add(spoon, cyl, woodM, 0.35, 0.35, 0, 0.035, 0.85, 0.035).rotation.z = -0.8;
@@ -808,7 +846,7 @@ function init3d() {
     tongs: { obj: tongs, home: new THREE.Vector3(-3.95, 0.05, -2.9), q: [], cur: null },
     skewer: { obj: skewer, home: new THREE.Vector3(4.6, -0.3, -2.0), q: [], cur: null } };
   Object.values(tools).forEach(t => t.obj.position.copy(t.home));
-  setOwner(); loadModels();
+  setOwner(); loadModels(); dressStage();
   $('spin-l').hidden = $('spin-r').hidden = false;
 
   /* 내리는 눈 */
@@ -981,7 +1019,10 @@ function loop(now) {
     const rate = G.fever > 0 ? 1.6 : 1;
     // 도구 차례를 기다리는 동안에는 더 익지 않는다
     G.slots.forEach(s => { if (s.st === 'baking' && !s.busy) { s.down += 0.12 * rate * dt; s.up += 0.03 * rate * dt; } });
-    G.queue.forEach(c => { if (c.mood) return; c.pat -= dt; if (c.pat <= 0) { cue('angry'); c.mood = 'angry'; G.hearts--; drawQueue(); setTimeout(() => replace(c), 900); } });
+    G.queue.forEach(c => { if (c.mood) return; c.pat -= dt * STAGES[stage].hurry; if (c.pat <= 0) { G.rush = 4; cue('angry'); c.mood = 'angry'; G.hearts--; drawQueue(); setTimeout(() => replace(c), 900); } });
+    // 손님이 화났거나 떠나기 직전, 또는 붕어빵이 타기 직전이면 허둥지둥 음악. 금방 오락가락하지 않게 1초는 이어 간다
+    const late = G.queue.some(c => !c.mood && c.pat / ANIMALS[c.kind].max < 0.12) || G.slots.some(s => s.st === 'baking' && !s.busy && Math.max(s.down, s.up) > 0.92);
+    G.rush = late ? Math.max(G.rush, 1) : Math.max(0, G.rush - dt);
     qTick += dt; if (qTick > 0.25) { qTick = 0; patOnly(); drawHud(); }
     if (G.time <= 0 || G.hearts <= 0) end();
   }
@@ -993,13 +1034,17 @@ function loop(now) {
 function end() {
   G.run = false; cue('end'); best = Math.max(best, G.score);
   try { localStorage.setItem('bungeo-best', best); } catch (e) {}
-  $('end-t').textContent = G.hearts <= 0 ? '손님이 다 떠났어요' : '영업 끝!';
+  const { goal } = STAGES[stage], last = stage === STAGES.length - 1; G.clear = G.hearts > 0 && G.money >= goal;
+  $('end-t').textContent = G.clear ? (last ? '모든 스테이지 성공!' : `스테이지 ${stage + 1} 성공!`) : G.hearts <= 0 ? '손님이 다 떠났어요' : `목표까지 ${goal - G.money}원!`;
+  $('b-again').textContent = G.clear ? (last ? '처음부터 다시' : '다음 스테이지') : 'CONTINUE?'; $('r-goal').textContent = goal + '원';
   $('r-score').textContent = G.score; $('r-gold').textContent = G.gold; $('r-money').textContent = G.money + '원'; $('r-best').textContent = best;
   $('m-end').hidden = false; drawHud();
 }
 function start() { step = 0; reset(); drawChips(true); G.run = true; $('m-start').hidden = true; $('m-end').hidden = true; }
 $('spin-l').onclick = () => { wheelT -= Math.PI / 3; cue('spin'); }; $('spin-r').onclick = () => { wheelT += Math.PI / 3; cue('spin'); };
-$('b-start').onclick = $('b-again').onclick = () => { start(); setTimeout(cue, 60, 'coin'); };  // 소리 장치가 켜질 틈을 준다
+$('b-start').onclick = $('b-again').onclick = () => {
+  if (G.clear) { stage = (stage + 1) % STAGES.length; carry = stage ? G.score : 0; }  // 실패하면 같은 스테이지를 시작 점수로 다시
+  start(); setTimeout(cue, 60, 'coin'); };  // 소리 장치가 켜질 틈을 준다
 $('pause').onclick = () => { if (!G.run) return; G.pause = true; $('m-pause').hidden = false; };
 $('b-resume').onclick = () => { G.pause = false; $('m-pause').hidden = true; };
 window.claude?.hot?.snapshot?.(() => ({ best }));
