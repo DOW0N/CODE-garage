@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>붕어빵 아케이드 3D 초안</title>
-<meta name="claude:search" content="겨울 골목 붕어빵 노점을 운영하는 모바일 요리 아케이드 게임의 플레이 가능한 디자인 초안이다. 3D 무쇠 틀에 반죽을 붓고 팥, 슈크림, 피자를 넣어 닫고, 뒤집어 굽다가 황금빛일 때 꺼내 동물 손님에게 판다. 둥글고 포근한 손그림 느낌의 2D 화면 위에 3D 붕어빵 틀이 놓인 구성이다.">
+<meta name="claude:search" content="겨울 골목 붕어빵 노점을 운영하는 모바일 요리 아케이드 게임의 플레이 가능한 디자인 초안이다. 3D 무쇠 틀에 반죽을 붓고 팥, 슈크림, 피자, 고구마를 넣어 닫고, 뒤집어 굽다가 황금빛일 때 꺼내 동물 손님에게 판다. 둥글고 포근한 손그림 느낌의 2D 화면 위에 3D 붕어빵 틀이 놓인 구성이다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +37,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 <style>
 .queue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cus{display:flex;flex-direction:column;align-items:center;gap:5px;transition:opacity .3s,transform .3s}
-.bub{width:100%;padding:7px 4px;background:#fff;border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:15px}
+.bub{width:100%;padding:7px 4px;background:#fff;border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:15px;white-space:nowrap}
 .bub.happy{background:#E6F6EC;border-color:#3E8A5C}
 .bub.angry{background:#FDE5E1;border-color:#B23A2E}
 .pat{width:86%;height:10px;background:var(--paper);border-radius:99px;overflow:hidden}
@@ -49,6 +49,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 .doll{position:absolute;left:50%;top:100%;width:84px;transform:translateX(-50%)}
 .boss{top:66%;width:76px}
 .bub small{display:block;font-size:11px;color:#8A6A4E}
+@media (max-width:374px){.cus .bub{font-size:12px;padding-inline:0;letter-spacing:-.05em}.bub small{font-size:10px}}
 </style>
 
 <style>
@@ -82,7 +83,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 </section>
 
 <style>
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tool{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff;border:3px solid var(--ink);border-radius:18px;font-size:15px}
 .tool[aria-pressed=true]{background:#FFE7A8;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
 .tool:disabled{background:#EFE6D8;border-style:dashed;border-color:#A8937B;color:#8A7460;cursor:default}
@@ -106,6 +107,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
   <button class="tool" id="t-pat" aria-pressed="true"><span class="dot" style="background:#7A3B2E"></span>팥<span class="kept" id="k-pat"></span></button>
   <button class="tool" id="t-shu" aria-pressed="false"><span class="dot" style="background:#FFE08A;border:2px solid #E2B94E"></span>슈크림<span class="kept" id="k-shu"></span></button>
   <button class="tool" id="t-pizza" aria-pressed="false" disabled><span class="dot" style="background:#E8622C;border:2px solid #FFD36B"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A7460" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>피자<span class="kept" id="k-pizza"></span></button>
+  <button class="tool" id="t-goguma" aria-pressed="false" disabled><span class="dot" style="background:#8E5BB5;border:2px solid #E9D2F5"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A7460" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>고구마<span class="kept" id="k-goguma"></span></button>
 </section>
 <div class="fever" id="fever"><span id="fever-t">피버까지</span><span class="ds" id="dots"></span><span style="color:#8A6A4E">황금 5연속</span></div>
 <footer class="foot">
@@ -167,11 +169,15 @@ const ANIMALS = {
   duck: { name: '오리 꼬마', max: 22, fur: 0xFFF0A0, pale: 0xFFA94D }
 };
 const SHIRTS = [0xFF8FA3, 0x7FD1F0, 0x9BE08A, 0xFFC857, 0xB79CF2, 0xFF9F68, 0x6ED3C1];
-const FILL = { pat: { name: '팥', label: '팥붕', price: 500, color: 0x6B2E22 }, shu: { name: '슈크림', label: '슈붕', price: 600, color: 0xFFE08A }, pizza: { name: '피자', label: '피자붕', price: 800, color: 0xE8622C } };
-// menu: 주문 비율, hurry: 손님이 기다림에 지치는 빠르기
+const FILL = { pat: { name: '팥', label: '팥붕', price: 500, color: 0x6B2E22 }, shu: { name: '슈크림', label: '슈붕', price: 600, color: 0xFFE08A }, pizza: { name: '피자', label: '피자붕', price: 800, color: 0xE8622C }, goguma: { name: '고구마', label: '구마붕', price: 1000, color: 0x8E5BB5 } };
+// menu: 주문 비율, hurry: 손님이 기다림에 지치는 빠르기, sun·hemi: [빛 색, 세기], glow: 전구와 창문 밝기, ground: 눈 쌓인 땅 색, snow: 눈송이 크기
 const STAGES = [
-  { name: '하굣길 노점', goal: 4000, hurry: 0.55, menu: { pat: 0.6, shu: 0.4 } },
-  { name: '노을 진 시장 골목', goal: 6000, hurry: 0.65, menu: { pat: 0.4, shu: 0.3, pizza: 0.3 } }
+  { name: '하굣길 노점', goal: 4000, hurry: 0.55, menu: { pat: 0.6, shu: 0.4 },
+    sky: ['#7FC3EC', '#E6F4FB'], fog: 0xDCEFF8, sun: [0xFFF1DA, 0.8], hemi: [0xF4FAFF, 0.75], glow: 1, ground: 0xF4F8FB, snow: 0.22 },
+  { name: '노을 진 시장 골목', goal: 6000, hurry: 0.65, menu: { pat: 0.4, shu: 0.3, pizza: 0.3 },
+    sky: ['#6C6FB5', '#FFC08A'], fog: 0xF7C9A0, sun: [0xFFB98A, 0.8], hemi: [0xFFE0D6, 0.62], glow: 1, ground: 0xF4F8FB, snow: 0.22 },
+  { name: '눈 오는 밤 축제', goal: 8000, hurry: 0.7, menu: { pat: 0.3, shu: 0.2, pizza: 0.25, goguma: 0.25 },
+    sky: ['#0E1438', '#2C3670'], fog: 0x2A3468, sun: [0xFFD9B0, 0.55], hemi: [0x9FB0F0, 0.55], glow: 1.7, ground: 0x6674B4, snow: 0.34 }
 ];
 let stage = 0, carry = 0;  // carry: 앞 스테이지에서 이어 온 점수
 const STOPS = [[0, '#FFF3DC'], [0.45, '#F2C77F'], [0.75, '#E8A84A'], [1.0, '#B56A2A'], [1.25, '#3E2A1F']];
@@ -208,14 +214,19 @@ function reset() {
   leavers.forEach(dropActor); leavers = []; custVisual.forEach(v => { v.mood = ''; });  // 새 판에는 퇴장 장면을 이어 가지 않는다
   dressStage(); drawQueue(); drawHud(); drawRack();
 }
-function dressStage() {  // 스테이지 이름, 피자 버튼과 그릇, 하늘과 햇빛
-  const st = STAGES[stage], pizza = 'pizza' in st.menu;
+function dressStage() {  // 스테이지 이름, 맛 버튼과 그릇, 하늘과 빛
+  const st = STAGES[stage];
   $('stage-n').textContent = 'STAGE ' + (stage + 1); $('stage-t').textContent = st.name; $('goal').textContent = `매출 · 목표 ${st.goal}`;
-  $('t-pizza').disabled = !pizza; $('t-pizza').setAttribute('aria-label', pizza ? '피자' : '피자, 스테이지 2에서 열림');
-  if (!pizza && tool === 'pizza') setTool('pat');
+  for (const f in FILL) {
+    const open = f in st.menu, b = $('t-' + f); b.disabled = !open;
+    if (open) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', `${FILL[f].name}, 스테이지 ${STAGES.findIndex(x => f in x.menu) + 1}에서 열림`);
+    if (tools) fx.bowls[f].visible = open;
+  }
+  if (!(tool in st.menu)) setTool('pat');
   if (!tools) return;
-  fx.pizza.visible = pizza; scene.background = fx.skies[stage]; scene.fog.color.setHex([0xDCEFF8, 0xF7C9A0][stage]);
-  fx.sun.color.setHex([0xFFF1DA, 0xFFB98A][stage]); fx.hemi.color.setHex([0xF4FAFF, 0xFFE0D6][stage]); fx.hemi.intensity = [0.75, 0.62][stage];
+  scene.background = fx.skies[stage]; scene.fog.color.setHex(st.fog);
+  fx.sun.color.setHex(st.sun[0]); fx.sun.intensity = st.sun[1]; fx.hemi.color.setHex(st.hemi[0]); fx.hemi.intensity = st.hemi[1];
+  fx.glows.forEach(([m, base]) => { m.emissiveIntensity = base * st.glow; }); snow.material.size = st.snow; fx.ground.material.color.setHex(st.ground);
 }
 function placeQueueFallback() {
   [...$('queue').children].forEach((el, i) => { el.style.left = (17 + i * 33) + '%'; el.style.top = flat ? '25%' : '40%'; if (flat) el.insertAdjacentHTML('beforeend', '<img class="doll" alt="">'); });
@@ -256,10 +267,8 @@ function pop(v, text) {  // v: 화면 위치 { sx, sy }
   p.style.left = v.sx + 'px'; p.style.top = (v.sy + 40) + 'px';
   $('chips').appendChild(p); setTimeout(() => p.remove(), 1000);
 }
-function setTool(t) { tool = t; $('t-pat').setAttribute('aria-pressed', t === 'pat'); $('t-shu').setAttribute('aria-pressed', t === 'shu'); $('t-pizza').setAttribute('aria-pressed', t === 'pizza'); }
-$('t-pat').onclick = () => { setTool('pat'); cue('tick'); };
-$('t-shu').onclick = () => { setTool('shu'); cue('tick'); };
-$('t-pizza').onclick = () => { setTool('pizza'); cue('tick'); };
+function setTool(t) { tool = t; for (const f in FILL) $('t-' + f).setAttribute('aria-pressed', f === t); }
+for (const f in FILL) $('t-' + f).onclick = () => { setTool(f); cue('tick'); };
 
 /* ---------- 소리와 진동: 파일 없이 Web Audio 로 바로 만든다 ---------- */
 const pref = { snd: true, mus: true, vib: true }; let ac = null, master, music, bus, beatAt = 0, step = 0, hissBuf, sizzle, sizzleVol = 0;
@@ -771,7 +780,7 @@ function init3d() {
   host.prepend(renderer.domElement);
   renderer.domElement.setAttribute('aria-label', '3D 붕어빵 노점. 아래 버튼으로도 조작할 수 있어요');
   scene = new THREE.Scene();
-  fx.skies = [['#7FC3EC', '#E6F4FB'], ['#6C6FB5', '#FFC08A']].map(([top, low]) => canvasTex(4, 256, x => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, top); g.addColorStop(1, low); x.fillStyle = g; x.fillRect(0, 0, 4, 256); }));
+  fx.skies = STAGES.map(({ sky: [top, low] }) => canvasTex(4, 256, x => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, top); g.addColorStop(1, low); x.fillStyle = g; x.fillRect(0, 0, 4, 256); }));
   scene.background = fx.skies[0];
   scene.fog = new THREE.Fog(0xDCEFF8, 16, 34);
   camera = new THREE.PerspectiveCamera(26, 1, 0.1, 200);  // 좁은 화각으로 원근감을 줄인다
@@ -784,7 +793,7 @@ function init3d() {
   box = new THREE.BoxGeometry(1, 1, 1); const cyl = new THREE.CylinderGeometry(1, 1, 1, 18);
 
   /* 마을: 눈 덮인 바닥, 집, 나무, 가로등 */
-  add(scene, new THREE.PlaneGeometry(80, 60), M(0xF4F8FB), 0, -2.4, -10).rotation.x = -Math.PI / 2;
+  fx.ground = add(scene, new THREE.PlaneGeometry(80, 60), M(0xF4F8FB), 0, -2.4, -10); fx.ground.rotation.x = -Math.PI / 2;
   add(scene, new THREE.PlaneGeometry(9, 14), M(0xE8D6C2), 0, -2.38, -11).rotation.x = -Math.PI / 2;
   [[-7.5, 0xF2C9A0, 0xD9574A], [-2.8, 0xCFE3F2, 0x4F8CC9], [2.6, 0xF6E7B0, 0x6BAE6E], [7.4, 0xE8CFE0, 0xC97A4F]].forEach(([x, wall, roof], i) => {
     const h = new THREE.Group(); h.position.set(x, -2.4, -14 - (i % 2)); scene.add(h);
@@ -861,10 +870,10 @@ function init3d() {
   add(gun, cyl, steel, 0, 0.62, 0, 0.27, 0.65, 0.27); add(gun, BALL, steel, 0, 0.95, 0, 0.27, 0.12, 0.27);
   add(gun, box, dark, 0.34, 0.7, 0, 0.14, 0.55, 0.16).rotation.z = -0.25; add(gun, box, M(0xE2574C), 0.24, 0.45, 0, 0.06, 0.2, 0.1);
   fx.stream = add(scene, cyl, M(0xFFF3DC, { roughness: 0.3 }), 0, 0, 0, 0.05, 1, 0.05); fx.stream.visible = false;
-  fx.bowlAt = { pat: new THREE.Vector3(-4.25, -0.35, -1.0), shu: new THREE.Vector3(-4.25, -0.35, 0.2), pizza: new THREE.Vector3(-4.25, -0.35, -2.05) };
-  fx.pizza = new THREE.Group(); scene.add(fx.pizza);
+  fx.bowlAt = { pat: new THREE.Vector3(-4.25, -0.35, -1.0), shu: new THREE.Vector3(-4.25, -0.35, 0.2), pizza: new THREE.Vector3(-4.25, -0.35, -2.05), goguma: new THREE.Vector3(-4.25, -0.35, 1.4) };
+  fx.bowls = {};
   Object.entries(fx.bowlAt).forEach(([k, p]) => {
-    const to = k === 'pizza' ? fx.pizza : scene;
+    const to = fx.bowls[k] = new THREE.Group(); scene.add(to);
     add(to, new THREE.CylinderGeometry(0.5, 0.32, 0.36, 24, 1, true), M(0xFFFFFF, { roughness: 0.3, side: THREE.DoubleSide }), p.x, p.y + 0.18, p.z);
     add(to, new THREE.CylinderGeometry(0.46, 0.46, 0.05, 24), M(FILL[k].color, { roughness: 0.5 }), p.x, p.y + 0.3, p.z);
   });
@@ -883,11 +892,11 @@ function init3d() {
   fx.loaf = loaf; fx.loaves = new THREE.Group(); scene.add(fx.loaves);
   tools = {
     gun: { obj: gun, home: potAt.clone().add(new THREE.Vector3(0, 0.75, 0)), q: [], cur: null },
-    spoon: { obj: spoon, home: new THREE.Vector3(-4.3, -0.3, 1.25), q: [], cur: null },
+    spoon: { obj: spoon, home: new THREE.Vector3(-4.3, -0.3, 2.35), q: [], cur: null },
     tongs: { obj: tongs, home: new THREE.Vector3(-3.95, 0.05, -2.9), q: [], cur: null },
     skewer: { obj: skewer, home: new THREE.Vector3(4.6, -0.3, -2.0), q: [], cur: null } };
   Object.values(tools).forEach(t => t.obj.position.copy(t.home));
-  setOwner(); loadModels(); dressStage();
+  setOwner(); loadModels();
   $('spin-l').hidden = $('spin-r').hidden = false;
 
   /* 내리는 눈 */
@@ -896,6 +905,9 @@ function init3d() {
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   snow = new THREE.Points(sg, new THREE.PointsMaterial({ map: sTex, size: 0.22, transparent: true, depthWrite: false, opacity: 0.9 }));
   scene.add(snow);
+  const lit = new Set(); scene.traverse(o => { if (o.material?.emissive?.getHex()) lit.add(o.material); });  // 전구, 창문, 가로등
+  fx.glows = [...lit].map(m => [m, m.emissiveIntensity]);
+  dressStage();
 
   renderer.domElement.addEventListener('pointerdown', e => {
     const r = renderer.domElement.getBoundingClientRect();
