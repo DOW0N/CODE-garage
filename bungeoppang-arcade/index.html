@@ -58,9 +58,9 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 .chips{position:absolute;inset:0;pointer-events:none}
 .chip{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:auto}
 .chip .row{display:flex;gap:4px}
-.chip .act{min-height:32px;padding:4px 8px;border-radius:99px;border:2px solid var(--ink);background:var(--cream);font-size:13px;white-space:nowrap}
+.chip .act{min-width:44px;min-height:44px;padding:4px 8px;border-radius:99px;border:2px solid var(--ink);background:var(--cream);font-size:13px;white-space:nowrap}
 .chip .act.out{background:#FFE7A8}
-.chip .act.busy{display:inline-block;padding:6px 10px;background:#EFE6D8;color:#7A5234}
+.chip .act.busy{display:inline-block;padding:10px;background:#EFE6D8;color:#7A5234}
 .spin{position:absolute;bottom:10px;z-index:2;width:48px;height:48px;border-radius:50%;background:var(--cream);border:3px solid var(--ink);font-size:22px;line-height:1}
 .spin[hidden]{display:none}
 #spin-l{left:10px}#spin-r{right:10px}
@@ -180,8 +180,8 @@ function css(d) {  // 3D 도구 없이도 익은 정도 색을 계산한다
 }
 const shade = d => new THREE.Color(css(d));
 
-function newCustomer() {
-  const kinds = Object.keys(ANIMALS), kind = kinds[Math.floor(Math.random() * kinds.length)];
+function newCustomer(others) {  // 줄에 이미 있는 동물은 빼고 뽑는다
+  const kinds = Object.keys(ANIMALS).filter(k => !others.some(c => c.kind === k)), kind = kinds[Math.floor(Math.random() * kinds.length)];
   const type = Math.random() < 0.6 ? 'pat' : 'shu';
   const n = kind === 'squirrel' ? 3 : 1 + Math.floor(Math.random() * 2);
   return { kind, type, n, pat: ANIMALS[kind].max, mood: '', shirt: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], pattern: Math.floor(Math.random() * 3) };
@@ -189,8 +189,9 @@ function newCustomer() {
 
 function reset() {
   G = { score: 0, hearts: 3, time: 90, money: 0, streak: 0, fever: 0, gold: 0, run: false, pause: false,
-    queue: [newCustomer(), newCustomer(), newCustomer()],
+    queue: [],
     slots: Array.from({ length: 6 }, () => ({ st: 'empty', fill: null, down: 0, up: 0 })) };
+  for (let i = 0; i < 3; i++) G.queue.push(newCustomer(G.queue));
   slotsVisual?.forEach(v => { v.flipping = false; Object.assign(v.t, { lid: OPEN, flip: 0, bread: 0 }); });
   if (tools) { Object.values(tools).forEach(t => { t.q.length = 0; t.cur = null; t.obj.position.copy(t.home); }); fx.stream.visible = fx.scoop.visible = false; }
   drawQueue(); drawHud();
@@ -308,7 +309,7 @@ function sell(i) {
   setTimeout(() => { Object.assign(s, { st: 'empty', fill: null, down: 0, up: 0 }); drawChips(true); }, reduce ? 300 : 900);
   drawHud();
 }
-function replace(c) { const k = G.queue.indexOf(c); if (k >= 0) { G.queue[k] = newCustomer(); drawQueue(); } }
+function replace(c) { const k = G.queue.indexOf(c); if (k >= 0) { G.queue[k] = newCustomer(G.queue); drawQueue(); } }
 function quality(d) { return d > 1.0 ? '#D8483C' : css(d); }
 
 let chipEls = [];
@@ -331,7 +332,7 @@ function drawChips(rebuild) {
   G.slots.forEach((s, i) => {
     const el = chipEls[i], v = slotsVisual?.[i]; if (!el) return;
     if (v) { el.style.left = v.sx + 'px'; el.style.top = v.sy + 'px'; }
-    else { el.style.left = (16.6 + (i % 3) * 33.3) + '%'; el.style.top = (i < 3 ? 64 : 92) + '%'; }
+    else { el.style.left = (25 + (i % 2) * 50) + '%'; el.style.top = 62 + (i >> 1) * 17 + '%'; }
     const bars = el.querySelectorAll('.bars i');
     if (bars.length) [s.down, s.up].forEach((d, k) => { bars[k].style.width = Math.min(100, d / 1.0 * 100) + '%'; bars[k].style.background = quality(d); });
   });
@@ -382,7 +383,7 @@ function breadMesh() {  // 실제 붕어빵처럼 가운데가 통통하고 비�
   tx.setTransform(2.5, 0, 0, 2.5, -25, -5); tx.fillStyle = 'rgba(70,40,22,.85)'; tx.beginPath(); tx.arc(22, 29, 1.6, 0, 7); tx.fill();
   const tex = new THREE.CanvasTexture(tone);
   // 윗면(통통)과 아랫면(조금 덜 통통)을 한 몸으로 붙인다. 가장자리 바깥은 투명 처리
-  const NX = 115, NY = 75, pos = [], uv = [], idx = [];
+  const NX = 60, NY = 40, pos = [], uv = [], idx = [];
   for (const side of [1, -1]) {
     const base = pos.length / 3;
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
@@ -391,6 +392,7 @@ function breadMesh() {  // 실제 붕어빵처럼 가운데가 통통하고 비�
     }
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
       const a = base + j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1;
+      if (!(pos[a * 3 + 2] || pos[b * 3 + 2] || pos[c * 3 + 2] || pos[d * 3 + 2])) continue;  // 붕어빵 바깥의 투명한 칸
       side > 0 ? idx.push(a, b, d, a, d, c) : idx.push(a, d, b, a, c, d);
     }
   }
@@ -813,7 +815,10 @@ function render3d(dt, now) {
       sp.material.opacity = s.st === 'baking' && !reduce ? (1 - t) * 0.7 : 0;
       sp.material.color.set(burning ? 0x6a6060 : 0xffffff);
     });
-    const w = slotPos(i); screenOf(w.x, 0.9, w.z, v);
+    const w = slotPos(i); screenOf(0, 0.9, 0, v);
+    // 버튼은 틀 방향으로 벌려 놓아 서로 겹치지 않게 한다 (64 = 버튼 두 개 폭의 절반)
+    const lim = renderer.domElement.clientWidth / 2 - 64;
+    v.sx += Math.max(-lim, Math.min(lim, w.x / 2.3 * 140)); v.sy += 22 + w.z / 2.3 * 71;
   });
   // 손님: 바뀌면 돌계단 뒤에서 쏙 올라오고, 기분에 따라 동작과 표정이 바뀐다
   G.queue.forEach((c, i) => {
@@ -890,7 +895,8 @@ function loop(now) {
   if (G.run && !G.pause) {
     G.time -= dt; G.fever = Math.max(0, G.fever - dt);
     const rate = G.fever > 0 ? 1.6 : 1;
-    G.slots.forEach(s => { if (s.st === 'baking') { s.down += 0.12 * rate * dt; s.up += 0.03 * rate * dt; } });
+    // 도구 차례를 기다리는 동안에는 더 익지 않는다
+    G.slots.forEach(s => { if (s.st === 'baking' && !s.busy) { s.down += 0.12 * rate * dt; s.up += 0.03 * rate * dt; } });
     G.queue.forEach(c => { if (c.mood) return; c.pat -= dt; if (c.pat <= 0) { c.mood = 'angry'; G.hearts--; drawQueue(); setTimeout(() => replace(c), 900); } });
     qTick += dt; if (qTick > 0.25) { qTick = 0; patOnly(); drawHud(); }
     if (G.time <= 0 || G.hearts <= 0) end();
