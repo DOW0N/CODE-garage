@@ -131,7 +131,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
     <span style="font-size:13px;color:#8A6A4E">디자인 초안 · 실제 결제는 없어요</span>
   </div>
 </div>
-<div class="modal" id="m-pause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="big" id="b-resume">다시 굽기</button></div></div>
+<div class="modal" id="m-pause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><div class="foot" style="grid-template-columns:1fr 1fr;width:100%"><button class="pause" id="o-snd"></button><button class="pause" id="o-vib"></button></div><button class="big" id="b-resume">다시 굽기</button></div></div>
 <div class="modal" id="m-end" hidden>
   <div class="card">
     <h2 id="end-t">영업 끝!</h2>
@@ -236,8 +236,64 @@ function pop(i, text) {
   $('chips').appendChild(p); setTimeout(() => p.remove(), 1000);
 }
 function setTool(t) { tool = t; $('t-pat').setAttribute('aria-pressed', t === 'pat'); $('t-shu').setAttribute('aria-pressed', t === 'shu'); }
-$('t-pat').onclick = () => setTool('pat');
-$('t-shu').onclick = () => setTool('shu');
+$('t-pat').onclick = () => { setTool('pat'); cue('tick'); };
+$('t-shu').onclick = () => { setTool('shu'); cue('tick'); };
+
+/* ---------- 소리와 진동: 파일 없이 Web Audio 로 바로 만든다 ---------- */
+const pref = { snd: true, vib: true }; let ac = null, master, hissBuf, sizzle, sizzleVol = 0;
+try { Object.assign(pref, JSON.parse(localStorage.getItem('bungeo-pref'))); } catch (e) {}
+function audioOn() {  // 브라우저는 손가락이 닿은 뒤에만 소리를 허락한다
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = ac.createDynamicsCompressor(); master = ac.createGain(); master.gain.value = pref.snd ? 0.6 : 0; master.connect(comp).connect(ac.destination);
+      hissBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hissBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      sizzle = hiss(0, 0, 5200, 0.0001, true);
+    }
+    if (ac.state !== 'running') ac.resume();
+  } catch (e) { ac = null; }
+}
+function env(vol, at, dur) { const g = ac.createGain(), t = ac.currentTime + at; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(master); return g; }
+function tone(f, to, at, dur, vol = 0.25, type = 'sine') { const o = ac.createOscillator(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + dur); o.connect(env(vol, at, dur)); o.start(t); o.stop(t + dur + 0.05); }
+function hiss(at, dur, freq, vol, loop) {
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(); n.buffer = hissBuf; n.loop = true; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8; n.connect(f);
+  const g = loop ? ac.createGain() : env(vol, at, dur); if (loop) { g.gain.value = 0; g.connect(master); }
+  f.connect(g); n.start(ac.currentTime + at); if (!loop) n.stop(ac.currentTime + at + dur + 0.05); return g;
+}
+const notes = (list, gap, dur, vol, type) => list.forEach((f, k) => tone(f, f, k * gap, dur, vol, type));
+const CUES = {  // 이름: [소리, 진동(ms)]
+  coin: [() => notes([988, 1319], 0.08, 0.35, 0.2, 'square'), 20],
+  tick: [() => tone(620, 480, 0, 0.06, 0.18, 'triangle'), 10],
+  spin: [() => { hiss(0, 0.3, 900, 0.3); tone(180, 260, 0, 0.25, 0.12, 'triangle'); }, 15],
+  pour: [() => { hiss(0, 0.45, 1100, 0.35); [0, 0.1, 0.2, 0.3].forEach(t => tone(260 + t * 500, 340 + t * 500, t, 0.1, 0.14)); }, 25],
+  scoop: [() => { tone(300, 110, 0, 0.16, 0.4); hiss(0, 0.08, 700, 0.2); }, 20],
+  lid: [() => { tone(210, 140, 0, 0.16, 0.35, 'triangle'); tone(1480, 1400, 0, 0.12, 0.08, 'square'); hiss(0.05, 0.5, 5200, 0.18); }, 35],
+  flip: [() => { tone(260, 180, 0, 0.1, 0.25, 'triangle'); tone(230, 150, 0.3, 0.16, 0.35, 'triangle'); hiss(0.3, 0.5, 5200, 0.2); }, [20, 60, 30]],
+  gold: [() => notes([1319, 1760, 2637], 0.07, 0.5, 0.2), [20, 40, 40]],
+  ok: [() => notes([660, 784], 0.09, 0.2, 0.2, 'triangle'), 20],
+  raw: [() => notes([392, 330], 0.13, 0.25, 0.25, 'triangle'), 60],
+  burnt: [() => { tone(190, 90, 0, 0.45, 0.25, 'sawtooth'); hiss(0, 0.5, 2500, 0.2); }, 150],
+  happy: [() => notes([784, 988, 1175, 1568], 0.08, 0.22, 0.18, 'triangle'), [30, 40, 30, 40, 50]],
+  angry: [() => { tone(440, 300, 0, 0.18, 0.22, 'square'); tone(330, 180, 0.2, 0.35, 0.22, 'square'); }, [80, 60, 120]],
+  fever: [() => notes([523, 659, 784, 1047, 1319, 1568], 0.07, 0.3, 0.16, 'square'), [40, 30, 40, 30, 40, 30, 120]],
+  end: [() => notes([784, 659, 523, 1047], 0.17, 0.4, 0.25, 'triangle'), [60, 80, 160]]
+};
+function cue(name) {
+  if (pref.vib) navigator.vibrate?.(CUES[name][1]);
+  if (pref.snd && ac?.state === 'running') CUES[name][0]();
+}
+function runSizzle() {  // 굽는 틀이 많을수록 지글지글 커진다
+  const n = G.run && !G.pause ? G.slots.filter(s => s.st === 'baking').length : 0, vol = n ? 0.03 + n * 0.012 : 0;
+  if (ac && vol !== sizzleVol) { sizzleVol = vol; sizzle.gain.setTargetAtTime(vol, ac.currentTime, 0.12); }
+}
+function drawPref() { $('o-snd').textContent = '소리 ' + (pref.snd ? '켬' : '끔'); $('o-vib').textContent = '진동 ' + (pref.vib ? '켬' : '끔'); }
+function togglePref(k) {
+  pref[k] = !pref[k]; drawPref(); if (ac) master.gain.value = pref.snd ? 0.6 : 0; if (!pref.vib) navigator.vibrate?.(0); cue('tick');
+  try { localStorage.setItem('bungeo-pref', JSON.stringify(pref)); } catch (e) {}
+}
+$('o-snd').onclick = () => togglePref('snd'); $('o-vib').onclick = () => togglePref('vib'); drawPref();
+addEventListener('click', audioOn, true);
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 
 /* ---------- 게임 규칙 ---------- */
 function nextLabel(s) {
@@ -254,16 +310,16 @@ function act(i) {
       const p = tools.gun.obj.position, L = p.y - 0.3;
       fx.stream.position.set(p.x, p.y - L / 2, p.z); fx.stream.scale.set(0.05 + Math.sin(t * 90) * 0.01, L, 0.05 + Math.sin(t * 90) * 0.01);
     },
-    apply: () => { s.st = 'batter'; if (v) v.t.bread = 1; } });
+    apply: () => { cue('pour'); s.st = 'batter'; if (v) v.t.bread = 1; } });
   else if (s.st === 'batter') { const f = tool, bowl = dy => () => fx.bowlAt[f].clone().add(V(0, dy, 0)); queueTask('spoon', i, {
     dur: 1.4, applyAt: 0.68, keys: [[0, home('spoon')], [0.15, bowl(0.9)], [0.25, bowl(0.3)], [0.35, bowl(0.9)], [0.58, over(i, 1.1)], [0.68, over(i, 0.55)], [0.8, over(i, 1.1)], [1, home('spoon')]],
     each: t => { fx.scoop.visible = t > 0.25 && t < 0.68; fx.scoop.material.color.setHex(FILL[f].color); },  // 그릇에서 떠서 틀에 얹는다
-    apply: () => { s.st = 'filled'; s.fill = f; if (v) v.blob.material.color.setHex(FILL[f].color); } }); }
-  else if (s.st === 'filled') { s.st = 'baking'; if (v) v.t.lid = 0; drawChips(true); }
+    apply: () => { cue('scoop'); s.st = 'filled'; s.fill = f; if (v) v.blob.material.color.setHex(FILL[f].color); } }); }
+  else if (s.st === 'filled') { cue('lid'); s.st = 'baking'; if (v) v.t.lid = 0; drawChips(true); }
   else if (s.st === 'baking') { const knob = dy => () => v.knob.getWorldPosition(V(0, 0, 0)).add(V(0, dy, 0)); queueTask('tongs', i, {
     dur: 1.0, applyAt: 0.45, keys: [[0, home('tongs')], [0.3, knob(0.9)], [0.42, knob(0.2)], [0.75, knob(0.2)], [1, home('tongs')]],
     each: t => { const shut = t > 0.4 && t < 0.78 ? 0 : 1; fx.jaws.forEach((j, d) => j.rotation.z = (d ? -1 : 1) * 0.22 * shut); },  // 손잡이를 집고 돌린다
-    apply: () => { [s.down, s.up] = [s.up, s.down]; if (v) { v.flipping = true; v.t.flip = Math.PI; } } }); }
+    apply: () => { cue('flip'); [s.down, s.up] = [s.up, s.down]; if (v) { v.flipping = true; v.t.flip = Math.PI; } } }); }
 }
 function takeOut(i) {
   if (!G.run || G.pause) return;
@@ -289,9 +345,9 @@ function sell(i) {
   const s = G.slots[i];
   const lo = Math.min(s.down, s.up), hi = Math.max(s.down, s.up);
   const q = hi > 1.0 ? 'burnt' : lo >= 0.6 ? 'gold' : lo < 0.35 ? 'raw' : 'ok';
-  s.st = 'out'; s.shown = s.up;
+  s.st = 'out'; s.shown = s.up; cue(q);
   const mult = G.fever > 0 ? 2 : 1;
-  if (q === 'gold') { G.streak++; G.gold++; if (G.streak >= 5) { G.fever = 8; G.streak = 0; } } else G.streak = 0;
+  if (q === 'gold') { G.streak++; G.gold++; if (G.streak >= 5) { cue('fever'); G.fever = 8; G.streak = 0; } } else G.streak = 0;
   let msg;
   if (q === 'burnt') msg = '탔어요… 버려요';
   else {
@@ -301,7 +357,7 @@ function sell(i) {
       c.n--; G.money += FILL[s.fill].price; G.score += ({ gold: 100, ok: 50, raw: 15 })[q] * mult;
       msg = ({ gold: '황금빛!', ok: '조금 아쉬워요', raw: '덜 익었어요' })[q];
       if (q === 'gold' && owner) owner.userData.cheer = 1.2;
-      if (c.n === 0) { c.mood = 'happy'; G.score += (c.kind === 'bear' && q === 'gold' ? 80 : 30) * mult; setTimeout(() => replace(c), 900); }
+      if (c.n === 0) { setTimeout(cue, 300, 'happy'); c.mood = 'happy'; G.score += (c.kind === 'bear' && q === 'gold' ? 80 : 30) * mult; setTimeout(() => replace(c), 900); }
       drawQueue();
     }
   }
@@ -800,9 +856,12 @@ function render3d(dt, now) {
   const k = reduce ? 1 : Math.min(1, dt * 10);
   slotsVisual.forEach((v, i) => {
     const s = G.slots[i];
-    for (const key in v.t) v.c[key] += (v.t[key] - v.c[key]) * (key === 'flip' ? Math.min(1, dt * 7) : key === 'bread' ? Math.min(1, dt * 3.5) : k);
+    // 뚜껑은 늘 카메라 반대편으로 연다. 각도 부호가 경첩 쪽이라, 원판이 돌아 좌우가 바뀌면 닫혔다가 반대로 열린다
+    const side = slotPos(i).x < 0 ? -1 : 1;
+    for (const key in v.t) v.c[key] += (v.t[key] * (key === 'lid' ? side : 1) - v.c[key]) * (key === 'flip' ? Math.min(1, dt * 7) : key === 'bread' ? Math.min(1, dt * 3.5) : k);
     if (v.flipping && Math.abs(v.c.flip - Math.PI) < 0.05) { v.flipping = false; v.t.flip = 0; v.c.flip = 0; }
     v.flip.rotation.z = v.c.flip; v.hinge.rotation.x = v.c.lid;
+    const back = v.c.lid > 0 ? -0.62 : 0.62; v.hinge.position.z = -back; v.hinge.children.forEach(m => { m.position.z = back; });
     const rise = s.st === 'baking' || s.st === 'out' ? 0.7 + 0.3 * Math.min(1, (s.down + s.up) / 1.1) : 0.55;
     v.bread.scale.z = Math.max(0.001, v.c.bread * rise);
     v.blob.visible = s.st === 'filled';
@@ -897,24 +956,25 @@ function loop(now) {
     const rate = G.fever > 0 ? 1.6 : 1;
     // 도구 차례를 기다리는 동안에는 더 익지 않는다
     G.slots.forEach(s => { if (s.st === 'baking' && !s.busy) { s.down += 0.12 * rate * dt; s.up += 0.03 * rate * dt; } });
-    G.queue.forEach(c => { if (c.mood) return; c.pat -= dt; if (c.pat <= 0) { c.mood = 'angry'; G.hearts--; drawQueue(); setTimeout(() => replace(c), 900); } });
+    G.queue.forEach(c => { if (c.mood) return; c.pat -= dt; if (c.pat <= 0) { cue('angry'); c.mood = 'angry'; G.hearts--; drawQueue(); setTimeout(() => replace(c), 900); } });
     qTick += dt; if (qTick > 0.25) { qTick = 0; patOnly(); drawHud(); }
     if (G.time <= 0 || G.hearts <= 0) end();
   }
+  runSizzle();
   if (slotsVisual) render3d(dt, now);
   drawChips(false);
   requestAnimationFrame(loop);
 }
 function end() {
-  G.run = false; best = Math.max(best, G.score);
+  G.run = false; cue('end'); best = Math.max(best, G.score);
   try { localStorage.setItem('bungeo-best', best); } catch (e) {}
   $('end-t').textContent = G.hearts <= 0 ? '손님이 다 떠났어요' : '영업 끝!';
   $('r-score').textContent = G.score; $('r-gold').textContent = G.gold; $('r-money').textContent = G.money + '원'; $('r-best').textContent = best;
   $('m-end').hidden = false; drawHud();
 }
 function start() { reset(); drawChips(true); G.run = true; $('m-start').hidden = true; $('m-end').hidden = true; }
-$('spin-l').onclick = () => { wheelT -= Math.PI / 3; }; $('spin-r').onclick = () => { wheelT += Math.PI / 3; };
-$('b-start').onclick = start; $('b-again').onclick = start;
+$('spin-l').onclick = () => { wheelT -= Math.PI / 3; cue('spin'); }; $('spin-r').onclick = () => { wheelT += Math.PI / 3; cue('spin'); };
+$('b-start').onclick = $('b-again').onclick = () => { start(); setTimeout(cue, 60, 'coin'); };  // 소리 장치가 켜질 틈을 준다
 $('pause').onclick = () => { if (!G.run) return; G.pause = true; $('m-pause').hidden = false; };
 $('b-resume').onclick = () => { G.pause = false; $('m-pause').hidden = true; };
 window.claude?.hot?.snapshot?.(() => ({ best }));
