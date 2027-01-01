@@ -77,9 +77,18 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 .spin[hidden]{display:none}
 @media (max-height:600px) and (orientation:portrait){.spin{display:none}}  /* 낮은 화면에선 틀 버튼을 가린다. 여섯 칸이 이미 다 보인다 */
 #spin-l{left:10px}#spin-r{right:10px}
+.all{position:absolute;left:50%;bottom:10px;z-index:2;transform:translateX(-50%);min-width:116px;min-height:48px;padding:2px 12px;border:3px solid var(--ink);border-radius:99px;background:#FFC93C;font-size:16px;line-height:1.15;white-space:nowrap}
+.all[hidden]{display:none}
+.all small{display:block;font-size:11px}
+.all:disabled{background:#EFE6D8;color:#7A5234;cursor:default}
+.all:enabled{animation:ready .7s ease-in-out infinite alternate}
+@keyframes ready{to{box-shadow:0 0 0 7px rgba(255,211,107,.6)}}
+.stage3d.together::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 5px #FFC93C,inset 0 0 40px #FFC93C;pointer-events:none}
+@media (max-height:600px) and (orientation:portrait){.all{bottom:0;min-height:40px;min-width:104px;padding:0 8px}}
 .bars{display:flex;gap:3px;padding:3px 6px;background:rgba(30,24,24,.75);border-radius:99px}
 .bars b{display:block;position:relative;width:34px;height:8px;border-radius:99px;background:linear-gradient(90deg,#5a5050 60%,#A98336 60%);overflow:hidden}
 .bars b::after{content:'';position:absolute;left:60%;top:0;bottom:0;width:2px;background:#fff}  /* 여기부터 황금 */
+.chip.team .act{border-color:#D98E04;border-width:3px}
 .chip.turn .act:not(.out){background:#CFE8FF}
 .chip.ready .act.out{background:#FFC93C;box-shadow:0 0 0 4px rgba(255,211,107,.75)}
 .chip.hot .act.out{background:#FFB3A8;border-color:#B23A2E}
@@ -95,6 +104,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
     <div class="fallback" id="loading">무쇠 틀을 데우는 중…</div>
     <div class="custs" id="queue" aria-live="polite" aria-label="손님 줄"></div>
     <div class="chips" id="chips"></div>
+    <button class="all" id="b-all" hidden></button>
     <button class="spin" id="spin-l" hidden aria-label="원판 왼쪽으로 돌리기">⟲</button>
     <button class="spin" id="spin-r" hidden aria-label="원판 오른쪽으로 돌리기">⟳</button>
   </div>
@@ -163,7 +173,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
     <div class="list" id="stages" role="group" aria-label="스테이지 고르기"></div>
     <button class="big" id="b-start">100원 넣고 시작!</button>
     <button class="pause" style="width:100%" data-shop>가게 꾸미기</button>
-    <details><summary>굽는 법</summary>틀을 눌러 반죽 쏘기 → 손님이 찾는 앙금 넣기 → 뚜껑 닫기 → 막대가 흰 눈금을 넘으면 뒤집기 → 두 막대가 모두 넘으면 꺼내기. 막대가 끝까지 차면 타요. 주문이 없는 빵은 식힘망에 보관했다가 손님이 오면 저절로 팔려요.</details>
+    <details><summary>굽는 법</summary>틀을 눌러 반죽 쏘기 → 손님이 찾는 앙금 넣기 → 뚜껑 닫기 → 막대가 흰 눈금을 넘으면 뒤집기 → 두 막대가 모두 넘으면 꺼내기. 막대가 끝까지 차면 타요. 주문이 없는 빵은 식힘망에 보관했다가 손님이 오면 저절로 팔려요. 따로 구운 황금 붕어빵 3개로 '한꺼번에!' 찬스가 차요. 8초 동안 한 칸만 누르면 같은 일을 할 칸이 모두 함께 움직이고, 함께 시작한 빵은 꺼낼 때까지 함께예요.</details>
     <span style="font-size:13px;color:#8A6A4E">실제 결제는 없어요</span>
   </div>
 </div>
@@ -220,14 +230,14 @@ const STAGES = [
   { name: '눈 오는 밤 축제', goal: 6500, hurry: 0.6, menu: { pat: 0.3, shu: 0.2, pizza: 0.25, goguma: 0.25 },
     sky: ['#0E1438', '#2C3670'], fog: 0x2A3468, sun: [0xFFD9B0, 0.55], hemi: [0x9FB0F0, 0.55], glow: 1.7, ground: 0x6674B4, snow: 0.34 }
 ];
-const STARS = [1, 1.5, 2.5];  // 목표 매출의 몇 배를 벌면 별 1, 2, 3개인지
+const STARS = [1, 1.7, 3];  // 목표 매출의 몇 배를 벌면 별 1, 2, 3개인지
 const UPS = {
   rack: { name: '넓은 식힘망', desc: '빵을 한 개 더 보관해요', cost: [4000, 8000] },
   calm: { name: '따뜻한 난로', desc: '손님이 10% 덜 지쳐요', cost: [5000, 10000, 15000] },
   hand: { name: '빠른 손', desc: '도구가 15% 빨라져요', cost: [5000, 10000, 15000] }
 };
-// open: 열린 스테이지, carry: 그 스테이지에 이어 들고 온 점수, taught: 첫 황금 붕어빵을 구워 안내가 필요 없음
-const save = { open: 0, carry: [0], stars: [], coins: 0, up: {}, taught: false };
+// open: 열린 스테이지, carry: 그 스테이지에 이어 들고 온 점수, taught: 첫 황금 붕어빵을 구워 안내가 필요 없음, chanced: 찬스를 한 번 써 봄
+const save = { open: 0, carry: [0], stars: [], coins: 0, up: {}, taught: false, chanced: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem('bungeo-save'))); } catch (e) {}
 const keep = () => { try { localStorage.setItem('bungeo-save', JSON.stringify(save)); } catch (e) {} };
 const lv = k => save.up[k] || 0;
@@ -257,7 +267,7 @@ function newCustomer(others) {  // 줄에 이미 있는 동물은 빼고 뽑는�
 }
 
 function reset() {
-  G = { score: save.carry[stage] || 0, rush: 0, rack: [], hearts: 3, time: 90, money: 0, streak: 0, fever: 0, gold: 0, run: false, pause: false,
+  G = { score: save.carry[stage] || 0, rush: 0, rack: [], charge: 0, all: 0, hearts: 3, time: 90, money: 0, streak: 0, fever: 0, gold: 0, run: false, pause: false,
     queue: [],
     slots: Array.from({ length: 6 }, () => ({ st: 'empty', fill: null, down: 0, up: 0 })) };
   for (let i = 0; i < 3; i++) G.queue.push(newCustomer(G.queue));
@@ -404,7 +414,10 @@ const CUES = {  // 이름: [소리, 진동(ms)]
   fever: [() => { bells([523, 659, 784, 1047, 1319, 1047, 1319, 1568], 0.09, 0.22); boom(0, 0.35); boom(0.36, 0.35); }, [30, 330, 60]],
   end: [() => { bells([784, 659, 587, 523], 0.17, 0.24); boom(0.51, 0.35); tone(262, 262, 0.51, 0.5, 0.2, 'triangle'); }, [40, 470, 120]]
 };
+let cued = '', cuedAt = 0;
 function cue(name) {
+  const now = performance.now(); if (name === cued && now - cuedAt < 40) return;  // 여러 칸이 함께 움직여도 한 번만 울린다
+  cued = name; cuedAt = now;
   if (pref.vib) navigator.vibrate?.(CUES[name][1]);
   if (pref.snd && ac?.state === 'running') CUES[name][0]();
 }
@@ -425,11 +438,40 @@ document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? 
 function nextLabel(s) {
   return { empty: '반죽 쏘기', batter: `${FILL[tool].name} 넣기`, filled: '닫기', baking: '뒤집기' }[s.st] || '';
 }
-function act(i) {
+/* ---------- 사장님 찬스 '한꺼번에!': 따로 구운 황금 3개로 채우고(함께 구운 빵까지 세면 찬스가 끝없이 이어진다), 8초 동안 한 칸을 누르면 같은 일을 할 칸이 모두 함께 움직인다 ---------- */
+const CHARGE = 3, ALL_SEC = 8;
+let lead = null;  // 지금 누른 칸의 작업. 나머지 칸은 여기에 얹혀 도구 한 번에 처리된다
+function together(i, one, same) {
+  const me = G.slots[i], { st } = me; if (me.busy) return;
+  // team: 찬스 때 함께 시작한 빵. 찬스가 끝나도 꺼낼 때까지 함께 움직인다. 아니면 한꺼번에 익어 한꺼번에 탄다
+  const peers = G.slots.map((_, k) => k).filter(k => k !== i && !G.slots[k].busy && G.slots[k].st === st && (G.all > 0 || (me.team && G.slots[k].team)) && same(G.slots[k]));
+  if (G.all > 0) [i, ...peers].forEach(k => { G.slots[k].team = true; });
+  const first = one(i); lead = peers.length && tools && first ? first : null;
+  peers.forEach(k => one(k, true)); lead = null;
+}
+// 덜 익은 빵까지 뒤집거나 꺼내지 않게, 때가 된 칸만 따라온다
+const act = i => together(i, actOne, s => s.st !== 'baking' || (s.down >= 0.6 && s.up < 0.6));
+const takeOut = i => together(i, takeOne, s => Math.min(s.down, s.up) >= 0.6 || Math.max(s.down, s.up) > 1);
+function useAll() {
+  if (!G.run || G.pause || G.charge < CHARGE) return;
+  G.charge = 0; G.all = ALL_SEC; cue('fever'); drawAll();
+}
+$('b-all').onclick = useAll;
+function drawAll() {
+  const b = $('b-all'), on = G.all > 0, full = G.charge >= CHARGE, key = on ? `<small>모두 함께</small>${Math.ceil(G.all)}초` : full ? '한꺼번에!' : `<small>한꺼번에 찬스</small>${'●'.repeat(G.charge)}${'○'.repeat(CHARGE - G.charge)}`;
+  b.hidden = !G.run || (!on && !G.charge); b.disabled = on || !full; $('stage').classList.toggle('together', on);
+  if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = key; b.setAttribute('aria-label', on ? '모두 함께 움직이는 중' : full ? '한꺼번에 찬스 쓰기' : `한꺼번에 찬스, 황금 붕어빵 ${CHARGE}개 중 ${G.charge}개`); }
+}
+function wanted() {  // 주문에서 아직 안 만든 맛 가운데 가장 모자란 맛
+  const need = {}; G.queue.forEach(c => { if (!c.mood) need[c.type] = (need[c.type] || 0) + c.n; });
+  [...G.slots.filter(s => s.fill && s.st !== 'out'), ...G.rack].forEach(b => { need[b.fill]--; });
+  const f = Object.keys(need).sort((a, b) => need[b] - need[a])[0]; return need[f] > 0 ? f : tool;
+}
+function actOne(i, auto) {
   if (!G.run || G.pause) return;
   const s = G.slots[i], v = slotsVisual?.[i];
   if (s.busy) return;
-  if (s.st === 'empty') queueTask('gun', i, {
+  if (s.st === 'empty') return queueTask('gun', i, {
     dur: 1.3, applyAt: 0.38, keys: [[0, home('gun')], [0.3, over(i, 1.7)], [0.38, over(i, 1.1)], [0.7, over(i, 1.1)], [0.78, over(i, 1.7)], [1, home('gun')]],
     each: t => {  // 반죽 건 노즐에서 반죽 줄기가 쏟아진다
       const on = t > 0.38 && t < 0.7; fx.stream.visible = on; if (!on) return;
@@ -437,29 +479,29 @@ function act(i) {
       fx.stream.position.set(p.x, p.y - L / 2, p.z); fx.stream.scale.set(0.05 + Math.sin(t * 90) * 0.01, L, 0.05 + Math.sin(t * 90) * 0.01);
     },
     apply: () => { cue('pour'); s.st = 'batter'; if (v) v.t.bread = 1; } });
-  else if (s.st === 'batter') { const f = tool, bowl = dy => () => fx.bowlAt[f].clone().add(V(0, dy, 0)); queueTask('spoon', i, {
+  else if (s.st === 'batter') { const f = s.fill = auto ? wanted() : tool, bowl = dy => () => fx.bowlAt[f].clone().add(V(0, dy, 0)); return queueTask('spoon', i, {
     dur: 1.4, applyAt: 0.68, keys: [[0, home('spoon')], [0.15, bowl(0.9)], [0.25, bowl(0.3)], [0.35, bowl(0.9)], [0.58, over(i, 1.1)], [0.68, over(i, 0.55)], [0.8, over(i, 1.1)], [1, home('spoon')]],
     each: t => { fx.scoop.visible = t > 0.25 && t < 0.68; fx.scoop.material.color.setHex(FILL[f].color); },  // 그릇에서 떠서 틀에 얹는다
-    apply: () => { cue('scoop'); s.st = 'filled'; s.fill = f; if (v) v.blob.material.color.setHex(FILL[f].color); } }); }
+    apply: () => { cue('scoop'); s.st = 'filled'; if (v) v.blob.material.color.setHex(FILL[f].color); } }); }
   else if (s.st === 'filled') { cue('lid'); s.st = 'baking'; if (v) v.t.lid = 0; drawChips(); }
-  else if (s.st === 'baking') { const knob = dy => () => v.knob.getWorldPosition(V(0, 0, 0)).add(V(0, dy, 0)); queueTask('tongs', i, {
+  else if (s.st === 'baking') { const knob = dy => () => v.knob.getWorldPosition(V(0, 0, 0)).add(V(0, dy, 0)); return queueTask('tongs', i, {
     dur: 1.0, applyAt: 0.45, keys: [[0, home('tongs')], [0.3, knob(0.9)], [0.42, knob(0.2)], [0.75, knob(0.2)], [1, home('tongs')]],
     each: t => { const shut = t > 0.4 && t < 0.78 ? 0 : 1; fx.jaws.forEach((j, d) => j.rotation.z = (d ? -1 : 1) * 0.22 * shut); },  // 손잡이를 집고 돌린다
     apply: () => { cue('flip'); [s.down, s.up] = [s.up, s.down]; if (v) { v.flipping = true; v.t.flip = Math.PI; } } }); }
 }
-function takeOut(i) {
+function takeOne(i) {
   if (!G.run || G.pause) return;
   const s = G.slots[i], v = slotsVisual?.[i];
   if (s.st !== 'baking' || s.busy) return;
   // 팔리면 손님 앞으로, 보관하면 식힘망으로, 버리면 옆으로 나른다. 어디로 갈지는 꺼내는 순간 정해진다
   let loaf = null, out = null;
   const rack = dy => () => (out?.item ? rackSpot(G.rack.indexOf(out.item)) : out?.cus >= 0 ? V((out.cus - 1) * 3.1, 0, -4.0) : V(6.5, 0.3, -1.5)).add(V(0, dy, 0));
-  queueTask('skewer', i, {
+  return queueTask('skewer', i, {
     dur: 1.5, applyAt: 0.42, start: () => { if (v) v.t.lid = OPEN; },  // 뚜껑을 열고 꼬챙이로 찍어 식힘망에 올린다
     keys: [[0, home('skewer')], [0.28, over(i, 1.4)], [0.38, over(i, 0.45)], [0.5, over(i, 1.3)], [0.75, rack(1.3)], [0.86, rack(0.45)], [1, home('skewer')]],
-    each: t => {
+    carry: (t, at) => {
       if (!loaf) return;
-      if (t < 0.86) loaf.position.copy(tools.skewer.obj.position).add(V(0, -0.1, 0));
+      if (t < 0.86) loaf.position.copy(at).add(V(0, -0.1, 0));
       else { if (out.item) { out.item.ready = true; drawRack(); } else fx.loaves.remove(loaf); loaf = null; }
     },
     apply: () => {
@@ -479,11 +521,12 @@ function sell(i) {
   const q = hi > 1.0 ? 'burnt' : lo >= 0.6 ? 'gold' : lo < 0.35 ? 'raw' : 'ok';
   s.st = 'out'; s.shown = s.up; cue(q);
   if (q === 'gold' && !save.taught) { save.taught = true; keep(); }
+  if (q === 'gold' && !s.team && G.charge < CHARGE && ++G.charge === CHARGE) setTimeout(cue, 250, 'coin');
   if (q === 'gold') { G.streak++; G.gold++; if (G.streak >= 5) { cue('fever'); G.fever = 8; G.streak = 0; } } else G.streak = 0;
   const cus = q === 'burnt' ? -1 : serve(s.fill, q), item = q !== 'burnt' && cus < 0 && G.rack.length < 3 + lv('rack') ? { fill: s.fill, q } : null;
   if (item) G.rack.push(item);
   pop(slotsVisual?.[i], q === 'burnt' ? '탔어요… 버려요' : cus >= 0 ? SOLD[q] : item ? '식힘망에 보관!' : '식힘망이 꽉 찼어요');
-  setTimeout(() => { Object.assign(s, { st: 'empty', fill: null, down: 0, up: 0 }); drawChips(); }, reduce ? 300 : 900);
+  setTimeout(() => { Object.assign(s, { st: 'empty', fill: null, down: 0, up: 0, team: false }); drawChips(); }, reduce ? 300 : 900);
   drawHud(); return { cus, item };
 }
 const SOLD = { gold: '황금빛!', ok: '조금 아쉬워요', raw: '덜 익었어요' };
@@ -533,7 +576,7 @@ function drawChips() {
     else { el.style.left = (25 + (i % 2) * 50) + '%'; el.style.top = 62 + (i >> 1) * 17 + '%'; }
     const bars = el.querySelectorAll('.bars i');
     const lo = Math.min(s.down, s.up), hi = Math.max(s.down, s.up), on = bars.length > 0;
-    el.classList.toggle('turn', on && s.down >= 0.6 && s.up < 0.6); el.classList.toggle('ready', on && lo >= 0.6 && hi <= 1); el.classList.toggle('hot', on && hi > 0.9);
+    el.classList.toggle('team', !!s.team); el.classList.toggle('turn', on && s.down >= 0.6 && s.up < 0.6); el.classList.toggle('ready', on && lo >= 0.6 && hi <= 1); el.classList.toggle('hot', on && hi > 0.9);
     if (on) [s.down, s.up].forEach((d, k) => { bars[k].style.width = Math.min(100, d / 1.0 * 100) + '%'; bars[k].style.background = quality(d); });
   });
 }
@@ -548,6 +591,7 @@ function drawHint() {  // 첫 황금 붕어빵을 구울 때까지만, 가장 �
     if (s.st === 'filled') t = "뚜껑을 '닫기'";
     if (s.st === 'baking') t = hi > 1 ? '탔어요! 꺼내서 비워요' : lo >= 0.6 ? "황금빛! 지금 '꺼내기'" : s.down >= 0.6 ? "지금 '뒤집기'!" : '막대가 흰 눈금을 넘을 때까지 기다려요';
   }
+  if (G.run && save.taught && !save.chanced) t = G.all > 0 ? '한 칸만 누르면 모두 함께!' : G.charge >= CHARGE ? "찬스! '한꺼번에!'를 눌러요" : '';
   if ($('hint').textContent !== t) $('hint').textContent = t;
 }
 
@@ -1020,16 +1064,19 @@ function keyPos(keys, t) {
 function queueTask(name, i, task) {
   const s = G.slots[i]; s.busy = true;
   if (!tools) { s.busy = false; task.apply(); drawChips(); return; }
-  tools[name].q.push({ slot: i, t: 0, done: false, ...task }); drawChips();
+  const c = { slot: i, t: 0, done: false, mates: [], ...task };
+  if (lead) lead.mates.push(c); else tools[name].q.push(c);
+  drawChips(); return c;
 }
 function runTools(dt) {
   for (const name in tools) {
     const tl = tools[name];
-    if (!tl.cur && tl.q.length && G.time > 0) { tl.cur = tl.q.shift(); tl.cur.start?.(); }
+    if (!tl.cur && tl.q.length && G.time > 0) { tl.cur = tl.q.shift(); [tl.cur, ...tl.cur.mates].forEach(c => c.start?.()); }
     const c = tl.cur; if (!c) continue;
     if (G.run && !G.pause) c.t = Math.min(1, c.t + dt * (1 + 0.15 * lv('hand')) / c.dur);
     tl.obj.position.copy(keyPos(c.keys, c.t)); c.each?.(c.t);
-    if (!c.done && c.t >= c.applyAt) { c.done = true; G.slots[c.slot].busy = false; if (G.run) c.apply(); drawChips(); }
+    c.carry?.(c.t, tl.obj.position); c.mates.forEach(m => m.carry?.(c.t, keyPos(m.keys, c.t)));  // 함께 꺼낸 빵은 저마다 제 길로 날아간다
+    if (!c.done && c.t >= c.applyAt) { c.done = true; [c, ...c.mates].forEach(x => { G.slots[x.slot].busy = false; if (G.run) x.apply(); }); drawChips(); }
     if (c.t >= 1) tl.cur = null;
   }
 }
@@ -1106,9 +1153,9 @@ function render3d(dt, now) {
     if (u.mixer) {
       const pose = u.cheer > 0 ? 'cheer' : at ? 'cooking' : 'idle';
       u.play(pose, pose === 'cheer' ? 'happy' : 'normal');
-      if (!reduce) u.mixer.update(dt);
+      if (!reduce) u.mixer.update(dt * (G.all > 0 ? 2 : 1));  // 찬스 때는 두 배로 바쁘게, 폴짝폴짝
       u.turn = (u.turn || 0) + ((at ? Math.atan2(at.x - u.x, 4.6 - at.z) : 0) - (u.turn || 0)) * (reduce ? 1 : Math.min(1, dt * 7));
-      owner.position.set(u.x, -1.0, 4.6); owner.rotation.y = Math.PI - u.turn; u.model.rotation.x = LEAN;  // 원판 쪽으로 숙여 등과 발이 잘 보이게 한다
+      owner.position.set(u.x, -1.0 + (G.all > 0 && !reduce ? Math.abs(Math.sin(t * 9)) * 0.25 : 0), 4.6); owner.rotation.y = Math.PI - u.turn; u.model.rotation.x = LEAN;  // 원판 쪽으로 숙여 등과 발이 잘 보이게 한다
       u.sweat.forEach((s, k) => {  // 머리 양옆에서 튀는 땀방울
         const p = reduce ? 0.3 : (t * 1.5 + k * 0.29) % 1; s.visible = pose === 'cooking';
         s.position.set(s.userData.d * (0.95 + p * 0.45), 2.35 + Math.sin(p * Math.PI) * 0.45 - p * 0.35, 0); s.scale.setScalar(0.3); s.material.opacity = 1 - p * p;
@@ -1142,9 +1189,10 @@ function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (G.run && !G.pause) {
     G.time = Math.max(0, G.time - dt); G.fever = Math.max(0, G.fever - dt);
-    const rate = G.fever > 0 ? 1.6 : 1;
+    if (G.all > 0 && (G.all = Math.max(0, G.all - dt)) === 0 && !save.chanced) { save.chanced = true; keep(); }
+    const rate = d => G.fever > 0 && d < 0.6 ? 1.6 : 1;  // 피버는 빨리 익히기만 한다. 황금빛이 된 뒤에는 평소처럼 탄다
     // 도구 차례를 기다리는 동안에는 더 익지 않는다
-    G.slots.forEach(s => { if (s.st === 'baking' && !s.busy) { s.down += 0.12 * rate * dt; s.up += 0.03 * rate * dt; } });
+    G.slots.forEach(s => { if (s.st === 'baking' && !s.busy) { s.down += 0.12 * rate(s.down) * dt; s.up += 0.03 * rate(s.up) * dt; } });
     G.queue.forEach(c => { if (c.mood) return; c.pat -= dt * STAGES[stage].hurry * (1 - 0.1 * lv('calm')); if (c.pat <= 0) { G.rush = 4; cue('angry'); c.mood = 'angry'; G.hearts--; drawQueue(); setTimeout(() => replace(c), 900); } });
     // 손님이 화났거나 떠나기 직전, 또는 붕어빵이 타기 직전이면 허둥지둥 음악. 금방 오락가락하지 않게 1초는 이어 간다
     const late = G.queue.some(c => !c.mood && c.pat / ANIMALS[c.kind].max < 0.12) || G.slots.some(s => s.st === 'baking' && !s.busy && Math.max(s.down, s.up) > 0.92);
@@ -1155,7 +1203,7 @@ function loop(now) {
   }
   runSizzle(); runMusic();
   if (slotsVisual) render3d(dt, now);
-  drawChips(); drawHint();
+  drawChips(); drawHint(); drawAll();
   requestAnimationFrame(loop);
 }
 function end() {
