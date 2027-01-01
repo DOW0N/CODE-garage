@@ -87,6 +87,9 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 .tool[aria-pressed=true]{background:#FFE7A8;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
 .tool:disabled{background:#EFE6D8;border-style:dashed;border-color:#A8937B;color:#8A7460;cursor:default}
 .tool:disabled .dot,.tool:enabled svg{display:none}
+.tool{position:relative}
+.kept{position:absolute;top:-8px;right:-4px;padding:2px 8px;background:var(--mint);border:2px solid var(--ink);border-radius:99px;font-size:13px;line-height:1.3}
+.kept:empty{display:none}
 .dot{width:14px;height:14px;border-radius:50%}
 .fever{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:#fff;border:3px solid var(--gold);border-radius:99px;font-size:14px}
 .fever.on{background:#FFE7A8;border-color:var(--red)}
@@ -100,9 +103,9 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 .note{font-size:13px;color:#8A6A4E;text-align:center;margin:2px 0 0}
 </style>
 <section class="tools" aria-label="앙금 고르기">
-  <button class="tool" id="t-pat" aria-pressed="true"><span class="dot" style="background:#7A3B2E"></span>팥</button>
-  <button class="tool" id="t-shu" aria-pressed="false"><span class="dot" style="background:#FFE08A;border:2px solid #E2B94E"></span>슈크림</button>
-  <button class="tool" id="t-pizza" aria-pressed="false" disabled><span class="dot" style="background:#E8622C;border:2px solid #FFD36B"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A7460" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>피자</button>
+  <button class="tool" id="t-pat" aria-pressed="true"><span class="dot" style="background:#7A3B2E"></span>팥<span class="kept" id="k-pat"></span></button>
+  <button class="tool" id="t-shu" aria-pressed="false"><span class="dot" style="background:#FFE08A;border:2px solid #E2B94E"></span>슈크림<span class="kept" id="k-shu"></span></button>
+  <button class="tool" id="t-pizza" aria-pressed="false" disabled><span class="dot" style="background:#E8622C;border:2px solid #FFD36B"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A7460" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>피자<span class="kept" id="k-pizza"></span></button>
 </section>
 <div class="fever" id="fever"><span id="fever-t">피버까지</span><span class="ds" id="dots"></span><span style="color:#8A6A4E">황금 5연속</span></div>
 <footer class="foot">
@@ -110,7 +113,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
   <div class="stat"><span id="goal">오늘 매출</span><span class="px" id="money">0</span></div>
   <button class="pause" id="pause" aria-label="일시 정지">쉬기</button>
 </footer>
-<p class="note">틀을 누르면 반죽 건으로 쏘기 → 주걱으로 앙금 넣기 → 뚜껑 닫기 → 집게로 뒤집기 순서예요. 황금빛일 때 꼬챙이로 꺼내 손님에게 팔아요. 양옆 버튼으로 원판을 돌릴 수 있어요. 시간 안에 목표 매출을 채우면 다음 스테이지가 열려요.</p>
+<p class="note">틀을 누르면 반죽 건으로 쏘기 → 주걱으로 앙금 넣기 → 뚜껑 닫기 → 집게로 뒤집기 순서예요. 황금빛일 때 꼬챙이로 꺼내 손님에게 팔아요. 양옆 버튼으로 원판을 돌릴 수 있어요. 주문이 없는 빵은 식힘망에 3개까지 보관했다가 손님이 오면 팔아요. 시간 안에 목표 매출을 채우면 다음 스테이지가 열려요.</p>
 
 <style>
 .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(63,78,114,.92);z-index:5}
@@ -196,13 +199,13 @@ function newCustomer(others) {  // 줄에 이미 있는 동물은 빼고 뽑는�
 }
 
 function reset() {
-  G = { score: carry, rush: 0, hearts: 3, time: 90, money: 0, streak: 0, fever: 0, gold: 0, run: false, pause: false,
+  G = { score: carry, rush: 0, rack: [], hearts: 3, time: 90, money: 0, streak: 0, fever: 0, gold: 0, run: false, pause: false,
     queue: [],
     slots: Array.from({ length: 6 }, () => ({ st: 'empty', fill: null, down: 0, up: 0 })) };
   for (let i = 0; i < 3; i++) G.queue.push(newCustomer(G.queue));
   slotsVisual?.forEach(v => { v.flipping = false; Object.assign(v.t, { lid: OPEN, flip: 0, bread: 0 }); });
-  if (tools) { Object.values(tools).forEach(t => { t.q.length = 0; t.cur = null; t.obj.position.copy(t.home); }); fx.stream.visible = fx.scoop.visible = false; }
-  dressStage(); drawQueue(); drawHud();
+  if (tools) { Object.values(tools).forEach(t => { t.q.length = 0; t.cur = null; t.obj.position.copy(t.home); }); fx.stream.visible = fx.scoop.visible = false; fx.loaves.clear(); }
+  dressStage(); drawQueue(); drawHud(); drawRack();
 }
 function dressStage() {  // 스테이지 이름, 피자 버튼과 그릇, 하늘과 햇빛
   const st = STAGES[stage], pizza = 'pizza' in st.menu;
@@ -246,8 +249,8 @@ function patOnly() {
   G.queue.forEach((c, i) => { const w = Math.max(0, c.pat / ANIMALS[c.kind].max * 100); if (els[i]) { els[i].style.width = w + '%'; els[i].style.background = w > 50 ? '#6BBF8A' : w > 25 ? '#E58A3C' : '#D8483C'; } });
   if (flat) dollFaces();
 }
-function pop(i, text) {
-  const v = slotsVisual?.[i]; if (!v) return;
+function pop(v, text) {  // v: 화면 위치 { sx, sy }
+  if (!v) return;
   const p = document.createElement('div'); p.className = 'pop'; p.textContent = text;
   p.style.left = v.sx + 'px'; p.style.top = (v.sy + 40) + 'px';
   $('chips').appendChild(p); setTimeout(() => p.remove(), 1000);
@@ -294,13 +297,14 @@ const TUNE = [[7, _, 4, 7, 9, 7, 4, _], [4, _, 0, 4, 9, _, 7, _], [5, _, 9, 12, 
 const RUSH_CHORD = [[110, 262, 330], [110, 262, 330], [87.3, 349, 440], [82.4, 330, 415]];
 const RUSH_TUNE = [[-3, 0, 4, 0, -3, 0, 4, 7], [9, 7, 4, 7, 4, 0, 4, 0], [5, 9, 5, 0, 5, 9, 12, 9], [4, 8, 11, 8, 4, 8, 11, 12]];
 function beatRush(n, at) {
-  if (n % 2) return;
-  const k = n / 2 % 8, bar = (n >> 4) % 4, [root, ...chord] = RUSH_CHORD[bar];
-  if (k % 4 === 0) boom(at, 0.36);
-  if (k % 2 === 0) tone(root * (k % 4 ? 2 : 1), root * (k % 4 ? 2 : 1), at, 0.16, 0.28, 'triangle');
-  else { chord.forEach(f => tone(f, f, at, 0.07, 0.08, 'triangle')); hiss(at, 0.03, 7000, 0.07); }
-  if (k % 4 === 2) clap(at, 0.13);
-  bell(523.25 * 2 ** (RUSH_TUNE[bar][k] / 12), at, 0.18, 0.18);
+  const k = n / 2 % 8, bar = (n >> 4) % 4, up = 2 ** ((n >> 6) % 3 / 12), [root, ...chord] = RUSH_CHORD[bar].map(f => f * up);  // 네 마디마다 반음씩 올라가 조여 온다
+  tone(n % 2 ? 1400 : 1850, 1200, at, 0.03, n % 2 ? 0.05 : 0.09, 'triangle');  // 째깍째깍
+  if (n % 2) { if (n % 8 > 4) tone(root * 2, root * 2, at, 0.07, 0.2, 'triangle'); return; }
+  if (k % 2 === 0) boom(at, k % 4 ? 0.3 : 0.42);
+  tone(root * (k % 2 ? 2 : 1), root * (k % 2 ? 2 : 1), at, 0.12, 0.3, 'triangle');
+  if (k % 2) chord.forEach(f => tone(f, f, at, 0.07, 0.09, 'triangle'));
+  if (k % 4 === 2) clap(at, 0.15);
+  bell(523.25 * up * 2 ** (RUSH_TUNE[bar][k] / 12), at, 0.16, 0.19);
 }
 function beat(n, at, len) {  // 쿵-짝-쿵-짝 산책하듯 걷는 반주에 실로폰 멜로디. 8분음표 뒷박을 살짝 늦춰 통통 튄다
   if (n % 2) return;
@@ -317,7 +321,7 @@ function runMusic() {  // 조금 앞서 예약해 화면이 버벅여도 박자�
   if (beatAt < ac.currentTime) beatAt = ac.currentTime + 0.05;
   for (let len; beatAt < ac.currentTime + 0.2; beatAt += len) {
     if (step % 8 === 0) rushing = G.rush > 0;  // 반 마디 단위로 곡을 갈아탄다
-    len = 15 / (rushing ? 138 : G.fever > 0 ? 126 : G.time < 15 ? 118 : 110);
+    len = 15 / (rushing ? 158 : G.fever > 0 ? 126 : G.time < 15 ? 118 : 110);
     bus = music; (rushing ? beatRush : beat)(step++, beatAt - ac.currentTime, len); bus = master;
   }
 }
@@ -385,20 +389,26 @@ function takeOut(i) {
   if (!G.run || G.pause) return;
   const s = G.slots[i], v = slotsVisual?.[i];
   if (s.st !== 'baking' || s.busy) return;
-  let copy = null;
-  const n = (fx.racked = ((fx.racked || 0) + 1) % 3), rack = dy => () => fx.rackAt.clone().add(V((n - 1) * 0.45, dy, 0));
+  // 팔리면 손님 앞으로, 보관하면 식힘망으로, 버리면 옆으로 나른다. 어디로 갈지는 꺼내는 순간 정해진다
+  let loaf = null, out = null;
+  const rack = dy => () => (out?.item ? rackSpot(G.rack.indexOf(out.item)) : out?.cus >= 0 ? V((out.cus - 1) * 3.1, 0, -4.0) : V(6.5, 0.3, -1.5)).add(V(0, dy, 0));
   queueTask('skewer', i, {
     dur: 1.5, applyAt: 0.42, start: () => { if (v) v.t.lid = OPEN; },  // 뚜껑을 열고 꼬챙이로 찍어 식힘망에 올린다
     keys: [[0, home('skewer')], [0.28, over(i, 1.4)], [0.38, over(i, 0.45)], [0.5, over(i, 1.3)], [0.75, rack(1.3)], [0.86, rack(0.45)], [1, home('skewer')]],
-    each: t => { if (copy && t < 0.86) copy.position.copy(tools.skewer.obj.position).add(V(0, -0.1, 0)); },
+    each: t => {
+      if (!loaf) return;
+      if (t < 0.86) loaf.position.copy(tools.skewer.obj.position).add(V(0, -0.1, 0));
+      else { if (out.item) { out.item.ready = true; drawRack(); } else fx.loaves.remove(loaf); loaf = null; }
+    },
     apply: () => {
       if (v) {
-        copy = new THREE.Mesh(fx.loaf.geo, v.bread.material.clone()); copy.rotation.x = -Math.PI / 2;
-        copy.scale.set(0.7, 0.7, 0.7 * v.bread.scale.z / 0.86); scene.add(copy);
-        const c = copy; setTimeout(() => scene.remove(c), 2600);
+        loaf = new THREE.Group(); fx.loaves.add(loaf);
+        const m = add(loaf, fx.loaf.geo, v.bread.material.clone(), 0, 0, 0, 0.7, 0.7, 0.7 * v.bread.scale.z / 0.86); m.rotation.x = -Math.PI / 2; m.castShadow = false;
         v.c.bread = v.t.bread = 0; v.bread.scale.z = 0.001;
       }
-      sell(i);
+      out = sell(i);
+      if (out.item) { out.item.loaf = loaf; out.item.ready = !loaf; if (loaf) { loaf.rotation.y = Math.PI / 2; loaf.scale.setScalar(0.7); add(loaf, BALL, M(FILL[out.item.fill].color), -0.05, 0.2, 0, 0.26, 0.1, 0.2); } }  // 무슨 맛인지 보이게 앙금을 얹는다
+      drawRack();
     } });
 }
 function sell(i) {
@@ -406,24 +416,33 @@ function sell(i) {
   const lo = Math.min(s.down, s.up), hi = Math.max(s.down, s.up);
   const q = hi > 1.0 ? 'burnt' : lo >= 0.6 ? 'gold' : lo < 0.35 ? 'raw' : 'ok';
   s.st = 'out'; s.shown = s.up; cue(q);
-  const mult = G.fever > 0 ? 2 : 1;
   if (q === 'gold') { G.streak++; G.gold++; if (G.streak >= 5) { cue('fever'); G.fever = 8; G.streak = 0; } } else G.streak = 0;
-  let msg;
-  if (q === 'burnt') msg = '탔어요… 버려요';
-  else {
-    const c = G.queue.find(c => !c.mood && c.type === s.fill && c.n > 0);
-    if (!c) msg = '이 맛 주문이 없어요';
-    else {
-      c.n--; G.money += FILL[s.fill].price; G.score += ({ gold: 100, ok: 50, raw: 15 })[q] * mult;
-      msg = ({ gold: '황금빛!', ok: '조금 아쉬워요', raw: '덜 익었어요' })[q];
-      if (q === 'gold' && owner) owner.userData.cheer = 1.2;
-      if (c.n === 0) { setTimeout(cue, 300, 'happy'); c.mood = 'happy'; G.score += (c.kind === 'bear' && q === 'gold' ? 80 : 30) * mult; setTimeout(() => replace(c), 900); }
-      drawQueue();
-    }
-  }
-  pop(i, msg);
+  const cus = q === 'burnt' ? -1 : serve(s.fill, q), item = q !== 'burnt' && cus < 0 && G.rack.length < 3 ? { fill: s.fill, q } : null;
+  if (item) G.rack.push(item);
+  pop(slotsVisual?.[i], q === 'burnt' ? '탔어요… 버려요' : cus >= 0 ? SOLD[q] : item ? '식힘망에 보관!' : '식힘망이 꽉 찼어요');
   setTimeout(() => { Object.assign(s, { st: 'empty', fill: null, down: 0, up: 0 }); drawChips(true); }, reduce ? 300 : 900);
-  drawHud();
+  drawHud(); return { cus, item };
+}
+const SOLD = { gold: '황금빛!', ok: '조금 아쉬워요', raw: '덜 익었어요' };
+function serve(fill, q, ready = () => true) {  // 그 맛을 기다리는 첫 손님에게 판다. 손님 번호, 없으면 -1
+  const k = G.queue.findIndex(c => !c.mood && c.type === fill && c.n > 0 && ready(c)), c = G.queue[k]; if (!c) return -1;
+  const mult = G.fever > 0 ? 2 : 1;
+  c.n--; G.money += FILL[fill].price; G.score += ({ gold: 100, ok: 50, raw: 15 })[q] * mult;
+  if (q === 'gold' && owner) owner.userData.cheer = 1.2;
+  if (c.n === 0) { setTimeout(cue, 300, 'happy'); c.mood = 'happy'; G.score += (c.kind === 'bear' && q === 'gold' ? 80 : 30) * mult; setTimeout(() => replace(c), 900); }
+  drawQueue(); return k;
+}
+/* ---------- 식힘망: 주문이 없던 빵을 두었다가 맞는 손님이 오면 판다 ---------- */
+const rackSpot = k => fx.rackAt.clone().add(V((k - 1) * 0.5, 0.15, 0));
+function drawRack() {
+  for (const f in FILL) { const n = G.rack.filter(b => b.fill === f).length; $('k-' + f).textContent = n ? `보관 ${n}` : ''; }
+  G.rack.forEach((b, k) => { if (b.ready && b.loaf) b.loaf.position.copy(rackSpot(k)); });
+}
+function sellRack() {  // 손님이 자리에 올라서고 나서 판다
+  const b = G.rack.find(b => b.ready && serve(b.fill, b.q, c => c.pat < ANIMALS[c.kind].max - 0.5) >= 0); if (!b) return;
+  G.rack.splice(G.rack.indexOf(b), 1); if (b.loaf) fx.loaves.remove(b.loaf); cue('ok');
+  if (slotsVisual) { const at = {}; screenOf(fx.rackAt.x - 0.6, 0.6, fx.rackAt.z, at); pop(at, '보관한 빵 판매!'); }
+  drawRack(); drawHud();
 }
 function replace(c) { const k = G.queue.indexOf(c); if (k >= 0) { G.queue[k] = newCustomer(G.queue); drawQueue(); } }
 function quality(d) { return d > 1.0 ? '#D8483C' : css(d); }
@@ -839,7 +858,7 @@ function init3d() {
   add(scene, box, steel, fx.rackAt.x, fx.rackAt.y, fx.rackAt.z, 1.5, 0.04, 1.1);
   for (let k = -3; k <= 3; k++) add(scene, box, steel, fx.rackAt.x + k * 0.2, fx.rackAt.y + 0.03, fx.rackAt.z, 0.02, 0.02, 1.1);
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dz]) => add(scene, box, steel, fx.rackAt.x + dx * 0.7, -0.2, fx.rackAt.z + dz * 0.5, 0.04, 0.3, 0.04));
-  fx.loaf = loaf;
+  fx.loaf = loaf; fx.loaves = new THREE.Group(); scene.add(fx.loaves);
   tools = {
     gun: { obj: gun, home: potAt.clone().add(new THREE.Vector3(0, 0.75, 0)), q: [], cur: null },
     spoon: { obj: spoon, home: new THREE.Vector3(-4.3, -0.3, 1.25), q: [], cur: null },
@@ -1023,7 +1042,7 @@ function loop(now) {
     // 손님이 화났거나 떠나기 직전, 또는 붕어빵이 타기 직전이면 허둥지둥 음악. 금방 오락가락하지 않게 1초는 이어 간다
     const late = G.queue.some(c => !c.mood && c.pat / ANIMALS[c.kind].max < 0.12) || G.slots.some(s => s.st === 'baking' && !s.busy && Math.max(s.down, s.up) > 0.92);
     G.rush = late ? Math.max(G.rush, 1) : Math.max(0, G.rush - dt);
-    qTick += dt; if (qTick > 0.25) { qTick = 0; patOnly(); drawHud(); }
+    qTick += dt; if (qTick > 0.25) { qTick = 0; sellRack(); patOnly(); drawHud(); }
     if (G.time <= 0 || G.hearts <= 0) end();
   }
   runSizzle(); runMusic();
