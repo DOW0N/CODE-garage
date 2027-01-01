@@ -85,7 +85,7 @@ button.bub{position:relative;pointer-events:auto;color:inherit;line-height:1.4}
 .all:disabled{background:#EFE6D8;color:#7A5234;cursor:default}
 .all:enabled{animation:ready .7s ease-in-out infinite alternate}
 @keyframes ready{to{box-shadow:0 0 0 7px rgba(255,211,107,.6)}}
-.stage3d.low::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 5px #5AA8FF,inset 0 0 40px #5AA8FF;pointer-events:none}
+.stage3d.low::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 5px #FF8A3C,inset 0 0 40px #FF8A3C;pointer-events:none}
 .stage3d.together::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 5px #FFC93C,inset 0 0 40px #FFC93C;pointer-events:none}
 @media (max-height:600px) and (orientation:portrait){.all{bottom:0;min-height:40px;min-width:104px;padding:0 8px}}
 .bars{display:flex;align-items:center;gap:3px;margin-bottom:-2px;padding:0 7px;background:rgba(30,24,24,.82);border-radius:99px;color:#fff;font-size:11px;line-height:1.3;white-space:nowrap}
@@ -191,7 +191,7 @@ button.bub{position:relative;pointer-events:auto;color:inherit;line-height:1.4}
     <div class="stages" id="stages" role="group" aria-label="스테이지 고르기"></div>
     <button class="big" id="b-start">100원 넣고 시작!</button>
     <div class="trio"><button class="pause" data-open="m-shop">가게</button><button class="pause" data-open="m-book">단골 수첩</button><button class="pause" data-open="m-day" id="b-day">목표</button></div>
-    <details><summary>굽는 법</summary>틀을 눌러 반죽 쏘기 → 손님이 찾는 앙금 넣기 → 뚜껑 닫기 → 막대가 흰 눈금을 넘으면 뒤집기 → 두 막대가 모두 넘으면 꺼내기. 막대가 끝까지 차면 타요. 손님을 누르면 그 손님에게 먼저 주고, 안 고르면 가장 급한 손님에게 가요. 버튼이 노래졌을 때 꺼내면 황금빛이라 20% 더 받아요. 급하면 일찍 꺼내도 돼요. 주문이 없는 빵은 식힘망에 보관했다가 손님이 오면 저절로 팔려요. 따로 구운 황금 붕어빵 3개로 찬스가 차요. 기본 찬스 '한꺼번에!'는 8초 동안 한 칸만 누르면 같은 일을 할 칸이 모두 함께 움직이고, 함께 시작한 빵은 꺼낼 때까지 함께예요.</details>
+    <details><summary>굽는 법</summary>틀을 눌러 반죽 쏘기 → 손님이 찾는 앙금 넣기 → 막대가 흰 눈금을 넘으면 뒤집기 → 두 막대가 모두 넘으면 꺼내기. 막대가 끝까지 차면 타요. 손님을 누르면 그 손님에게 먼저 주고, 안 고르면 가장 급한 손님에게 가요. 버튼이 노래졌을 때 꺼내야 황금빛이에요. 급하면 일찍 꺼내도 되지만 값이 절반이에요. 주문이 없는 빵은 식힘망에 보관했다가 손님이 오면 저절로 팔려요. 따로 구운 황금 붕어빵 3개로 찬스가 차요. 기본 찬스 '한꺼번에!'는 8초 동안 한 칸만 누르면 같은 일을 할 칸이 모두 함께 움직이고, 함께 시작한 빵은 꺼낼 때까지 함께예요.</details>
     <span style="font-size:13px;color:#8A6A4E">실제 결제는 없어요</span>
   </div>
 </div>
@@ -251,13 +251,13 @@ const FILL = { pat: { name: '팥', label: '팥붕', price: 500, color: 0x6B2E22 
 // vip: 특별 손님이 올 확률, leaf·cap·fall: 나뭇잎, 지붕 위, 흩날리는 것의 색
 // menu: 주문 비율, hurry: 손님이 기다림에 지치는 빠르기, sun·hemi: [빛 색, 세기], glow: 전구와 창문 밝기, ground: 눈 쌓인 땅 색, snow: 눈송이 크기
 const STAGES = [
-  { name: '하굣길 노점', goal: 3500, hurry: 0.5, menu: { pat: 0.6, shu: 0.4 },
+  { name: '하굣길 노점', goal: 4000, hurry: 0.5, menu: { pat: 0.6, shu: 0.4 },
     sky: ['#7FC3EC', '#E6F4FB'], fog: 0xDCEFF8, sun: [0xFFF1DA, 0.62], hemi: [0xF4FAFF, 0.6], glow: 1, ground: 0xBFD6EA, snow: 0.22, leaf: 0x5FA86A, cap: 0xFFFFFF, fall: 0xFFFFFF },
-  { name: '노을 진 시장 골목', vip: 0.12, goal: 5500, hurry: 0.55, menu: { pat: 0.4, shu: 0.3, pizza: 0.3 },
+  { name: '노을 진 시장 골목', vip: 0.12, goal: 7000, hurry: 0.55, menu: { pat: 0.4, shu: 0.3, pizza: 0.3 },
     sky: ['#6C6FB5', '#FFC08A'], fog: 0xF7C9A0, sun: [0xFFB98A, 0.8], hemi: [0xFFE0D6, 0.62], glow: 1, ground: 0xF4F8FB, snow: 0.22, leaf: 0x5FA86A, cap: 0xFFFFFF, fall: 0xFFFFFF },
-  { name: '눈 오는 밤 축제', vip: 0.15, goal: 7500, hurry: 0.6, menu: { pat: 0.3, shu: 0.2, pizza: 0.25, goguma: 0.25 },
+  { name: '눈 오는 밤 축제', vip: 0.15, goal: 8500, hurry: 0.6, menu: { pat: 0.3, shu: 0.2, pizza: 0.25, goguma: 0.25 },
     sky: ['#0E1438', '#2C3670'], fog: 0x2A3468, sun: [0xFFD9B0, 0.55], hemi: [0x9FB0F0, 0.55], glow: 1.7, ground: 0x6674B4, snow: 0.34, leaf: 0x5FA86A, cap: 0xFFFFFF, fall: 0xFFFFFF },
-  { name: '벚꽃 축제', vip: 0.18, goal: 9000, hurry: 0.65, menu: { pat: 0.2, shu: 0.2, pizza: 0.2, goguma: 0.2, berry: 0.2 },
+  { name: '벚꽃 축제', vip: 0.18, goal: 10000, hurry: 0.65, menu: { pat: 0.2, shu: 0.2, pizza: 0.2, goguma: 0.2, berry: 0.2 },
     sky: ['#9AD4F2', '#FDE3EC'], fog: 0xFBE3EA, sun: [0xFFF4E4, 0.66], hemi: [0xFFF2F6, 0.6], glow: 1, ground: 0xBFE0A0, snow: 0.3, leaf: 0xF5A9C2, cap: 0xFAC7D6, fall: 0xF58FB0 },
   // 끝없는 영업: 손님 셋을 놓칠 때까지. 손님이 점점 빨리 지치고, 풍경은 1분마다 위 네 곳을 돈다
   { name: '끝없는 영업', endless: true, vip: 0.22, hurry: 0.42, menu: { pat: 0.2, shu: 0.2, pizza: 0.2, goguma: 0.2, berry: 0.2 } }
@@ -275,7 +275,7 @@ const DAILY = {
 };
 const SKILLS = {
   all: { name: '한꺼번에!', sec: 8, cost: 0, desc: '8초 동안 같은 틀이 모두 함께', hint: '한 칸만 누르면 모두 함께!' },
-  low: { name: '약불!', sec: 10, cost: 6000, desc: '10초 동안 빵이 타지 않아요', hint: '지금은 타지 않아요!' },
+  low: { name: '황금불!', sec: 10, cost: 6000, desc: '10초 동안 안 타고 황금빛 값 +40%', hint: '타지 않고 황금빛은 40% 더 받아요!' },
   soup: { name: '어묵 국물!', sec: 0, cost: 8000, desc: '손님 모두의 기다림을 달래요', hint: '' },
   kid: { name: '꼬마 조수!', sec: 15, cost: 12000, desc: '15초 동안 뒤집기를 대신해요', hint: '뒤집기는 꼬마 수달이 해요!' }
 };
@@ -526,7 +526,7 @@ function todo(s) {  // 굽는 틀에서 지금 할 일. 때가 되기 전에는 
 const TODO = { wait: '굽는 중', flip: '뒤집기', out: '일찍 꺼내기', toss: '버리기' };
 function nextLabel(s) {
   if (s.st === 'baking') return Math.min(s.down, s.up) >= 0.6 && todo(s) === 'out' ? '꺼내기' : TODO[todo(s)];
-  return { empty: '반죽 쏘기', batter: `${FILL[tool].name} 넣기`, filled: '닫기' }[s.st] || '';
+  return { empty: '반죽 쏘기', batter: `${FILL[tool].name} 넣기`, filled: '닫는 중' }[s.st] || '';
 }
 /* ---------- 사장님 찬스: 따로 구운 황금 3개로 채우고(함께 구운 빵까지 세면 찬스가 끝없이 이어진다), 가게에서 고른 하나를 쓴다 ---------- */
 const CHARGE = 3, using = k => G.on > 0 && save.skill === k;
@@ -579,8 +579,7 @@ function actOne(i, auto) {
   else if (s.st === 'batter') { const f = s.fill = auto ? wanted() : tool, bowl = dy => () => fx.bowlAt[f].clone().add(V(0, dy, 0)); return queueTask('spoon', i, {
     dur: 1.4, applyAt: 0.68, keys: [[0, home('spoon')], [0.15, bowl(0.9)], [0.25, bowl(0.3)], [0.35, bowl(0.9)], [0.58, over(i, 1.1)], [0.68, over(i, 0.55)], [0.8, over(i, 1.1)], [1, home('spoon')]],
     each: t => { fx.scoop.visible = t > 0.25 && t < 0.68; fx.scoop.material.color.setHex(FILL[f].color); },  // 그릇에서 떠서 틀에 얹는다
-    apply: () => { cue('scoop'); s.st = 'filled'; if (v) v.blob.material.color.setHex(FILL[f].color); } }); }
-  else if (s.st === 'filled') { cue('lid'); s.st = 'baking'; if (v) v.t.lid = 0; drawChips(); }
+    apply: () => { cue('scoop'); s.st = 'filled'; s.shut = 0.4; if (v) v.blob.material.color.setHex(FILL[f].color); } }); }
   else if (s.st === 'baking') { const knob = dy => () => v.knob.getWorldPosition(V(0, 0, 0)).add(V(0, dy, 0)); return queueTask('tongs', i, {
     dur: 1.0, applyAt: 0.45, keys: [[0, home('tongs')], [0.3, knob(0.9)], [0.42, knob(0.2)], [0.75, knob(0.2)], [1, home('tongs')]],
     each: t => { const shut = t > 0.4 && t < 0.78 ? 0 : 1; fx.jaws.forEach((j, d) => j.rotation.z = (d ? -1 : 1) * 0.22 * shut); },  // 손잡이를 집고 돌린다
@@ -627,12 +626,12 @@ function sell(i) {
   setTimeout(() => { Object.assign(s, { st: 'empty', fill: null, down: 0, up: 0, team: false }); drawChips(); }, reduce ? 300 : 900);
   drawHud(); return { cus, item };
 }
-const SOLD = { gold: '황금빛!', ok: '조금 일러요' };
+const SOLD = { gold: '황금빛!', ok: '일러서 반값' };
 function serve(fill, q, ready = () => true) {  // 고른 손님, 없으면 가장 급한 손님에게 판다. 손님 번호, 없으면 -1
   const c = G.queue.filter(c => !c.mood && c.type === fill && c.n > 0 && (c.vip !== 'picky' || q === 'gold') && ready(c)).sort((a, b) => !!b.first - !!a.first || a.pat - b.pat)[0], k = G.queue.indexOf(c); if (!c) return -1;
   const mult = G.fever > 0 ? 2 : 1;
   c.n--;
-  const pay = Math.round(FILL[fill].price * (q === 'gold' ? 1.2 : 1) * (VIP[c.vip]?.pay || 1) * (1 + 0.05 * love(c.kind)) / 10) * 10, had = love(c.kind);
+  const pay = Math.round(FILL[fill].price * (q === 'gold' ? (using('low') ? 1.68 : 1.2) : 0.6) * (VIP[c.vip]?.pay || 1) * (1 + 0.05 * love(c.kind)) / 10) * 10, had = love(c.kind);
   G.money += pay; save.reg[c.kind] = (save.reg[c.kind] || 0) + 1; did('sell'); did('earn', pay);
   if (love(c.kind) > had) { keep(); notice(`${ANIMALS[c.kind].name} 하트 ${love(c.kind)}개!`); }
   if (c.n === 0 && c.vip) did('vip');
@@ -663,7 +662,7 @@ function drawChips() {
     if (old?.dataset.key === key) return;
     const el = chipEls[i] = document.createElement('div'); el.className = 'chip'; el.dataset.key = key;
     el.innerHTML = (baking ? `<div class="bars"><u style="background:${hex(FILL[s.fill].color)}"></u>${FILL[s.fill].name}<b><i></i></b><b><i></i></b></div>` : '') +
-      (s.busy || (baking && todo(s) === 'wait') ? `<span class="act busy">${s.busy ? '작업 중…' : TODO.wait}</span>` : nextLabel(s) && '<button class="act"></button>');
+      (s.busy || s.st === 'filled' || (baking && todo(s) === 'wait') ? `<span class="act busy">${s.busy ? '작업 중…' : nextLabel(s)}</span>` : nextLabel(s) && '<button class="act"></button>');
     const b = el.querySelector('button'); if (b) b.onclick = () => press(i);
     if (old) old.replaceWith(el); else $('chips').appendChild(el);
   });
@@ -686,7 +685,6 @@ function drawHint() {  // 첫 황금 붕어빵을 구울 때까지만, 가장 �
     const lo = Math.min(s.down, s.up), hi = Math.max(s.down, s.up);
     if (s.st === 'empty') t = "'반죽 쏘기'를 눌러요";
     if (s.st === 'batter') t = c && c.type !== tool ? `손님 주문은 ${FILL[c.type].name}! 아래에서 골라요` : `'${FILL[tool].name} 넣기'를 눌러요`;
-    if (s.st === 'filled') t = "뚜껑을 '닫기'";
     if (s.st === 'baking') t = hi > 1 ? "탔어요! '버리기'로 비워요" : lo >= 0.6 ? "황금빛! 지금 '꺼내기'" : todo(s) === 'out' ? '조금만 더! 버튼이 노래지면 꺼내요' : todo(s) === 'flip' ? "지금 '뒤집기'!" : '막대가 흰 눈금을 넘을 때까지 기다려요';
   }
   if (G.run && save.taught && !save.chanced) t = G.on > 0 ? SKILLS[save.skill].hint : G.charge >= CHARGE ? `찬스! '${SKILLS[save.skill].name}' 버튼을 눌러요` : '';
@@ -1324,10 +1322,11 @@ function loop(now) {
     G.age += dt; if (st.endless && tools && Math.floor(G.age / 60) % fx.skies.length !== G.look) dressLook(Math.floor(G.age / 60) % fx.skies.length);
     G.time = Math.max(0, G.time - dt); G.fever = Math.max(0, G.fever - dt);
     if (G.on > 0 && (G.on = Math.max(0, G.on - dt)) === 0 && !save.chanced) { save.chanced = true; keep(); }
-    const rate = d => G.fever > 0 && d < 0.6 ? 1.6 : 1;  // 피버는 빨리 익히기만 한다. 황금빛이 된 뒤에는 평소처럼 탄다
+    const rate = d => d >= 0.6 ? 1 : using('low') ? 2 : G.fever > 0 ? 1.6 : 1;  // 황금불과 피버는 빨리 익히기만 한다. 황금빛이 된 뒤에는 평소처럼 탄다
+    G.slots.forEach((s, i) => { if (s.st === 'filled' && (s.shut -= dt) <= 0) { cue('lid'); s.st = 'baking'; if (slotsVisual) slotsVisual[i].t.lid = 0; } });  // 앙금이 잠깐 보인 뒤 저절로 닫힌다
     // 도구 차례를 기다리는 동안에는 더 익지 않는다
     G.slots.forEach(s => { if (s.st === 'baking' && !s.busy) { 
-      const cap = using('low') ? 0.8 : Infinity, grow = (d, v) => Math.max(d, Math.min(cap, d + v * rate(d) * dt));  // 약불: 황금빛에서 더 익지 않는다
+      const cap = using('low') ? 0.8 : Infinity, grow = (d, v) => Math.max(d, Math.min(cap, d + v * rate(d) * dt));  // 황금불: 황금빛에서 더 익지 않는다
       s.down = grow(s.down, 0.12); s.up = grow(s.up, 0.03);
     } });
     if (using('kid')) G.slots.forEach((s, i) => { if (s.st === 'baking' && !s.busy && s.down >= 0.62 && s.up < 0.6) actOne(i); });
@@ -1361,7 +1360,7 @@ function end() {
   $('b-again').textContent = G.clear ? (last ? '끝없는 영업' : '다음 스테이지') : 'CONTINUE?';
   $('r-goal-l').textContent = endless ? '최고 매출' : '목표 매출'; $('r-goal').textContent = (endless ? save.far.money : goal) + '원';
   $('r-score').textContent = G.score; $('r-gold').textContent = G.gold; $('r-money').textContent = G.money + '원'; $('r-best').textContent = best;
-  const lost = 3 - G.hearts, worst = [[lost * 1200, '떠난 손님이 가장 아까워요. 막대가 빨간 손님을 누르면 먼저 줘요'], [G.burnt * 600, '탄 빵이 많았어요. 버튼이 노래지면 바로 꺼내세요'], [G.early * 100, '일찍 꺼낸 빵이 많았어요. 버튼이 노래질 때까지 기다려 보세요'], [1, '빈 틀이 쉬지 않게 반죽을 계속 쏴 보세요']].sort((a, b) => b[0] - a[0])[0][1];  // 대략 손해 본 돈
+  const lost = 3 - G.hearts, worst = [[lost * 1200, '떠난 손님이 가장 아까워요. 막대가 빨간 손님을 누르면 먼저 줘요'], [G.burnt * 600, '탄 빵이 많았어요. 버튼이 노래지면 바로 꺼내세요'], [G.early * 300, '일찍 꺼낸 빵이 많았어요. 버튼이 노래질 때까지 기다려 보세요'], [1, '빈 틀이 쉬지 않게 반죽을 계속 쏴 보세요']].sort((a, b) => b[0] - a[0])[0][1];  // 대략 손해 본 돈
   $('r-miss').textContent = `놓친 손님 ${lost} · 탄 빵 ${G.burnt} · 일찍 꺼낸 빵 ${G.early}`;
   $('r-tip').textContent = worst; $('r-tip').hidden = G.clear || !!endless;
   drawHud(); modal('m-end');
