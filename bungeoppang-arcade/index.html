@@ -131,7 +131,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
     <span style="font-size:13px;color:#8A6A4E">디자인 초안 · 실제 결제는 없어요</span>
   </div>
 </div>
-<div class="modal" id="m-pause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><div class="foot" style="grid-template-columns:1fr 1fr;width:100%"><button class="pause" id="o-snd"></button><button class="pause" id="o-vib"></button></div><button class="big" id="b-resume">다시 굽기</button></div></div>
+<div class="modal" id="m-pause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><div class="foot" style="width:100%"><button class="pause" id="o-snd"></button><button class="pause" id="o-mus"></button><button class="pause" id="o-vib"></button></div><button class="big" id="b-resume">다시 굽기</button></div></div>
 <div class="modal" id="m-end" hidden>
   <div class="card">
     <h2 id="end-t">영업 끝!</h2>
@@ -240,20 +240,24 @@ $('t-pat').onclick = () => { setTool('pat'); cue('tick'); };
 $('t-shu').onclick = () => { setTool('shu'); cue('tick'); };
 
 /* ---------- 소리와 진동: 파일 없이 Web Audio 로 바로 만든다 ---------- */
-const pref = { snd: true, vib: true }; let ac = null, master, hissBuf, sizzle, sizzleVol = 0;
+const pref = { snd: true, mus: true, vib: true }; let ac = null, master, music, bus, beatAt = 0, step = 0, hissBuf, sizzle, sizzleVol = 0;
 try { Object.assign(pref, JSON.parse(localStorage.getItem('bungeo-pref'))); } catch (e) {}
 function audioOn() {  // 브라우저는 손가락이 닿은 뒤에만 소리를 허락한다
   try {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
-      const comp = ac.createDynamicsCompressor(); master = ac.createGain(); master.gain.value = pref.snd ? 0.6 : 0; master.connect(comp).connect(ac.destination);
+      master = ac.createGain(); master.gain.value = pref.snd ? 0.6 : 0; master.connect(punch()).connect(ac.destination);
+      bus = master; music = ac.createGain(); music.gain.value = pref.mus ? 0.55 : 0; music.connect(master);
       hissBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hissBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       sizzle = hiss(0, 0, 5200, 0.0001, true);
     }
     if (ac.state !== 'running') ac.resume();
   } catch (e) { ac = null; }
 }
-function env(vol, at, dur) { const g = ac.createGain(), t = ac.currentTime + at; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(master); return g; }
+function punch() {  // 겹친 소리가 찢어지지 않게 둥글게 누르고, 배음을 보태 작은 스피커에서도 묵직하게 한다
+  const w = ac.createWaveShaper(); w.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 2.2) * 0.9); return w;
+}
+function env(vol, at, dur) { const g = ac.createGain(), t = ac.currentTime + at; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(bus); return g; }
 function tone(f, to, at, dur, vol = 0.25, type = 'sine') { const o = ac.createOscillator(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + dur); o.connect(env(vol, at, dur)); o.start(t); o.stop(t + dur + 0.05); }
 function hiss(at, dur, freq, vol, loop) {
   const n = ac.createBufferSource(), f = ac.createBiquadFilter(); n.buffer = hissBuf; n.loop = true; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8; n.connect(f);
@@ -261,22 +265,39 @@ function hiss(at, dur, freq, vol, loop) {
   f.connect(g); n.start(ac.currentTime + at); if (!loop) n.stop(ac.currentTime + at + dur + 0.05); return g;
 }
 const notes = (list, gap, dur, vol, type) => list.forEach((f, k) => tone(f, f, k * gap, dur, vol, type));
+// 쿵! 휴대폰의 작은 스피커에서도 들리게 높은 음에서 뚝 떨어뜨린다
+const boom = (at = 0, vol = 0.5) => { tone(230, 48, at, 0.24, vol, 'triangle'); tone(460, 90, at, 0.07, vol * 0.3, 'square'); hiss(at, 0.03, 2200, vol * 0.5); };
+const clap = (at, vol = 0.3) => { hiss(at, 0.14, 1700, vol); tone(240, 150, at, 0.08, vol * 0.4, 'triangle'); };
+const ROOT = [110, 110, 87.3, 98], LEAD = [0, 3, 7, 12, 7, 3, 10, 7];
+function beat(n, at) {  // 16분음표 한 칸: 쿵쿵 킥, 옥타브 베이스, 손뼉, 오락실 멜로디
+  const k = n % 16, bar = n >> 4, root = ROOT[bar % 4];
+  if (k % 4 === 0) boom(at, 0.55);
+  if (k % 8 === 4) clap(at);
+  if (k % 4 === 2) hiss(at, 0.05, 8000, 0.16);
+  if (k % 4) tone(root * (k % 4 === 2 ? 2 : 1), root * (k % 4 === 2 ? 2 : 1), at, 0.12, 0.2, 'square');
+  if (bar % 8 > 3 ? k % 2 === 0 : [0, 3, 6, 10, 12].includes(k)) { const f = root * 4 * 2 ** (LEAD[(k + bar * 3) % 8] / 12); tone(f, f, at, 0.11, 0.07, 'square'); }
+}
+function runMusic() {  // 조금 앞서 예약해 화면이 버벅여도 박자가 흔들리지 않는다. 피버와 막판 15초엔 빨라진다
+  if (!G.run || G.pause || !pref.mus || ac?.state !== 'running') { beatAt = 0; return; }
+  if (beatAt < ac.currentTime) beatAt = ac.currentTime + 0.05;
+  for (; beatAt < ac.currentTime + 0.2; beatAt += 15 / (G.fever > 0 ? 160 : G.time < 15 ? 146 : 126)) { bus = music; beat(step++, beatAt - ac.currentTime); bus = master; }
+}
 const CUES = {  // 이름: [소리, 진동(ms)]
-  coin: [() => notes([988, 1319], 0.08, 0.35, 0.2, 'square'), 20],
-  tick: [() => tone(620, 480, 0, 0.06, 0.18, 'triangle'), 10],
-  spin: [() => { hiss(0, 0.3, 900, 0.3); tone(180, 260, 0, 0.25, 0.12, 'triangle'); }, 15],
-  pour: [() => { hiss(0, 0.45, 1100, 0.35); [0, 0.1, 0.2, 0.3].forEach(t => tone(260 + t * 500, 340 + t * 500, t, 0.1, 0.14)); }, 25],
-  scoop: [() => { tone(300, 110, 0, 0.16, 0.4); hiss(0, 0.08, 700, 0.2); }, 20],
-  lid: [() => { tone(210, 140, 0, 0.16, 0.35, 'triangle'); tone(1480, 1400, 0, 0.12, 0.08, 'square'); hiss(0.05, 0.5, 5200, 0.18); }, 35],
-  flip: [() => { tone(260, 180, 0, 0.1, 0.25, 'triangle'); tone(230, 150, 0.3, 0.16, 0.35, 'triangle'); hiss(0.3, 0.5, 5200, 0.2); }, [20, 60, 30]],
-  gold: [() => notes([1319, 1760, 2637], 0.07, 0.5, 0.2), [20, 40, 40]],
-  ok: [() => notes([660, 784], 0.09, 0.2, 0.2, 'triangle'), 20],
-  raw: [() => notes([392, 330], 0.13, 0.25, 0.25, 'triangle'), 60],
-  burnt: [() => { tone(190, 90, 0, 0.45, 0.25, 'sawtooth'); hiss(0, 0.5, 2500, 0.2); }, 150],
-  happy: [() => notes([784, 988, 1175, 1568], 0.08, 0.22, 0.18, 'triangle'), [30, 40, 30, 40, 50]],
-  angry: [() => { tone(440, 300, 0, 0.18, 0.22, 'square'); tone(330, 180, 0.2, 0.35, 0.22, 'square'); }, [80, 60, 120]],
-  fever: [() => notes([523, 659, 784, 1047, 1319, 1568], 0.07, 0.3, 0.16, 'square'), [40, 30, 40, 30, 40, 30, 120]],
-  end: [() => notes([784, 659, 523, 1047], 0.17, 0.4, 0.25, 'triangle'), [60, 80, 160]]
+  coin: [() => { boom(0, 0.5); notes([440, 660, 880, 1320], 0.06, 0.16, 0.16, 'square'); boom(0.24, 0.6); }, [20, 120, 50]],
+  tick: [() => tone(520, 880, 0, 0.06, 0.14, 'square'), 10],
+  spin: [() => { tone(160, 640, 0, 0.22, 0.14, 'square'); boom(0.2, 0.4); }, [10, 120, 30]],
+  pour: [() => { [0, 1, 2, 3, 4, 5].forEach(k => tone(180 + k * 50, 320 + k * 70, k * 0.07, 0.07, 0.13, 'square')); hiss(0, 0.45, 1100, 0.2); }, 25],
+  scoop: [() => { boom(0, 0.55); tone(330, 660, 0.05, 0.1, 0.13, 'square'); }, 30],
+  lid: [() => { boom(0, 0.75); clap(0.02, 0.3); hiss(0.06, 0.45, 5200, 0.18); }, 50],
+  flip: [() => { tone(220, 880, 0, 0.2, 0.14, 'square'); boom(0.28, 0.75); hiss(0.3, 0.45, 5200, 0.2); }, [15, 180, 50]],
+  gold: [() => { boom(0, 0.7); notes([659, 880, 1109, 1760], 0.055, 0.2, 0.17, 'square'); boom(0.17, 0.5); }, [30, 60, 30, 40, 60]],
+  ok: [() => { boom(0, 0.45); notes([440, 554], 0.08, 0.12, 0.15, 'square'); }, 25],
+  raw: [() => notes([262, 220], 0.12, 0.16, 0.18, 'square'), 60],
+  burnt: [() => { boom(0, 0.8); tone(220, 55, 0, 0.5, 0.2, 'sawtooth'); hiss(0, 0.45, 1400, 0.3); }, 180],
+  happy: [() => notes([523, 659, 784, 1047, 784, 1047], 0.06, 0.11, 0.14, 'square'), [30, 40, 30, 40, 50]],
+  angry: [() => { [0, 0.16].forEach(t => { boom(t, 0.6); tone(196, 139, t, 0.14, 0.17, 'sawtooth'); }); }, [80, 60, 120]],
+  fever: [() => { [0, 0.12, 0.24, 0.3, 0.36, 0.48].forEach(t => boom(t, 0.6)); notes([440, 554, 659, 880, 1109, 1319, 1760], 0.07, 0.15, 0.13, 'square'); }, [40, 30, 40, 30, 40, 30, 150]],
+  end: [() => { notes([880, 659, 554, 440], 0.13, 0.16, 0.16, 'square'); boom(0.52, 0.8); tone(220, 220, 0.52, 0.5, 0.15, 'square'); }, [60, 300, 180]]
 };
 function cue(name) {
   if (pref.vib) navigator.vibrate?.(CUES[name][1]);
@@ -286,12 +307,12 @@ function runSizzle() {  // 굽는 틀이 많을수록 지글지글 커진다
   const n = G.run && !G.pause ? G.slots.filter(s => s.st === 'baking').length : 0, vol = n ? 0.03 + n * 0.012 : 0;
   if (ac && vol !== sizzleVol) { sizzleVol = vol; sizzle.gain.setTargetAtTime(vol, ac.currentTime, 0.12); }
 }
-function drawPref() { $('o-snd').textContent = '소리 ' + (pref.snd ? '켬' : '끔'); $('o-vib').textContent = '진동 ' + (pref.vib ? '켬' : '끔'); }
+function drawPref() { $('o-snd').textContent = '소리 ' + (pref.snd ? '켬' : '끔'); $('o-mus').textContent = '음악 ' + (pref.mus ? '켬' : '끔'); $('o-vib').textContent = '진동 ' + (pref.vib ? '켬' : '끔'); }
 function togglePref(k) {
-  pref[k] = !pref[k]; drawPref(); if (ac) master.gain.value = pref.snd ? 0.6 : 0; if (!pref.vib) navigator.vibrate?.(0); cue('tick');
+  pref[k] = !pref[k]; drawPref(); if (ac) { master.gain.value = pref.snd ? 0.6 : 0; music.gain.value = pref.mus ? 0.55 : 0; } if (!pref.vib) navigator.vibrate?.(0); cue('tick');
   try { localStorage.setItem('bungeo-pref', JSON.stringify(pref)); } catch (e) {}
 }
-$('o-snd').onclick = () => togglePref('snd'); $('o-vib').onclick = () => togglePref('vib'); drawPref();
+$('o-snd').onclick = () => togglePref('snd'); $('o-mus').onclick = () => togglePref('mus'); $('o-vib').onclick = () => togglePref('vib'); drawPref();
 addEventListener('click', audioOn, true);
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 
@@ -960,7 +981,7 @@ function loop(now) {
     qTick += dt; if (qTick > 0.25) { qTick = 0; patOnly(); drawHud(); }
     if (G.time <= 0 || G.hearts <= 0) end();
   }
-  runSizzle();
+  runSizzle(); runMusic();
   if (slotsVisual) render3d(dt, now);
   drawChips(false);
   requestAnimationFrame(loop);
@@ -972,7 +993,7 @@ function end() {
   $('r-score').textContent = G.score; $('r-gold').textContent = G.gold; $('r-money').textContent = G.money + '원'; $('r-best').textContent = best;
   $('m-end').hidden = false; drawHud();
 }
-function start() { reset(); drawChips(true); G.run = true; $('m-start').hidden = true; $('m-end').hidden = true; }
+function start() { step = 0; reset(); drawChips(true); G.run = true; $('m-start').hidden = true; $('m-end').hidden = true; }
 $('spin-l').onclick = () => { wheelT -= Math.PI / 3; cue('spin'); }; $('spin-r').onclick = () => { wheelT += Math.PI / 3; cue('spin'); };
 $('b-start').onclick = $('b-again').onclick = () => { start(); setTimeout(cue, 60, 'coin'); };  // 소리 장치가 켜질 틈을 준다
 $('pause').onclick = () => { if (!G.run) return; G.pause = true; $('m-pause').hidden = false; };
