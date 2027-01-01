@@ -49,6 +49,9 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 .queue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cus{display:flex;flex-direction:column;align-items:center;gap:5px;transition:opacity .3s,transform .3s}
 .bub{width:100%;padding:7px 4px;background:#fff;border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:15px;white-space:nowrap}
+button.bub{position:relative;pointer-events:auto;color:inherit;line-height:1.4}
+.bub.first{border-color:#D8483C;box-shadow:0 0 0 3px #FFC9BF}
+.bub b{position:absolute;left:50%;top:-16px;transform:translateX(-50%);padding:0 7px;background:#D8483C;border:2px solid #fff;border-radius:99px;color:#fff;font-size:12px;font-weight:400;line-height:1.3}
 .bub.vip{background:#FFF0B8;border-color:#D98E04}
 .bub.happy{background:#E6F6EC;border-color:#3E8A5C}
 .bub.angry{background:#FDE5E1;border-color:#B23A2E}
@@ -72,7 +75,6 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 .chip{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:auto}
 .chip .row{display:flex;gap:4px}
 .chip .act{min-width:44px;min-height:44px;padding:4px 8px;border-radius:99px;border:2px solid var(--ink);background:var(--cream);font-size:13px;white-space:nowrap}
-.chip .act.out{background:#FFE7A8}
 .chip .act.busy{display:inline-block;padding:10px;background:#EFE6D8;color:#7A5234}
 .spin{position:absolute;bottom:10px;z-index:2;width:48px;height:48px;border-radius:50%;background:var(--cream);border:3px solid var(--ink);font-size:22px;line-height:1}
 .spin[hidden]{display:none}
@@ -189,7 +191,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
     <div class="stages" id="stages" role="group" aria-label="스테이지 고르기"></div>
     <button class="big" id="b-start">100원 넣고 시작!</button>
     <div class="trio"><button class="pause" data-open="m-shop">가게</button><button class="pause" data-open="m-book">단골 수첩</button><button class="pause" data-open="m-day" id="b-day">목표</button></div>
-    <details><summary>굽는 법</summary>틀을 눌러 반죽 쏘기 → 손님이 찾는 앙금 넣기 → 뚜껑 닫기 → 막대가 흰 눈금을 넘으면 뒤집기 → 두 막대가 모두 넘으면 꺼내기. 막대가 끝까지 차면 타요. 주문이 없는 빵은 식힘망에 보관했다가 손님이 오면 저절로 팔려요. 따로 구운 황금 붕어빵 3개로 찬스가 차요. 기본 찬스 '한꺼번에!'는 8초 동안 한 칸만 누르면 같은 일을 할 칸이 모두 함께 움직이고, 함께 시작한 빵은 꺼낼 때까지 함께예요.</details>
+    <details><summary>굽는 법</summary>틀을 눌러 반죽 쏘기 → 손님이 찾는 앙금 넣기 → 뚜껑 닫기 → 막대가 흰 눈금을 넘으면 뒤집기 → 두 막대가 모두 넘으면 꺼내기. 막대가 끝까지 차면 타요. 손님을 누르면 그 손님에게 먼저 주고, 안 고르면 가장 급한 손님에게 가요. 덜 익으면 반값, 황금빛이면 20% 더 받아요. 주문이 없는 빵은 식힘망에 보관했다가 손님이 오면 저절로 팔려요. 따로 구운 황금 붕어빵 3개로 찬스가 차요. 기본 찬스 '한꺼번에!'는 8초 동안 한 칸만 누르면 같은 일을 할 칸이 모두 함께 움직이고, 함께 시작한 빵은 꺼낼 때까지 함께예요.</details>
     <span style="font-size:13px;color:#8A6A4E">실제 결제는 없어요</span>
   </div>
 </div>
@@ -248,13 +250,13 @@ const FILL = { pat: { name: '팥', label: '팥붕', price: 500, color: 0x6B2E22 
 // menu: 주문 비율, hurry: 손님이 기다림에 지치는 빠르기, sun·hemi: [빛 색, 세기], glow: 전구와 창문 밝기, ground: 눈 쌓인 땅 색, snow: 눈송이 크기
 const STAGES = [
   { name: '하굣길 노점', goal: 3500, hurry: 0.5, menu: { pat: 0.6, shu: 0.4 },
-    sky: ['#7FC3EC', '#E6F4FB'], fog: 0xDCEFF8, sun: [0xFFF1DA, 0.8], hemi: [0xF4FAFF, 0.75], glow: 1, ground: 0xF4F8FB, snow: 0.22, leaf: 0x5FA86A, cap: 0xFFFFFF, fall: 0xFFFFFF },
-  { name: '노을 진 시장 골목', vip: 0.12, goal: 5000, hurry: 0.55, menu: { pat: 0.4, shu: 0.3, pizza: 0.3 },
+    sky: ['#7FC3EC', '#E6F4FB'], fog: 0xDCEFF8, sun: [0xFFF1DA, 0.62], hemi: [0xF4FAFF, 0.6], glow: 1, ground: 0xBFD6EA, snow: 0.22, leaf: 0x5FA86A, cap: 0xFFFFFF, fall: 0xFFFFFF },
+  { name: '노을 진 시장 골목', vip: 0.12, goal: 5500, hurry: 0.55, menu: { pat: 0.4, shu: 0.3, pizza: 0.3 },
     sky: ['#6C6FB5', '#FFC08A'], fog: 0xF7C9A0, sun: [0xFFB98A, 0.8], hemi: [0xFFE0D6, 0.62], glow: 1, ground: 0xF4F8FB, snow: 0.22, leaf: 0x5FA86A, cap: 0xFFFFFF, fall: 0xFFFFFF },
-  { name: '눈 오는 밤 축제', vip: 0.15, goal: 6500, hurry: 0.6, menu: { pat: 0.3, shu: 0.2, pizza: 0.25, goguma: 0.25 },
+  { name: '눈 오는 밤 축제', vip: 0.15, goal: 7500, hurry: 0.6, menu: { pat: 0.3, shu: 0.2, pizza: 0.25, goguma: 0.25 },
     sky: ['#0E1438', '#2C3670'], fog: 0x2A3468, sun: [0xFFD9B0, 0.55], hemi: [0x9FB0F0, 0.55], glow: 1.7, ground: 0x6674B4, snow: 0.34, leaf: 0x5FA86A, cap: 0xFFFFFF, fall: 0xFFFFFF },
-  { name: '벚꽃 축제', vip: 0.18, goal: 7500, hurry: 0.65, menu: { pat: 0.2, shu: 0.2, pizza: 0.2, goguma: 0.2, berry: 0.2 },
-    sky: ['#9AD4F2', '#FDE3EC'], fog: 0xFBE3EA, sun: [0xFFF4E4, 0.8], hemi: [0xFFF2F6, 0.72], glow: 1, ground: 0xBFE0A0, snow: 0.3, leaf: 0xF5A9C2, cap: 0xFAC7D6, fall: 0xF58FB0 },
+  { name: '벚꽃 축제', vip: 0.18, goal: 9000, hurry: 0.65, menu: { pat: 0.2, shu: 0.2, pizza: 0.2, goguma: 0.2, berry: 0.2 },
+    sky: ['#9AD4F2', '#FDE3EC'], fog: 0xFBE3EA, sun: [0xFFF4E4, 0.66], hemi: [0xFFF2F6, 0.6], glow: 1, ground: 0xBFE0A0, snow: 0.3, leaf: 0xF5A9C2, cap: 0xFAC7D6, fall: 0xF58FB0 },
   // 끝없는 영업: 손님 셋을 놓칠 때까지. 손님이 점점 빨리 지치고, 풍경은 1분마다 위 네 곳을 돈다
   { name: '끝없는 영업', endless: true, vip: 0.22, hurry: 0.42, menu: { pat: 0.2, shu: 0.2, pizza: 0.2, goguma: 0.2, berry: 0.2 } }
 ];
@@ -286,8 +288,8 @@ const UPS = {
   calm: { name: '따뜻한 난로', desc: '손님이 10% 덜 지쳐요', cost: [5000, 10000, 15000] },
   hand: { name: '빠른 손', desc: '도구가 15% 빨라져요', cost: [5000, 10000, 15000] }
 };
-// carry: 그 스테이지에 이어 들고 온 점수, far: 끝없는 영업 기록, reg: 동물별로 판 개수, taught: 첫 황금 붕어빵을 구워 안내가 필요 없음, chanced: 찬스를 한 번 써 봄
-const save = { carry: [0], stars: [], coins: 0, up: {}, taught: false, chanced: false,
+// carry: 그 스테이지에 이어 들고 온 점수, far: 끝없는 영업 기록, reg: 동물별로 판 개수, taught: 첫 황금 붕어빵을 구워 안내가 필요 없음, chanced: 찬스를 한 번 써 봄, picked: 손님을 한 번 골라 봄
+const save = { carry: [0], stars: [], coins: 0, up: {}, taught: false, chanced: false, picked: false,
   far: { money: 0, sec: 0 }, reg: {}, day: null, skill: 'all', skills: ['all'], deco: { awn: 0, fit: 0, bulb: 0 }, own: [] };
 try { Object.assign(save, JSON.parse(localStorage.getItem('bungeo-save'))); } catch (e) {}
 const keep = () => { try { localStorage.setItem('bungeo-save', JSON.stringify(save)); } catch (e) {} };
@@ -381,14 +383,24 @@ function drawHud() {
   $('fever-t').textContent = G.fever > 0 ? `피버! ${Math.ceil(G.fever)}초` : '피버까지';
 }
 function drawQueue() {
+  const at = [...$('queue').children].findIndex(el => el.contains(document.activeElement));  // 다시 그려도 키보드 위치를 지킨다
   $('queue').innerHTML = G.queue.map(c => {
     const w = Math.max(0, c.pat / c.max * 100);
     const text = c.mood === 'happy' ? '고마워요!' : c.mood === 'angry' ? '너무 늦어요…' : `${FILL[c.type].label} × ${c.n}`;
     const col = w > 50 ? '#6BBF8A' : w > 25 ? '#E58A3C' : '#D8483C';
-    return `<div class="cus"><div class="bub ${c.mood || (c.vip && 'vip')}"><small>${c.name}</small>${text}</div><div class="pat" role="img" aria-label="기다림 ${Math.round(w)}%"><i style="width:${w}%;background:${col}"></i></div></div>`;
+    return `<div class="cus"><button class="bub ${c.mood || (c.vip && 'vip')} ${c.first && !c.mood ? 'first' : ''}" ${c.mood ? 'disabled' : ''} aria-pressed="${!!c.first}">${c.first && !c.mood ? '<b>먼저!</b>' : ''}<small>${c.name}</small>${text}</button><div class="pat" role="img" aria-label="기다림 ${Math.round(w)}%"><i style="width:${w}%;background:${col}"></i></div></div>`;
   }).join('');
   if (!slotsVisual) placeQueueFallback();
+  if (at >= 0) $('queue').children[at]?.firstChild.focus();
 }
+function pick(c) {  // 누른 손님에게 먼저 준다. 다시 누르면 풀린다
+  if (!G.run || G.pause || !c || c.mood) return;
+  const on = !c.first; G.queue.forEach(x => { x.first = false; }); c.first = on;
+  if (!save.picked) { save.picked = true; keep(); }
+  cue('tick'); drawQueue();
+}
+// 줄은 자주 다시 그려지므로, 누르는 즉시(pointerdown) 줄 전체에서 받는다. detail 0 은 키보드로 누른 것
+for (const type of ['pointerdown', 'click']) $('queue').addEventListener(type, e => { const el = e.target.closest('.cus'); if (el && (type === 'pointerdown' || !e.detail)) pick(G.queue[[...$('queue').children].indexOf(el)]); });
 function patOnly() {
   const els = $('queue').querySelectorAll('.pat i');
   G.queue.forEach((c, i) => { const w = Math.max(0, c.pat / c.max * 100); if (els[i]) { els[i].style.width = w + '%'; els[i].style.background = w > 50 ? '#6BBF8A' : w > 25 ? '#E58A3C' : '#D8483C'; } });
@@ -598,18 +610,18 @@ function sell(i) {
   if (q === 'gold' && !s.team && G.charge < CHARGE && ++G.charge === CHARGE) setTimeout(cue, 250, 'coin');
   if (q === 'burnt') G.burnt++;
   if (q === 'gold') { did('gold'); G.streak++; G.gold++; if (G.streak >= 5) { did('fever'); cue('fever'); G.fever = 8; G.streak = 0; } } else G.streak = 0;
-  const cus = q === 'burnt' ? -1 : serve(s.fill, q), item = q !== 'burnt' && cus < 0 && G.rack.length < 3 + lv('rack') ? { fill: s.fill, q } : null;
+  const was = G.money, cus = q === 'burnt' ? -1 : serve(s.fill, q), item = q !== 'burnt' && cus < 0 && G.rack.length < 3 + lv('rack') ? { fill: s.fill, q } : null;
   if (item) G.rack.push(item);
-  pop(slotsVisual?.[i], q === 'burnt' ? '탔어요… 버려요' : cus >= 0 ? SOLD[q] : item ? '식힘망에 보관!' : '식힘망이 꽉 찼어요');
+  pop(slotsVisual?.[i], q === 'burnt' ? '탔어요… 버려요' : cus >= 0 ? `${SOLD[q]} +${G.money - was}` : item ? '식힘망에 보관!' : '식힘망이 꽉 찼어요');
   setTimeout(() => { Object.assign(s, { st: 'empty', fill: null, down: 0, up: 0, team: false }); drawChips(); }, reduce ? 300 : 900);
   drawHud(); return { cus, item };
 }
-const SOLD = { gold: '황금빛!', ok: '조금 아쉬워요', raw: '덜 익었어요' };
-function serve(fill, q, ready = () => true) {  // 그 맛을 기다리는 첫 손님에게 판다. 손님 번호, 없으면 -1
-  const k = G.queue.findIndex(c => !c.mood && c.type === fill && c.n > 0 && (c.vip !== 'picky' || q === 'gold') && ready(c)), c = G.queue[k]; if (!c) return -1;
+const SOLD = { gold: '황금빛!', ok: '조금 아쉬워요', raw: '덜 익어 반값' };
+function serve(fill, q, ready = () => true) {  // 고른 손님, 없으면 가장 급한 손님에게 판다. 손님 번호, 없으면 -1
+  const c = G.queue.filter(c => !c.mood && c.type === fill && c.n > 0 && (c.vip !== 'picky' || q === 'gold') && ready(c)).sort((a, b) => !!b.first - !!a.first || a.pat - b.pat)[0], k = G.queue.indexOf(c); if (!c) return -1;
   const mult = G.fever > 0 ? 2 : 1;
   c.n--;
-  const pay = Math.round(FILL[fill].price * (VIP[c.vip]?.pay || 1) * (1 + 0.05 * love(c.kind)) / 10) * 10, had = love(c.kind);
+  const pay = Math.round(FILL[fill].price * { gold: 1.2, ok: 1, raw: 0.5 }[q] * (VIP[c.vip]?.pay || 1) * (1 + 0.05 * love(c.kind)) / 10) * 10, had = love(c.kind);
   G.money += pay; save.reg[c.kind] = (save.reg[c.kind] || 0) + 1; did('sell'); did('earn', pay);
   if (love(c.kind) > had) { keep(); notice(`${ANIMALS[c.kind].name} 하트 ${love(c.kind)}개!`); }
   if (c.n === 0 && c.vip) did('vip');
@@ -672,6 +684,7 @@ function drawHint() {  // 첫 황금 붕어빵을 구울 때까지만, 가장 �
     if (s.st === 'baking') t = hi > 1 ? '탔어요! 꺼내서 비워요' : lo >= 0.6 ? "황금빛! 지금 '꺼내기'" : s.down >= 0.6 ? "지금 '뒤집기'!" : '막대가 흰 눈금을 넘을 때까지 기다려요';
   }
   if (G.run && save.taught && !save.chanced) t = G.on > 0 ? SKILLS[save.skill].hint : G.charge >= CHARGE ? `찬스! '${SKILLS[save.skill].name}' 버튼을 눌러요` : '';
+  if (!t && G.run && save.taught && !save.picked && G.age < 30 && new Set(G.queue.map(c => c.type)).size < 3) t = '급한 손님을 누르면 먼저 줘요';
   if ($('hint').textContent !== t) $('hint').textContent = t;
 }
 
@@ -1067,6 +1080,7 @@ function init3d() {
     const bottom = add(fish, halfGeo, iron, 0, 0, 0, 0.95, 0.95, 1); bottom.rotation.x = -Math.PI / 2;
     const bread = add(fish, loaf.geo, M(0xFFF3DC, { map: loaf.tex, alphaTest: 0.5 }), 0, 0.2, 0, 0.86, 0.86, 0.001);
     bread.rotation.x = -Math.PI / 2; bread.castShadow = false;  // 투명 가장자리 때문에 그림자는 끈다
+    const hollow = add(fish, new THREE.ShapeGeometry(shape), M(0x14100F), 0, 0.19, 0, 0.84, 0.84, 1); hollow.rotation.x = -Math.PI / 2; hollow.castShadow = false;  // 빈 틀의 움푹한 자리
     const blob = add(fish, new THREE.SphereGeometry(0.28, 16, 12), M(0x6B2E22, { roughness: 0.6 }), -0.1, 0.38, 0, 1.3, 0.4, 0.9); blob.visible = false;
     const hinge = new THREE.Group(); hinge.position.set(0, 0.42, -0.62); fish.add(hinge);
     const lid = add(hinge, halfGeo, iron, 0, 0, 0.62, 0.95, 0.95, 1); lid.rotation.x = -Math.PI / 2;
@@ -1133,6 +1147,7 @@ function init3d() {
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, camera);
     const h = ray.intersectObjects(hits, false)[0]; if (h) act(h.object.userData.slot);
+    else { const x = e.clientX - r.left, y = e.clientY - r.top; pick(G.queue[custVisual.findIndex(v => Math.abs(x - v.sx) < 45 && y > v.sy && y < v.sy + r.height * 0.22)]); }  // 손님 몸을 눌러도 고른다
   });
   // 화면 비율이 달라도 틀·손님·천막이 모두 보이도록 카메라 거리를 맞춘다
   const target = new THREE.Vector3(0, 0.8, -1.3), dir = new THREE.Vector3(0, Math.sin(0.68), Math.cos(0.68));
@@ -1202,7 +1217,7 @@ function render3d(dt, now) {
     v.flip.rotation.z = v.c.flip; v.hinge.rotation.x = v.c.lid;
     const back = v.c.lid > 0 ? -0.62 : 0.62; v.hinge.position.z = -back; v.hinge.children.forEach(m => { m.position.z = back; });
     const rise = s.st === 'baking' || s.st === 'out' ? 0.7 + 0.3 * Math.min(1, (s.down + s.up) / 1.1) : 0.55;
-    v.bread.scale.z = Math.max(0.001, v.c.bread * rise);
+    v.bread.scale.z = Math.max(0.001, v.c.bread * rise); v.bread.visible = v.c.bread > 0.02;  // 얇게 눌린 빵이 남으면 빈 틀이 하얗게 보인다
     v.blob.visible = s.st === 'filled';
     const shown = s.st === 'out' ? s.shown : s.st === 'baking' ? s.up : 0;
     v.bread.material.color.copy(shade(shown));
@@ -1281,7 +1296,7 @@ function render3d(dt, now) {
   const els = $('queue').children;
   // 무대가 낮으면 손님 사이가 좁아진다. 말풍선끼리 겹치거나 위로 잘리지 않게 벌리고 내린다
   const wide = els[0]?.offsetWidth + 4, tall = els[0]?.offsetHeight + 4, mid = custVisual[1]?.sx, gap = Math.max(wide, custVisual[2]?.sx - mid);
-  custVisual.forEach((v, i) => { if (els[i]) { els[i].style.left = mid + (i - 1) * gap + 'px'; els[i].style.top = Math.max(tall, v.sy) + 'px'; } });
+  custVisual.forEach((v, i) => { if (els[i]) { els[i].style.left = mid + (i - 1) * gap + 'px'; els[i].style.top = Math.max(tall + 14, v.sy) + 'px'; } });
   if (!reduce) {
     const a = snow.geometry.attributes.position;
     for (let i = 0; i < a.count; i++) {
