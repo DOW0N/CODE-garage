@@ -247,7 +247,7 @@ function audioOn() {  // 브라우저는 손가락이 닿은 뒤에만 소리를
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       master = ac.createGain(); master.gain.value = pref.snd ? 0.6 : 0; master.connect(punch()).connect(ac.destination);
-      bus = master; music = ac.createGain(); music.gain.value = pref.mus ? 0.55 : 0; music.connect(master);
+      bus = master; music = ac.createGain(); music.gain.value = pref.mus ? 0.9 : 0; music.connect(master);
       hissBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hissBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       sizzle = hiss(0, 0, 5200, 0.0001, true);
     }
@@ -264,40 +264,44 @@ function hiss(at, dur, freq, vol, loop) {
   const g = loop ? ac.createGain() : env(vol, at, dur); if (loop) { g.gain.value = 0; g.connect(master); }
   f.connect(g); n.start(ac.currentTime + at); if (!loop) n.stop(ac.currentTime + at + dur + 0.05); return g;
 }
-const notes = (list, gap, dur, vol, type) => list.forEach((f, k) => tone(f, f, k * gap, dur, vol, type));
 // 쿵! 휴대폰의 작은 스피커에서도 들리게 높은 음에서 뚝 떨어뜨린다
 const boom = (at = 0, vol = 0.5) => { tone(230, 48, at, 0.24, vol, 'triangle'); tone(460, 90, at, 0.07, vol * 0.3, 'square'); hiss(at, 0.03, 2200, vol * 0.5); };
 const clap = (at, vol = 0.3) => { hiss(at, 0.14, 1700, vol); tone(240, 150, at, 0.08, vol * 0.4, 'triangle'); };
-const ROOT = [110, 110, 87.3, 98], LEAD = [0, 3, 7, 12, 7, 3, 10, 7];
-function beat(n, at) {  // 16분음표 한 칸: 쿵쿵 킥, 옥타브 베이스, 손뼉, 오락실 멜로디
-  const k = n % 16, bar = n >> 4, root = ROOT[bar % 4];
-  if (k % 4 === 0) boom(at, 0.55);
-  if (k % 8 === 4) clap(at);
-  if (k % 4 === 2) hiss(at, 0.05, 8000, 0.16);
-  if (k % 4) tone(root * (k % 4 === 2 ? 2 : 1), root * (k % 4 === 2 ? 2 : 1), at, 0.12, 0.2, 'square');
-  if (bar % 8 > 3 ? k % 2 === 0 : [0, 3, 6, 10, 12].includes(k)) { const f = root * 4 * 2 ** (LEAD[(k + bar * 3) % 8] / 12); tone(f, f, at, 0.11, 0.07, 'square'); }
+const bell = (f, at, dur = 0.3, vol = 0.2) => { tone(f, f, at, dur, vol, 'triangle'); tone(f * 4, f * 4, at, dur * 0.3, vol * 0.25); };  // 실로폰
+const bells = (list, gap, vol) => list.forEach((f, k) => bell(f, k * gap, 0.3, vol));
+const _ = null, CHORD = [[131, 330, 392], [110, 262, 330], [87.3, 349, 440], [98, 294, 392]];  // 도 · 라 · 파 · 솔
+const TUNE = [[7, _, 4, 7, 9, 7, 4, _], [4, _, 0, 4, 9, _, 7, _], [5, _, 9, 12, 9, _, 5, 7], [7, _, 2, 5, 4, 2, -1, _],
+  [12, _, 7, 4, 7, _, 9, 7], [9, _, 12, 9, 7, _, 4, _], [5, 9, _, 5, 4, _, 2, _], [2, 4, 7, _, 11, _, 7, _]];  // 높은 도에서 반음 몇 개 (한 칸 = 8분음표)
+function beat(n, at, len) {  // 쿵-짝-쿵-짝 산책하듯 걷는 반주에 실로폰 멜로디. 8분음표 뒷박을 살짝 늦춰 통통 튄다
+  if (n % 2) return;
+  const k = n / 2 % 8, bar = (n >> 4) % 8, [root, ...chord] = CHORD[bar % 4], note = TUNE[bar][k];
+  if (k % 2) at += len * 0.6;
+  if (k % 4 === 0) { boom(at, 0.34); tone(root * (k ? 1.5 : 1), root * (k ? 1.5 : 1), at, 0.3, 0.3, 'triangle'); }
+  if (k % 4 === 2) { clap(at, 0.12); chord.forEach(f => tone(f, f, at, 0.14, 0.1, 'triangle')); }
+  if (k % 2) hiss(at, 0.04, 7000, 0.06);
+  if (note !== _) bell(523.25 * 2 ** (note / 12), at, 0.32, 0.2);
 }
-function runMusic() {  // 조금 앞서 예약해 화면이 버벅여도 박자가 흔들리지 않는다. 피버와 막판 15초엔 빨라진다
+function runMusic() {  // 조금 앞서 예약해 화면이 버벅여도 박자가 흔들리지 않는다. 피버와 막판 15초엔 조금 빨라진다
   if (!G.run || G.pause || !pref.mus || ac?.state !== 'running') { beatAt = 0; return; }
   if (beatAt < ac.currentTime) beatAt = ac.currentTime + 0.05;
-  for (; beatAt < ac.currentTime + 0.2; beatAt += 15 / (G.fever > 0 ? 160 : G.time < 15 ? 146 : 126)) { bus = music; beat(step++, beatAt - ac.currentTime); bus = master; }
+  for (let len; beatAt < ac.currentTime + 0.2; beatAt += len) { len = 15 / (G.fever > 0 ? 116 : G.time < 15 ? 110 : 100); bus = music; beat(step++, beatAt - ac.currentTime, len); bus = master; }
 }
 const CUES = {  // 이름: [소리, 진동(ms)]
-  coin: [() => { boom(0, 0.5); notes([440, 660, 880, 1320], 0.06, 0.16, 0.16, 'square'); boom(0.24, 0.6); }, [20, 120, 50]],
-  tick: [() => tone(520, 880, 0, 0.06, 0.14, 'square'), 10],
-  spin: [() => { tone(160, 640, 0, 0.22, 0.14, 'square'); boom(0.2, 0.4); }, [10, 120, 30]],
-  pour: [() => { [0, 1, 2, 3, 4, 5].forEach(k => tone(180 + k * 50, 320 + k * 70, k * 0.07, 0.07, 0.13, 'square')); hiss(0, 0.45, 1100, 0.2); }, 25],
-  scoop: [() => { boom(0, 0.55); tone(330, 660, 0.05, 0.1, 0.13, 'square'); }, 30],
-  lid: [() => { boom(0, 0.75); clap(0.02, 0.3); hiss(0.06, 0.45, 5200, 0.18); }, 50],
-  flip: [() => { tone(220, 880, 0, 0.2, 0.14, 'square'); boom(0.28, 0.75); hiss(0.3, 0.45, 5200, 0.2); }, [15, 180, 50]],
-  gold: [() => { boom(0, 0.7); notes([659, 880, 1109, 1760], 0.055, 0.2, 0.17, 'square'); boom(0.17, 0.5); }, [30, 60, 30, 40, 60]],
-  ok: [() => { boom(0, 0.45); notes([440, 554], 0.08, 0.12, 0.15, 'square'); }, 25],
-  raw: [() => notes([262, 220], 0.12, 0.16, 0.18, 'square'), 60],
-  burnt: [() => { boom(0, 0.8); tone(220, 55, 0, 0.5, 0.2, 'sawtooth'); hiss(0, 0.45, 1400, 0.3); }, 180],
-  happy: [() => notes([523, 659, 784, 1047, 784, 1047], 0.06, 0.11, 0.14, 'square'), [30, 40, 30, 40, 50]],
-  angry: [() => { [0, 0.16].forEach(t => { boom(t, 0.6); tone(196, 139, t, 0.14, 0.17, 'sawtooth'); }); }, [80, 60, 120]],
-  fever: [() => { [0, 0.12, 0.24, 0.3, 0.36, 0.48].forEach(t => boom(t, 0.6)); notes([440, 554, 659, 880, 1109, 1319, 1760], 0.07, 0.15, 0.13, 'square'); }, [40, 30, 40, 30, 40, 30, 150]],
-  end: [() => { notes([880, 659, 554, 440], 0.13, 0.16, 0.16, 'square'); boom(0.52, 0.8); tone(220, 220, 0.52, 0.5, 0.15, 'square'); }, [60, 300, 180]]
+  coin: [() => bells([523, 659, 784, 1047], 0.09, 0.22), [20, 250, 30]],
+  tick: [() => bell(1047, 0, 0.12, 0.16), 10],
+  spin: [() => { hiss(0, 0.25, 900, 0.14); bells([392, 523], 0.1, 0.16); }, 15],
+  pour: [() => { [0, 0.11, 0.2, 0.32].forEach((t, k) => tone(300 + k * 60, 480 + k * 70, t, 0.09, 0.2)); hiss(0, 0.42, 1000, 0.14); }, 25],
+  scoop: [() => { tone(420, 180, 0, 0.14, 0.32); tone(600, 900, 0.1, 0.08, 0.14); }, 20],
+  lid: [() => { boom(0, 0.4); bell(784, 0.02, 0.15, 0.1); hiss(0.06, 0.45, 5200, 0.16); }, 35],
+  flip: [() => { tone(330, 520, 0, 0.16, 0.18); boom(0.3, 0.4); hiss(0.32, 0.45, 5200, 0.18); }, [15, 200, 35]],
+  gold: [() => bells([784, 1047, 1319, 1568], 0.075, 0.26), [20, 55, 20, 55, 40]],
+  ok: [() => bells([523, 659], 0.1, 0.2), 20],
+  raw: [() => bells([392, 330], 0.15, 0.2), 50],
+  burnt: [() => { tone(260, 130, 0, 0.5, 0.3, 'triangle'); hiss(0, 0.45, 1400, 0.16); }, 130],
+  happy: [() => bells([659, 784, 659, 1047], 0.1, 0.2), [25, 75, 25, 75, 40]],
+  angry: [() => { tone(330, 290, 0, 0.18, 0.28, 'triangle'); tone(262, 196, 0.22, 0.34, 0.28, 'triangle'); }, [60, 160, 110]],
+  fever: [() => { bells([523, 659, 784, 1047, 1319, 1047, 1319, 1568], 0.09, 0.22); boom(0, 0.35); boom(0.36, 0.35); }, [30, 330, 60]],
+  end: [() => { bells([784, 659, 587, 523], 0.17, 0.24); boom(0.51, 0.35); tone(262, 262, 0.51, 0.5, 0.2, 'triangle'); }, [40, 470, 120]]
 };
 function cue(name) {
   if (pref.vib) navigator.vibrate?.(CUES[name][1]);
@@ -309,7 +313,7 @@ function runSizzle() {  // 굽는 틀이 많을수록 지글지글 커진다
 }
 function drawPref() { $('o-snd').textContent = '소리 ' + (pref.snd ? '켬' : '끔'); $('o-mus').textContent = '음악 ' + (pref.mus ? '켬' : '끔'); $('o-vib').textContent = '진동 ' + (pref.vib ? '켬' : '끔'); }
 function togglePref(k) {
-  pref[k] = !pref[k]; drawPref(); if (ac) { master.gain.value = pref.snd ? 0.6 : 0; music.gain.value = pref.mus ? 0.55 : 0; } if (!pref.vib) navigator.vibrate?.(0); cue('tick');
+  pref[k] = !pref[k]; drawPref(); if (ac) { master.gain.value = pref.snd ? 0.6 : 0; music.gain.value = pref.mus ? 0.9 : 0; } if (!pref.vib) navigator.vibrate?.(0); cue('tick');
   try { localStorage.setItem('bungeo-pref', JSON.stringify(pref)); } catch (e) {}
 }
 $('o-snd').onclick = () => togglePref('snd'); $('o-mus').onclick = () => togglePref('mus'); $('o-vib').onclick = () => togglePref('vib'); drawPref();
