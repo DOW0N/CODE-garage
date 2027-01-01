@@ -205,6 +205,7 @@ function reset() {
   for (let i = 0; i < 3; i++) G.queue.push(newCustomer(G.queue));
   slotsVisual?.forEach(v => { v.flipping = false; Object.assign(v.t, { lid: OPEN, flip: 0, bread: 0 }); });
   if (tools) { Object.values(tools).forEach(t => { t.q.length = 0; t.cur = null; t.obj.position.copy(t.home); }); fx.stream.visible = fx.scoop.visible = false; fx.loaves.clear(); }
+  leavers.forEach(dropActor); leavers = []; custVisual.forEach(v => { v.mood = ''; });  // 새 판에는 퇴장 장면을 이어 가지 않는다
   dressStage(); drawQueue(); drawHud(); drawRack();
 }
 function dressStage() {  // 스테이지 이름, 피자 버튼과 그릇, 하늘과 햇빛
@@ -729,6 +730,27 @@ function actor(id, h, shirt, pattern) {  // 발밑이 기준점인 그룹. paper
     free() { mixer.stopAllAction(); model.traverse(o => { if (o.isMesh) { o.material.dispose(); o.skeleton.dispose(); } }); } };
   return g;
 }
+const dropActor = v => { scene.remove(v.g); v.g.userData.free?.(); };
+function leave(v, i) {  // 기쁘면 붕어빵을 들고, 화나면 빈손으로 나간다
+  const u = v.g.userData; v.t = 0; v.dir = i === 1 ? (Math.random() < 0.5 ? -1 : 1) : i - 1; leavers.push(v);
+  if (!u.mixer || v.mood === 'angry') return;
+  u.play('idle', 'happy');
+  const b = add(v.g, fx.loaf.geo, M(0xE8A84A, { map: fx.loaf.tex, alphaTest: 0.5 }), 0, u.h * 0.32, u.h * 0.27, 0.5, 0.5, 0.5); b.castShadow = false;
+}
+function walkOff(v, dt) {  // 줄 뒤쪽으로 비켜서서 옆으로 걸어 나간다. 화면 밖이면 false
+  const u = v.g.userData, mad = v.mood === 'angry', p = v.g.position; v.t += dt;
+  const back = Math.min(1, v.t / 0.35), go = Math.max(0, v.t - 0.2), step = v.t * (mad ? 11 : 13), hop = Math.abs(Math.sin(step));
+  p.z = -6.0 - 1.25 * back; p.x += v.dir * dt * (go > 0 ? (mad ? 4.4 : 3.4) : 0); p.y = -1.0 + hop * (mad ? 0.1 : 0.28);
+  if (u.mixer) {
+    u.mixer.update(dt); u.model.rotation.x = 0;
+    v.g.rotation.y = v.dir * (mad ? Math.PI - 1.1 * Math.min(1, go * 2.5) : 1.15) * back;  // 화나면 등을 휙 돌린다
+    const sw = Math.sin(step) * 0.8, bone = n => u.model.getObjectByName(n);
+    bone('legL').rotation.x = sw; bone('legR').rotation.x = -sw;
+    if (!mad) { bone('upper_armL').rotation.set(-1.25, 0, -0.45); bone('upper_armR').rotation.set(-1.25, 0, 0.45); }
+  }
+  if (Math.abs(p.x) < 7) return true;
+  dropActor(v); return false;
+}
 function setOwner() {  // 우리 쪽에서 등을 보이며 원판을 마주본다
   const cheer = owner?.userData.cheer || 0; if (owner) scene.remove(owner);
   if (MODELS.otter) {
@@ -739,7 +761,7 @@ function setOwner() {  // 우리 쪽에서 등을 보이며 원판을 마주본�
   owner.userData.cheer = cheer; owner.position.set(0, -1.0, 4.6); scene.add(owner);
 }
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return typeof THREE === 'undefined' ? { image: c } : new THREE.CanvasTexture(c); }
-let box, custVisual = [], snow, fitCam, wheel, wheelT = 0, tools = null;
+let box, custVisual = [], leavers = [], snow, fitCam, wheel, wheelT = 0, tools = null;
 const flames = [], fx = {}, OPEN = -1.35;
 function init3d() {
   const host = $('stage');
@@ -965,20 +987,22 @@ function render3d(dt, now) {
   G.queue.forEach((c, i) => {
     let v = custVisual[i];
     if (!v || v.ref !== c) {
-      if (v) { scene.remove(v.g); v.g.userData.free?.(); }
+      const bye = v && !reduce && (v.mood === 'happy' || v.mood === 'angry');
+      if (bye) leave(v, i); else if (v) dropActor(v);
       v = custVisual[i] = { ref: c, g: MODELS[c.kind] ? actor(c.kind, CUST_H, c.shirt, c.pattern) : paperDoll(customerTex(c.kind, c.shirt, 'normal'), CUST_H), sx: 0, sy: 0, mood: '' };
+      if (bye && v.g.userData.mixer) v.g.userData.rise = -0.5;  // 앞 손님이 비켜설 때까지 잠깐 기다린다
       scene.add(v.g);
     }
     const u = v.g.userData, t = now / 1000 + i, bx = (i - 1) * 3.1;
     const mood = c.mood || (c.pat / ANIMALS[c.kind].max < 0.25 ? 'impatient' : 'normal'), changed = mood !== v.mood; v.mood = mood;
-    let y, z = -6.0, top = z;
+    let y, headY, z = -6.0, top = z;
     if (u.mixer) {
       u.rise = reduce ? 1 : Math.min(1, u.rise + dt * 1.7);
-      const up = Math.min(1, u.rise / 0.6), over = Math.max(0, u.rise - 0.6) / 0.4;  // 계단 뒤에서 솟은 뒤 앞으로 폴짝
+      const up = Math.max(0, Math.min(1, u.rise / 0.6)), over = Math.max(0, u.rise - 0.6) / 0.4;  // 계단 뒤에서 솟은 뒤 앞으로 폴짝
       y = -1.0 - 3.8 * (1 - up) * (1 - up) + Math.sin(over * Math.PI) * 0.35; z = -6.0 - 2.4 * (1 - over);
       if (changed) u.play(mood === 'normal' ? 'idle' : mood, mood);
       if (!reduce) u.mixer.update(dt);
-      v.g.position.set(bx, y, z); u.model.rotation.x = -LEAN; u.head.rotation.x -= reduce ? 0 : LEAN; top = z - u.h * Math.sin(LEAN);
+      v.g.position.set(bx, y, z); u.model.rotation.x = -LEAN; u.head.rotation.x -= reduce ? 0 : LEAN; headY = -1.0; top = -6.0 - u.h * Math.sin(LEAN);  // 말풍선은 올라오는 동안에도 제자리에 둔다
     } else {
       u.rise += (1 - u.rise) * (reduce ? 1 : Math.min(1, dt * 5));
       const look = mood === 'impatient' ? 'angry' : mood;
@@ -991,8 +1015,9 @@ function render3d(dt, now) {
       }
       v.g.position.set(bx + x, y, z); v.g.scale.set(u.w * (1 + sq), u.h * (1 - sq), 1);
     }
-    screenOf(bx, y + u.h + 0.05 + (i === 1 ? 0.45 : 0), top, v);
+    screenOf(bx, (headY ?? y) + u.h + 0.05 + (i === 1 ? 0.45 : 0), top, v);
   });
+  leavers = leavers.filter(v => walkOff(v, dt));
   if (owner) {  // 사장님: 도구가 일하면 그쪽으로 몸을 돌려 요리, 황금빛이면 만세
     const u = owner.userData, t = now / 1000, act = Object.values(tools).filter(x => x.cur);
     u.cheer = Math.max(0, (u.cheer || 0) - dt);
