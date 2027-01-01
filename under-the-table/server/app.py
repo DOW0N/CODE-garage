@@ -56,6 +56,10 @@ class Dispute(BaseModel):
     reason: str = Field(default="", max_length=500)
 
 
+class Nickname(BaseModel):
+    name: str = Field(max_length=100)
+
+
 class Code(BaseModel):
     code: str = Field(max_length=50)
 
@@ -159,7 +163,21 @@ def create_app(db_path=None, embed=real_embed, llm=None, now=time.time) -> FastA
             return {**{k: case[k] for k in ("id", "title", "difficulty")}, "status": status,
                     "my_record": min((g["seconds"] for g in games if g["result"] == "solved"), default=None),
                     "best_record": best.get(case["id"]) if ranked else None}
-        return {"cases": [item(case) for case in cases.values()]}
+        return {"cases": [item(case) for case in cases.values()], "nickname": store.nickname(player_id)}
+
+    @app.get("/api/cases/{case_id}/ranking")
+    def ranking(case_id: str, player_id: Player):
+        if case_id not in cases or cases[case_id]["difficulty"] == "tutorial":
+            raise HTTPException(404, "순위표가 없는 사건입니다")
+        return {"ranking": store.ranking(case_id, player_id), "nickname": store.nickname(player_id)}
+
+    @app.post("/api/nickname")
+    def nickname(body: Nickname, player_id: Player):
+        name = " ".join(body.name.split())
+        if not 0 < len(name) <= config.MAX_NICKNAME_CHARS or not name.isprintable():
+            raise HTTPException(400, f"별명은 1~{config.MAX_NICKNAME_CHARS}자로 써 주세요")
+        store.set_nickname(player_id, name)
+        return {"nickname": name}
 
     @app.post("/api/cases/{case_id}/games")
     def start(case_id: str, player_id: Player):

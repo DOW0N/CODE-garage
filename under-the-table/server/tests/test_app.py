@@ -414,3 +414,51 @@ def test_the_export_has_questions_and_proposals_but_no_player_ids(world):
     assert [(q["player"], q["question"], q["answer"], q["dispute"]) for q in data["questions"]] == [(1, "관객이 모두 잠들었나요?", "네", "이상해요")]
     assert (data["games"][0]["player"], data["games"][0]["proposals"][0]["verdict"]) == (1, "오답")
     assert p.http.cookies["player"] not in response.text and p.game not in response.text
+
+
+def ranking(player, case_id="case_001"):
+    return player.http.get(f"/api/cases/{case_id}/ranking").json()["ranking"]
+
+
+def solve(world, seconds, name=None):
+    p = world.player().start()
+    if name:
+        assert p.http.post("/api/nickname", json={"name": name}).status_code == 200
+    world.t += seconds
+    p.option(WON)
+    return p
+
+
+def test_ranking_has_only_first_solves_in_order(world):
+    slow, fast = solve(world, 300, " 느린   요원 "), solve(world, 100)
+    again = slow.start()
+    world.t += 5
+    again.option(WON)  # a replay does not count
+    quitter = world.player().start()
+    quitter.post("give-up")
+    quitter.start().option(WON)
+    assert [(r["rank"], r["name"], r["seconds"], r["me"]) for r in ranking(slow)] == [(1, None, 100, False), (2, "느린 요원", 300, True)]
+    assert not any(r["me"] for r in ranking(quitter))
+    assert set(ranking(fast)[0]) == {"rank", "name", "seconds", "questions", "hints", "me"}  # no player ids
+
+
+def test_my_record_is_shown_even_below_the_top(world, monkeypatch):
+    monkeypatch.setattr(config, "RANKING_SIZE", 1)
+    solve(world, 10), solve(world, 20)
+    last = solve(world, 30)
+    assert [(r["rank"], r["me"]) for r in ranking(last)] == [(1, False), (3, True)]
+
+
+def test_nickname_can_change_and_bad_ones_are_refused(world):
+    p = world.player()
+    assert p.http.get("/api/cases").json()["nickname"] is None
+    for bad in ("", "   ", "가" * 11, "가\u200b나", "가\u202e나"):
+        assert p.http.post("/api/nickname", json={"name": bad}).status_code == 400, bad
+    for name in ("달빛", "별빛"):
+        p.http.post("/api/nickname", json={"name": name})
+    assert p.http.get("/api/cases").json()["nickname"] == "별빛"
+
+
+def test_the_tutorial_has_no_ranking(world):
+    assert world.player().http.get("/api/cases/case_000/ranking").status_code == 404
+    assert world.player().http.get("/api/cases/nope/ranking").status_code == 404

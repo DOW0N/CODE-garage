@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from 'react'
 import type { Game } from './api.ts'
+import Ranking from './Ranking.tsx'
 import { clock, shareText, splitKeywords } from './text.ts'
 import { Scene } from './ui.tsx'
 
@@ -44,6 +45,12 @@ export default function Result({ game, speech, children }: { game: Game; speech:
         </div>
         <p role="status">{shared}</p>
       </article>
+      {game.case.difficulty !== 'tutorial' && (
+        <section>
+          <h2>순위표</h2>
+          <Ranking caseId={game.case.id} />
+        </section>
+      )}
       {children}
     </main>
   )

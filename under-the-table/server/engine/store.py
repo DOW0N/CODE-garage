@@ -28,6 +28,7 @@ create table if not exists disputes (log_id integer primary key, at real not nul
 create table if not exists reviewed_questions (
   case_id text not null, question text not null, entry text not null, primary key (case_id, question));
 create table if not exists player_codes (player_id text primary key, code text not null unique);
+create table if not exists nicknames (player_id text primary key, name text not null);
 create table if not exists llm_calls (day text primary key, count integer not null);
 """
 
@@ -129,6 +130,23 @@ class Store:
     def best_records(self) -> dict[str, int]:
         return {r["case_id"]: r["best"] for r in self._rows(
             "select case_id, min(seconds) best from games where first_play and result='solved' group by case_id")}
+
+    def set_nickname(self, player_id: str, name: str) -> None:
+        with self.db:
+            self.db.execute("insert or replace into nicknames values (?,?)", (player_id, name))
+
+    def nickname(self, player_id: str) -> str | None:
+        rows = self._rows("select name from nicknames where player_id=?", player_id)
+        return rows[0]["name"] if rows else None
+
+    def ranking(self, case_id: str, player_id: str) -> list[dict]:
+        """첫 플레이에 해결한 기록만 잰다. 순위 밖이어도 내 기록은 넣는다."""
+        rows = self._rows(
+            "select rank, seconds, questions, hints, name, r.player_id=? me from ("
+            " select *, rank() over (order by seconds) rank from games where case_id=? and first_play and result='solved') r"
+            " left join nicknames n on n.player_id = r.player_id where rank <= ? or me order by rank, finished_at",
+            player_id, case_id, config.RANKING_SIZE)
+        return [{**row, "me": bool(row["me"])} for row in rows]
 
     # --- 이어하기 코드 ---
 

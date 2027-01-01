@@ -88,7 +88,8 @@ body:has(.hero) { overflow-x: clip; }
 .filters button { padding: 8px 12px; }
 .filters [aria-pressed=true] { background: var(--gold); color: #141012; }
 .cases { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
-.cases button {
+.cases li { display: grid; grid-template-rows: 1fr auto; }
+.cases .paper {
   width: 100%; height: 100%; display: grid; gap: 12px; justify-items: start; justify-content: stretch;
   padding: 18px; text-align: left; font-weight: 400; background: var(--paper); color: var(--ink);
 }
@@ -204,6 +205,14 @@ dialog.hint-stage {
 .result dt { font-size: 14px; color: #6b5650; }
 .result dd { margin: 0; font-weight: 900; font-size: 20px; font-variant-numeric: tabular-nums; }
 .result .actions button { background: transparent; color: var(--ink); border-color: var(--ink); }
+
+/* 순위표 */
+.ranking { display: grid; gap: 12px; margin: 12px 0; }
+.ranking li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #4a3b3c; font-variant-numeric: tabular-nums; }
+.result .ranking { background: var(--card); padding: 12px; }
+.ranking li.me { background: #3a2c20; }
+.ranking li span { overflow-wrap: anywhere; }
+.ranking small { display: block; color: var(--soft); font-size: 14px; }
 
 /* 관리자 */
 .admin { padding-top: 28px; }

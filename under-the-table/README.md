@@ -55,6 +55,7 @@ Gemini 키와 관리자 비밀번호는 `server/data/`에 저장된다. 키를 �
 | `POST …/keywords` `{words}`, `…/option` `{index}` | B모드 정답 발의 1, 2단계 |
 | `POST …/hint`, `…/minigame` `{answer}` | 힌트 요청, 미니게임 답 |
 | `POST …/give-up`, `…/dispute` `{log_id, reason}` | 포기, 이의 제기 |
+| `GET /api/cases/{사건}/ranking`, `POST /api/nickname` `{name}` | 첫 플레이 순위 10위까지와 내 순위, 별명 정하기 |
 | `POST /api/code`, `POST /api/resume` `{code}` | 내 이어하기 코드, 코드로 기록 잇기 |
 | `GET /api/admin/status`, `facts`, `unresolved`, `pending`, `disputes`, `metrics`, `export` | 관리자 조회 (`Authorization: Bearer 비밀번호`) |
 | `POST /api/admin/questions` `{case_id, q, answer, fact_ids}` | 검수한 답을 `verified`로 사전에 저장 |

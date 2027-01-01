@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type CaseItem, type Difficulty, type Game } from './api.ts'
 import Install from './Install.tsx'
+import Ranking, { NicknameForm } from './Ranking.tsx'
 import Resume from './Resume.tsx'
 import { caseNumber, clock, DIFFICULTY, STATUS } from './text.ts'
 import { Modal, TableScene } from './ui.tsx'
@@ -10,12 +11,16 @@ export default function CaseList() {
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<Difficulty | 'all'>('all')
   const [chosen, setChosen] = useState<CaseItem>()
+  const [ranked, setRanked] = useState<CaseItem>()
+  const [nickname, setNickname] = useState<string | null>(null)
+  const [naming, setNaming] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(() => {
-    api<{ cases: CaseItem[] }>('/cases').then(
+    api<{ cases: CaseItem[]; nickname: string | null }>('/cases').then(
       (data) => {
         setCases(data.cases)
+        setNickname(data.nickname)
         setError('')
       },
       (e: Error) => setError(e.message),
@@ -43,6 +48,7 @@ export default function CaseList() {
           <h1>언더 더 테이블</h1>
           <p>예, 아니오로만 답하는 경감에게 물어 사건의 진상을 밝히세요.</p>
           <div className="hero-buttons">
+            <button onClick={() => setNaming(true)}>{nickname ? `별명: ${nickname}` : '별명 정하기'}</button>
             <Resume onDone={load} />
             <Install />
           </div>
@@ -78,11 +84,25 @@ export default function CaseList() {
                   {c.difficulty !== 'tutorial' && <span>1위 {c.best_record === null ? '없음' : clock(c.best_record)}</span>}
                 </span>
               </button>
+              {c.difficulty !== 'tutorial' && <button aria-label={`${c.title} 순위표`} onClick={() => setRanked(c)}>순위표</button>}
             </li>
           ))}
       </ul>
       {cases && !cases.some((c) => filter === 'all' || c.difficulty === filter) && (
         <p className="muted">이 난이도의 사건은 아직 없습니다.</p>
+      )}
+      {ranked && (
+        <Modal title="순위표" onClose={() => setRanked(undefined)}>
+          <h2>{ranked.title} 순위표</h2>
+          <Ranking caseId={ranked.id} />
+          <div className="actions"><button onClick={() => setRanked(undefined)}>닫기</button></div>
+        </Modal>
+      )}
+      {naming && (
+        <Modal title="별명" onClose={() => setNaming(false)}>
+          <h2>별명</h2>
+          <NicknameForm current={nickname} onSaved={(name) => { setNickname(name); setNaming(false) }} />
+        </Modal>
       )}
       {chosen && (
         <Modal title={chosen.title} onClose={() => setChosen(undefined)}>

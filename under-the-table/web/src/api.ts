@@ -11,6 +11,15 @@ export interface CaseItem {
   best_record: number | null
 }
 
+export interface RankingRow {
+  rank: number
+  name: string | null
+  seconds: number
+  questions: number
+  hints: number
+  me: boolean
+}
+
 interface MinigameBase {
   status: 'playing' | 'won' | 'lost'
   seconds_left: number
