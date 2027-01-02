@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나 혼자만 붕세권</title>
-<meta name="claude:search" content="나 혼자만 붕세권(붕어빵 아케이드)은 붕어빵을 구워 동물 손님에게 파는 3D 요리 게임이다. 반죽을 쏘고 앙금을 넣고 뒤집어 황금빛일 때 꺼낸다. 스테이지 네 개와 끝없는 영업이 있고, 수달 사장님과 토끼, 고양이, 곰 손님이 나온다. Korean fish-shaped bread cooking and time management game.">
+<meta name="claude:search" content="나 혼자만 붕세권(붕어빵 아케이드)은 붕어빵을 구워 동물 손님에게 파는 3D 요리 게임이다. 반죽을 쏘고 앙금을 넣고 뒤집어 황금빛일 때 꺼낸다. 스테이지 네 개와 끝없는 영업이 있고, 수달 사장님과 토끼, 고양이, 곰 손님이 나온다. 난이도는 세 단계이고, 프로필을 나누거나 코드로 기록을 옮길 수 있다. Korean fish-shaped bread cooking and time management game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -193,6 +193,9 @@ h1 b{display:block;font-size:60px;font-weight:400;color:#F0705D;-webkit-text-str
 .stars{color:#865200;white-space:nowrap}
 .back{min-width:120px;min-height:48px;padding:0 18px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.user{display:grid;gap:9px;width:100%}.user[hidden]{display:none}
+.user input,.user textarea{width:100%;min-height:48px;padding:10px 16px;border:3px solid var(--line);border-radius:22px;background:#fff;color:var(--ink);font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}.user textarea{resize:none;font-size:16px;word-break:break-all}
+#u-say{min-height:1.4em;font-size:15px;color:#2C7F6A}
 .link{min-height:44px;margin:-4px 0;padding:0 16px;background:none;border:0;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 .how4{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;margin:0;padding:0;list-style:none;counter-reset:n;font-size:13px;line-height:1.3}
 .how4 li{position:relative;display:grid;justify-items:center;align-content:start;gap:8px;padding:16px 6px 10px;background:#DFF3EA;border-radius:22px;counter-increment:n}
@@ -222,6 +225,7 @@ h1 b{display:block;font-size:60px;font-weight:400;color:#F0705D;-webkit-text-str
   <div class="card">
     <span style="font-size:15px;color:#80644A">동네 골목 겨울 오락기</span>
     <h1>나 혼자만 <b>붕세권</b></h1>
+    <button class="link" data-open="m-user" id="b-user"></button>
     <div id="art"><svg width="190" height="122" viewBox="4 2 100 60" aria-hidden="true"><path d="M12 33 C16 18 30 9 46 9 C50 3 61 4 65 12 C72 15 78 20 82 26 C88 20 94 13 100 14 C103 22 98 27 96 32 C98 38 103 44 99 51 C93 51 87 45 82 38 C77 46 71 50 65 52 C61 59 51 59 47 55 C31 56 16 48 12 33 Z" fill="#E8A84A" stroke="#5A3E2B" stroke-width="3" stroke-linejoin="round"/><path d="M36 15 Q44 32 36 49 M52 22 q7 5 0 10 M62 22 q7 5 0 10 M52 33 q7 5 0 10 M62 33 q7 5 0 10" fill="none" stroke="#A8692A" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="27" r="2.6" fill="#5A3E2B"/></svg></div>
     <div class="stages" id="stages" role="group" aria-label="스테이지 고르기"></div>
     <div class="tabs" id="levels" role="group" aria-label="난이도 고르기"></div>
@@ -251,6 +255,17 @@ h1 b{display:block;font-size:60px;font-weight:400;color:#F0705D;-webkit-text-str
     <button class="pause back" id="b-easy" hidden></button>
     <div class="duo"><button class="pause" data-open="m-shop">가게</button><button class="pause" id="b-menu">스테이지 고르기</button></div>
   </div>
+</div>
+<div class="modal" id="m-user" hidden>
+  <div class="card"><h2>누가 구울까요?</h2>
+    <div class="list" id="u-list" role="group" aria-label="프로필 고르기"></div>
+    <span id="u-say" role="status"></span>
+    <form class="user" id="u-new"><input id="u-name" maxlength="8" autocomplete="off" enterkeyhint="done" aria-label="이름" placeholder="이름 (8자까지)"><div class="duo"><button class="pause">새로 만들기</button><button class="pause" type="button" id="u-ren">지금 이름 바꾸기</button></div></form>
+    <div class="user"><b>다른 폰으로 옮기기</b><div class="duo"><button class="pause" id="u-copy">코드 복사</button><button class="pause" id="u-paste">코드 넣기</button></div>
+      <div class="user" id="u-in" hidden><textarea id="u-code" rows="3" autocomplete="off" spellcheck="false" aria-label="옮기기 코드"></textarea><button class="pause" id="u-go">이 코드로 가져오기</button></div></div>
+    <button class="link" id="u-del"></button>
+    <span style="font-size:13px">기록은 이 폰에만 저장돼요. 인터넷 기록을 지우면 사라지니 코드를 복사해 두세요</span>
+    <button class="pause back" data-back>닫기</button></div>
 </div>
 <div class="modal" id="m-how" hidden>
   <div class="card"><h2>굽는 법</h2>
@@ -348,12 +363,20 @@ const UPS = {
 // level: LEVELS 에서 몇 번째 난이도인지, carry: 그 스테이지에 이어 들고 온 점수, far: 끝없는 영업 기록, reg: 동물별로 판 개수, taught: 첫 황금 붕어빵을 구워 안내가 필요 없음, chanced: 찬스를 한 번 써 봄, picked: 손님을 한 번 골라 봄
 const save = { level: 1, carry: [0], stars: [], coins: 0, up: {}, taught: false, chanced: false, picked: false,
   far: { money: 0, sec: 0 }, reg: {}, day: null, skill: 'all', skills: ['all'], deco: { awn: 0, fit: 0, bulb: 0 }, own: [] };
-try { Object.assign(save, JSON.parse(localStorage.getItem('bungeo-save'))); } catch (e) {}
-if (!LEVELS[save.level]) save.level = 1;
-const keep = () => { try { localStorage.setItem('bungeo-save', JSON.stringify(save)); } catch (e) {} };
+const FRESH = JSON.stringify(save);
+// 프로필: 이 폰 안에서 기록을 나눈다. id 가 빈 첫 프로필은 예전부터 쓰던 저장 칸을 그대로 쓴다
+const users = { now: '', list: [{ id: '', name: '사장님' }] };
+try { const u = JSON.parse(localStorage.getItem('bungeo-users')); if (u.list.some(x => x.id === u.now)) Object.assign(users, u); } catch (e) {}
+const slot = (key, id = users.now) => `bungeo-${key}${id && '-' + id}`;
+const peek = (key, id) => { try { return JSON.parse(localStorage.getItem(slot(key, id))); } catch (e) { return null; } };
+const store = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const keep = () => store(slot('save'), save);
+function loadUser() { Object.assign(save, JSON.parse(FRESH), peek('save')); if (!LEVELS[save.level]) save.level = 1; best = +peek('best') || 0; }
 const lv = k => save.up[k] || 0;
 const isOpen = i => !i || (STAGES[i].endless ? save.stars[2] : save.stars[i - 1]) > 0;  // 끝없는 영업은 스테이지 3을 깨면
-let stage = STAGES.reduce((a, st, i) => (isOpen(i) && !st.endless ? i : a), 0);
+const lastOpen = () => STAGES.reduce((a, st, i) => (isOpen(i) && !st.endless ? i : a), 0);
+let best = 0; loadUser();
+let stage = lastOpen();
 const mode = () => (!STAGES[stage].endless && LEVELS[save.level]) || LEVELS[1];  // 끝없는 영업은 기록을 겨루므로 늘 보통
 const targets = () => STARS.map(m => Math.round(STAGES[stage].goal * mode().goal * m / 100) * 100);  // 별 1, 2, 3개의 매출
 const love = kind => LOVE.filter(n => (save.reg[kind] || 0) >= n).length;
@@ -372,8 +395,7 @@ const notice = text => pop({ sx: $('stage').clientWidth / 2, sy: $('stage').clie
 const STOPS = [[0, '#FFF3DC'], [0.45, '#F2C77F'], [0.75, '#E8A84A'], [1.0, '#B56A2A'], [1.25, '#3E2A1F']];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let G, best = 0, tool = 'pat', flat = false;  // flat: WebGL 을 못 써서 2D 그림만으로 노는 상태
-try { best = +localStorage.getItem('bungeo-best') || 0; } catch (e) {}
+let G, tool = 'pat', flat = false;  // flat: WebGL 을 못 써서 2D 그림만으로 노는 상태
 
 function css(d) {  // 3D 도구 없이도 익은 정도 색을 계산한다
   d = Math.max(0, Math.min(1.25, d));
@@ -1506,7 +1528,7 @@ function loop(now) {
 }
 function end() {
   G.run = false; cue('end'); best = Math.max(best, G.score);
-  try { localStorage.setItem('bungeo-best', best); } catch (e) {}
+  store(slot('best'), best);
   const { endless } = STAGES[stage], marks = targets(), goal = marks[0], last = STAGES[stage + 1]?.endless, sec = Math.floor(G.age); G.clear = !endless && G.hearts > 0 && G.money >= goal;
   $('end-t').textContent = endless ? `${Math.floor(sec / 60)}분 ${sec % 60}초 버텼어요!` : G.clear ? (last ? '모든 스테이지 성공!' : `스테이지 ${stage + 1} 성공!`) : G.hearts <= 0 ? '손님이 다 떠났어요' : `목표까지 ${goal - G.money}원!`;
   const stars = G.clear ? marks.filter(m => G.money >= m).length : 0, next = G.clear && marks[stars], record = endless && G.money > save.far.money;
@@ -1538,6 +1560,7 @@ function modal(id) {  // 창 하나만 열고, 열려 있는 동안 뒤쪽은 �
   document.querySelectorAll('#app > :not(.modal)').forEach(e => { e.inert = !!id; });
 }
 function drawMenu() {
+  $('b-user').textContent = `${me().name}의 가게 · 프로필`;
   drawArt();
   freshDay(); $('b-day').textContent = `목표 ${save.day.ids.filter((k, i) => save.day.n[i] >= DAILY[k][1]).length}/3`;
   $('stages').innerHTML = STAGES.map((st, i) => `<button class="item" ${isOpen(i) ? '' : 'disabled'} aria-pressed="${i === stage}"><span><small>${st.endless ? 'ENDLESS' : 'STAGE ' + (i + 1)}</small>${st.name}</span><span class="stars">${!isOpen(i) ? (st.endless ? '스테이지 3을 깨면' : '잠김') : st.endless ? `최고 ${save.far.money}원` : starText(save.stars[i] || 0)}</span></button>`).join('');
@@ -1573,7 +1596,72 @@ function drawBook() {
 function drawDay() {
   freshDay(); $('days').innerHTML = save.day.ids.map((k, i) => { const [t, goal] = DAILY[k], n = save.day.n[i]; return `<div class="item" ${n >= goal ? 'style="background:#E6F6EC"' : ''}><span>${t}</span><span>${n >= goal ? '달성!' : `${n} / ${goal}`}</span></div>`; }).join('');
 }
-const DRAW = { 'm-how': () => {}, 'm-shop': drawShop, 'm-book': drawBook, 'm-day': drawDay };
+const MAX_USERS = 8, me = () => users.list.find(u => u.id === users.now), say = t => { $('u-say').textContent = t; };
+function switchUser(id) {
+  users.now = id; store('bungeo-users', users); loadUser(); fails = 0; stage = lastOpen(); reset();
+  if (tools) { dressShop(); setOwner(); }
+  drawMenu(); drawUser();
+}
+function addUser(name, data, top = 0) {
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  if (!store(slot('save', id), data) || !store(slot('best', id), top)) return say('이 브라우저에서는 기록을 저장할 수 없어요');
+  users.list.push({ id, name }); switchUser(id); return true;
+}
+function drawUser() {
+  $('u-list').replaceChildren(...users.list.map(u => {
+    const b = document.createElement('button'), a = document.createElement('span'), c = document.createElement('span'), stars = (peek('save', u.id)?.stars || []).reduce((n, x) => n + (x || 0), 0);
+    b.className = 'item'; b.setAttribute('aria-pressed', u.id === users.now); a.textContent = u.name; c.className = 'stars'; c.textContent = `★ ${stars} · 최고 ${+peek('best', u.id) || 0}점`;
+    b.append(a, c); b.onclick = () => { cue('tick'); switchUser(u.id); say(`${u.name}의 기록으로 바꿨어요`); }; return b;
+  }));
+  $('u-del').hidden = users.list.length < 2; $('u-del').textContent = `'${me().name}' 지우기`; $('u-del').dataset.sure = '';
+  $('u-name').value = $('u-code').value = ''; $('u-in').hidden = true; say('');
+}
+function goodName() {
+  const name = $('u-name').value.trim();
+  if (!name) return say('이름을 적어 주세요');
+  return users.list.some(u => u.name === name) ? say('이미 있는 이름이에요') : name;
+}
+// 옮기기 코드: 이름, 최고 점수, 기록을 담은 글자. 끝의 숫자로 덜 복사된 코드를 알아낸다
+const sum = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+const toCode = () => { const t = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ name: me().name, best, save })))); return `${t}.${sum(t)}`; };
+function fromCode(code) {
+  const [t, check] = code.replace(/\s/g, '').split('.'); if (!t || sum(t) !== check) throw 0;
+  const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0))));
+  return { name: String(d.name || '').trim().slice(0, 8) || '손님', best: num(d.best), save: mend(d.save) };
+}
+const num = (v, max = 1e9) => (v > 0 && Number.isFinite(v) ? Math.min(max, Math.floor(v)) : 0);
+function mend(d) {  // 남이 준 코드일 수 있으니 아는 항목만, 맞는 값만 옮긴다
+  const each = (o, f) => Object.fromEntries(Object.keys(o).map(k => [k, f(k)])), list = (v, ok) => (Array.isArray(v) ? [...new Set(v)].filter(x => typeof x === 'string' && ok(x)) : []);
+  const own = list(d.own, x => Object.keys(DECO).some(k => DECO[k].items.some((_, i) => i && x === k + i))), skills = ['all', ...list(d.skills, x => x !== 'all' && Object.hasOwn(SKILLS, x))];
+  const ids = list(d.day?.ids, x => Object.hasOwn(DAILY, x));
+  return { level: LEVELS[num(d.level)] && typeof d.level === 'number' ? num(d.level) : 1, carry: STAGES.map((_, i) => num(d.carry?.[i])), stars: STAGES.map((_, i) => num(d.stars?.[i], 3)), coins: num(d.coins),
+    up: each(UPS, k => num(d.up?.[k], UPS[k].cost.length)), taught: !!d.taught, chanced: !!d.chanced, picked: !!d.picked, far: { money: num(d.far?.money), sec: num(d.far?.sec) }, reg: each(ANIMALS, k => num(d.reg?.[k])),
+    day: ids.length === 3 && /^\d{4}-\d\d-\d\d$/.test(d.day.d) ? { d: d.day.d, ids, n: ids.map((k, i) => num(d.day.n?.[i], DAILY[k][1])) } : null,
+    skills, skill: skills.includes(d.skill) ? d.skill : 'all', own, deco: each(DECO, k => { const i = num(d.deco?.[k]); return own.includes(k + i) ? i : 0; }) };
+}
+$('u-new').onsubmit = e => {
+  e.preventDefault(); const name = goodName(); if (!name) return;
+  if (users.list.length >= MAX_USERS) return say(`프로필은 ${MAX_USERS}개까지 만들 수 있어요`);
+  if (addUser(name, JSON.parse(FRESH))) { cue('coin'); say(`${name}, 어서 오세요!`); }
+};
+$('u-ren').onclick = () => { const name = goodName(); if (!name) return; me().name = name; store('bungeo-users', users); drawMenu(); drawUser(); say('이름을 바꿨어요'); };
+$('u-del').onclick = () => {
+  const u = me(), b = $('u-del'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 지워요'; return say(`'${u.name}'의 별과 돈이 모두 사라져요`); }
+  users.list = users.list.filter(x => x !== u); try { ['save', 'best'].forEach(k => localStorage.removeItem(slot(k, u.id))); } catch (e) {}
+  switchUser(users.list[0].id); say(`'${u.name}' 프로필을 지웠어요`);
+};
+$('u-copy').onclick = async () => {
+  const code = toCode(); $('u-in').hidden = false; $('u-code').value = code;
+  try { await navigator.clipboard.writeText(code); say('코드를 복사했어요. 다른 폰의 게임에서 넣어 주세요'); } catch (e) { $('u-code').select(); say('아래 코드를 길게 눌러 모두 복사해 주세요'); }
+};
+$('u-paste').onclick = () => { $('u-in').hidden = false; $('u-code').value = ''; $('u-code').focus(); say('복사한 코드를 붙여 넣어 주세요'); };
+$('u-go').onclick = () => {
+  if (users.list.length >= MAX_USERS) return say(`프로필은 ${MAX_USERS}개까지 만들 수 있어요`);
+  let d; try { d = fromCode($('u-code').value); } catch (e) { return say('코드가 맞지 않아요. 처음부터 끝까지 복사했는지 봐 주세요'); }
+  let name = d.name; for (let n = 2; users.list.some(u => u.name === name); n++) name = d.name.slice(0, 7) + n;
+  if (addUser(name, d.save, d.best)) { cue('coin'); say(`${name}의 기록을 가져왔어요`); }
+};
+const DRAW = { 'm-user': drawUser, 'm-how': () => {}, 'm-shop': drawShop, 'm-book': drawBook, 'm-day': drawDay };
 let backTo;
 document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { backTo = b.closest('.modal').id; DRAW[b.dataset.open](); modal(b.dataset.open); }; });
 document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => modal(backTo); });
