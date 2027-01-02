@@ -27,7 +27,12 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
 .hud>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hud .sum{font-size:13px;color:#80644A}
 .hud .sum .px{font-size:16px}
-.goalbar{height:10px;background:var(--paper);border-radius:99px;overflow:hidden}
+.goalbar{position:relative;height:10px;margin:5px 8px 5px 0;background:var(--paper);border-radius:99px}
+.goalbar b{position:absolute;top:50%;translate:-50% -52%;font-size:19px;line-height:1;font-weight:400;color:#DCC9A0;-webkit-text-stroke:3px var(--cream);paint-order:stroke fill}.goalbar b.on{color:#F4A92B}
+.goalbar.far{margin-right:0}.goalbar.far b{display:none}
+.hud #time{display:inline-block}.hud #time.last{color:#D23F31}
+@keyframes beat{50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:no-preference){.hud .last{animation:beat .5s ease-in-out infinite}}
 .goalbar i{display:block;height:100%;background:#5CC4A0;border-radius:99px}
 .hud small{display:block;font-size:13px;color:#80644A}
 .hud .px{font-size:21px;line-height:1.1;color:#2C7F6A}
@@ -43,7 +48,7 @@ button:focus-visible{outline:3px solid #2F6BD8;outline-offset:2px}
     <div class="hearts" id="hearts" role="img" aria-label="목숨 3개"></div>
   </div>
   <div class="sum"><span>점수 <span class="px" id="score">000000</span></span><span>매출 <span class="px" id="money">0</span> / <span id="goal">0</span>원</span></div>
-  <div class="goalbar" aria-hidden="true"><i id="goalbar"></i></div>
+  <div class="goalbar" aria-hidden="true"><i id="goalbar"></i><b style="left:33.3%">★</b><b style="left:66.7%">★</b><b style="left:100%">★</b></div>
 </header>
 
 <style>
@@ -65,7 +70,7 @@ button.bub{position:relative;pointer-events:auto;color:inherit;line-height:1.4}
 .cus .bub{padding:5px 3px;font-size:14px;border-width:2.5px}
 .doll{position:absolute;left:50%;top:100%;width:84px;transform:translateX(-50%)}
 .boss{top:66%;width:76px}
-.bub small{display:block;font-size:11px;color:#8A6A4E}
+.bub small{display:block;font-size:12px;color:#8A6A4E}
 @media (max-width:374px){.cus .bub{font-size:12px;padding-inline:0;letter-spacing:-.05em}.bub small{font-size:10px}}
 </style>
 
@@ -178,23 +183,29 @@ h1 b{display:block;font-size:60px;font-weight:400;color:#F0705D;-webkit-text-str
 .stages .item:last-child:nth-child(odd){grid-column:1/-1;display:flex}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
 .tabs button,.trio .pause{min-height:44px;padding:0;font-size:14px}
-.tabs button{background:var(--paper);border:0;border-radius:99px}.tabs [aria-pressed=true]{background:var(--mint)}
+.tabs button{background:var(--paper);border:0;border-radius:99px}.tabs [aria-pressed=true]{background:var(--mint)}.tabs button:disabled{opacity:.6;cursor:default}
 .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
 .swatches button{display:grid;justify-items:center;gap:3px;min-height:64px;padding:6px 0;background:#fff;border:3px solid var(--line);border-radius:20px;font-size:12px}
 .swatches button[aria-pressed=true]{border-color:#F4B63F;background:var(--pick)}.swatches button:disabled{opacity:.6;cursor:default}
 .swatches i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(106,75,53,.35)}
 .book img{width:48px;height:48px;object-fit:cover;object-position:top}
 .love{color:#C2334D;letter-spacing:1px}
-.stars{color:#9A5F00;white-space:nowrap}
-.back{min-width:120px;min-height:48px}
+.stars{color:#865200;white-space:nowrap}
+.back{min-width:120px;min-height:48px;padding:0 18px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-.card details{width:100%;font-size:13px;text-align:left}.card summary{min-height:32px;cursor:pointer;text-align:center}
+.link{min-height:44px;margin:-4px 0;padding:0 16px;background:none;border:0;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.how4{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;margin:0;padding:0;list-style:none;counter-reset:n;font-size:13px;line-height:1.3}
+.how4 li{position:relative;display:grid;justify-items:center;align-content:start;gap:8px;padding:16px 6px 10px;background:#DFF3EA;border-radius:22px;counter-increment:n}
+.how4 li::before{content:counter(n);position:absolute;left:8px;top:6px;width:20px;height:20px;border-radius:50%;background:#2C7F6A;color:#fff;line-height:20px}
+.how4 .chip{position:static;transform:none}.how4 .act{display:grid;grid-auto-flow:column;place-content:center;align-items:center;gap:4px}.how4 u{width:10px;height:10px;border-radius:50%}
+.tips{width:100%;margin:0;padding-left:20px;font-size:14px;line-height:1.55;text-align:left}
 #art{height:136px;display:grid;place-items:center;margin:-4px 0}#art img{height:136px}
+@media (max-height:830px){#art,#art img{height:104px}}
 @media (max-height:760px){#art,#art img{height:90px}#art svg{height:80px}.card h1{font-size:26px}h1 b{font-size:46px}}
 @media (max-height:640px){#art{display:none}}
 .res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;font-size:13px}
 .res>span{padding:8px 2px;background:var(--paper);border-radius:18px}.res b{display:block;margin-top:2px;font-size:18px;font-weight:400}
-.card{word-break:keep-all}#r-next:empty{display:none}
+.card{word-break:keep-all}#r-next:empty,#r-lv:empty{display:none}
 .sum{display:grid;gap:8px;justify-items:center;font-size:14px}.card .sum .px{font-size:38px;line-height:1;color:#2C7F6A}
 #r-boss{height:112px;margin:-6px 0 -8px}
 #r-stars{display:flex;gap:4px;font-size:46px;line-height:1}
@@ -213,17 +224,20 @@ h1 b{display:block;font-size:60px;font-weight:400;color:#F0705D;-webkit-text-str
     <h1>나 혼자만 <b>붕세권</b></h1>
     <div id="art"><svg width="190" height="122" viewBox="4 2 100 60" aria-hidden="true"><path d="M14 32 C22 12 50 6 70 14 C78 18 82 24 84 32 C82 40 78 46 70 50 C50 58 22 52 14 32 Z M84 32 L98 18 L96 32 L98 46 Z" fill="#E8A84A" stroke="#5A3E2B" stroke-width="3" stroke-linejoin="round"/><path d="M36 15 Q44 32 36 49 M52 22 q7 5 0 10 M62 22 q7 5 0 10 M52 33 q7 5 0 10 M62 33 q7 5 0 10" fill="none" stroke="#A8692A" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="27" r="2.6" fill="#5A3E2B"/></svg></div>
     <div class="stages" id="stages" role="group" aria-label="스테이지 고르기"></div>
+    <div class="tabs" id="levels" role="group" aria-label="난이도 고르기"></div>
+    <span id="lv-d" style="font-size:13px;margin-top:-6px"></span>
     <button class="big" id="b-start">100원 넣고 시작!</button>
     <div class="trio"><button class="pause" data-open="m-shop">가게</button><button class="pause" data-open="m-book">단골 수첩</button><button class="pause" data-open="m-day" id="b-day">목표</button></div>
-    <details><summary>굽는 법</summary>틀을 눌러 반죽 쏘기 → 손님이 찾는 앙금 넣기 → 막대가 흰 눈금을 넘으면 뒤집기 → 두 막대가 모두 넘으면 꺼내기. 막대가 끝까지 차면 타요. 손님을 누르면 그 손님에게 먼저 주고, 안 고르면 가장 급한 손님에게 가요. 버튼이 노래졌을 때 꺼내야 황금빛이에요. 급하면 일찍 꺼내도 되지만 값이 절반이에요. 주문이 없는 빵은 식힘망에 보관했다가 손님이 오면 저절로 팔려요. 따로 구운 황금 붕어빵 3개로 찬스가 차요. 기본 찬스 '한꺼번에!'는 8초 동안 한 칸만 누르면 같은 일을 할 칸이 모두 함께 움직이고, 함께 시작한 빵은 꺼낼 때까지 함께예요.</details>
+    <button class="link" data-open="m-how">굽는 법</button>
     <span style="font-size:13px;color:#8A6A4E">실제 결제는 없어요</span>
   </div>
 </div>
-<div class="modal" id="m-pause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><div class="trio"><button class="pause" id="o-snd"></button><button class="pause" id="o-mus"></button><button class="pause" id="o-vib"></button></div><button class="big" id="b-resume">다시 굽기</button></div></div>
+<div class="modal" id="m-pause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><div class="trio"><button class="pause" id="o-snd"></button><button class="pause" id="o-mus"></button><button class="pause" id="o-vib"></button></div><button class="big" id="b-resume">다시 굽기</button><div class="duo"><button class="pause" id="b-redo">처음부터</button><button class="pause" id="b-quit">스테이지 고르기</button></div><span style="font-size:13px">나가면 이번 판에서 번 돈은 사라져요</span></div></div>
 <div class="modal" id="m-end" hidden>
   <div class="confetti" id="confetti" aria-hidden="true"></div>
   <div class="card">
     <h2 id="end-t">영업 끝!</h2>
+    <span id="r-lv" style="font-size:14px"></span>
     <img id="r-boss" alt="" hidden>
     <span class="stars" id="r-stars" role="img"></span>
     <div class="sum"><span class="px" id="r-money">0</span><span><span id="r-goal-l">목표 매출</span> <span id="r-goal">0</span></span></div>
@@ -233,9 +247,21 @@ h1 b{display:block;font-size:60px;font-weight:400;color:#F0705D;-webkit-text-str
     </div>
     <span id="r-miss" style="font-size:14px"></span>
     <p id="r-tip" style="margin:0;padding:8px 12px;border-radius:14px;background:#FFF0B8;font-size:14px"></p>
-    <button class="big" id="b-again">CONTINUE?</button>
+    <button class="big" id="b-again">한 판 더!</button>
+    <button class="pause back" id="b-easy" hidden></button>
     <div class="duo"><button class="pause" data-open="m-shop">가게</button><button class="pause" id="b-menu">스테이지 고르기</button></div>
   </div>
+</div>
+<div class="modal" id="m-how" hidden>
+  <div class="card"><h2>굽는 법</h2>
+    <ol class="how4">
+      <li><span class="chip"><span class="act">반죽 쏘기</span></span>빈 틀을 눌러요</li>
+      <li><span class="chip"><span class="act"><u style="background:#6B2E22"></u>팥 넣기</span></span>손님이 찾는 맛을 골라 넣어요</li>
+      <li><span class="chip turn"><span class="act">뒤집기</span></span>파란색이 되면 눌러요</li>
+      <li><span class="chip ready"><span class="act">꺼내기</span></span>노란색일 때 꺼내면 황금빛!</li>
+    </ol>
+    <ul class="tips"><li>막대가 끝까지 차면 타요</li><li>손님을 누르면 그 손님에게 먼저 줘요</li><li>급하면 일찍 꺼내도 되지만 값이 싸요</li><li>남는 빵은 식힘망에 두었다가 팔아요</li><li>황금 붕어빵 3개를 따로 구우면 찬스가 차요</li></ul>
+    <button class="pause back" data-back>닫기</button></div>
 </div>
 <div class="modal" id="m-book" hidden>
   <div class="card"><h2>단골 수첩</h2><span style="font-size:14px">하트 하나마다 값을 5% 더 내요</span><div class="list book" id="book"></div><button class="pause back" data-back>닫기</button></div>
@@ -307,20 +333,28 @@ const DECO = {  // 첫 번째는 처음부터 가진 것. fit 은 [두건, 옷]
   fit: { name: '사장님 옷', items: [[0xE23B33, 0x7FD1F0], [0xF2B632, 0x9BE08A], [0x3E9B5F, 0xFFC857], [0xEE7FA8, 0xB79CF2]] },
   bulb: { name: '꼬마전구', items: [[0xFFD36B, 0xFF9A9A, 0x9FE3FF], [0xFFD36B, 0xFFE3A0, 0xFFC040], [0xFF9AC0, 0xFFC4DA, 0xFF6FA5], [0x7FF0C0, 0x8FD0FF, 0xC9A0FF]] }
 }, DECO_COST = [0, 3000, 6000, 10000];
+const LEVELS = [  // calm: 손님이 지치는 빠르기, burn: 타는 빠르기, goal: 목표 매출, coin: 모으는 돈 (모두 보통의 몇 배인지)
+  { name: '쉬움', calm: 0.6, burn: 0.6, goal: 0.7, coin: 1, desc: '처음이라면 추천! 느긋하고 천천히 타요' },
+  { name: '보통', calm: 1, burn: 1, goal: 1, coin: 1, desc: '알맞게 바빠요' },
+  { name: '어려움', calm: 1.5, burn: 1.35, goal: 1, coin: 1.5, desc: '손님이 급하고 빨리 타요. 모으는 돈은 1.5배!' }
+];
 const STARS = [1, 1.7, 3];  // 목표 매출의 몇 배를 벌면 별 1, 2, 3개인지
 const UPS = {
   rack: { name: '넓은 식힘망', desc: '빵을 한 개 더 보관해요', cost: [4000, 8000] },
   calm: { name: '따뜻한 난로', desc: '손님이 10% 덜 지쳐요', cost: [5000, 10000, 15000] },
   hand: { name: '빠른 손', desc: '도구가 15% 빨라져요', cost: [5000, 10000, 15000] }
 };
-// carry: 그 스테이지에 이어 들고 온 점수, far: 끝없는 영업 기록, reg: 동물별로 판 개수, taught: 첫 황금 붕어빵을 구워 안내가 필요 없음, chanced: 찬스를 한 번 써 봄, picked: 손님을 한 번 골라 봄
-const save = { carry: [0], stars: [], coins: 0, up: {}, taught: false, chanced: false, picked: false,
+// level: LEVELS 에서 몇 번째 난이도인지, carry: 그 스테이지에 이어 들고 온 점수, far: 끝없는 영업 기록, reg: 동물별로 판 개수, taught: 첫 황금 붕어빵을 구워 안내가 필요 없음, chanced: 찬스를 한 번 써 봄, picked: 손님을 한 번 골라 봄
+const save = { level: 1, carry: [0], stars: [], coins: 0, up: {}, taught: false, chanced: false, picked: false,
   far: { money: 0, sec: 0 }, reg: {}, day: null, skill: 'all', skills: ['all'], deco: { awn: 0, fit: 0, bulb: 0 }, own: [] };
 try { Object.assign(save, JSON.parse(localStorage.getItem('bungeo-save'))); } catch (e) {}
+if (!LEVELS[save.level]) save.level = 1;
 const keep = () => { try { localStorage.setItem('bungeo-save', JSON.stringify(save)); } catch (e) {} };
 const lv = k => save.up[k] || 0;
 const isOpen = i => !i || (STAGES[i].endless ? save.stars[2] : save.stars[i - 1]) > 0;  // 끝없는 영업은 스테이지 3을 깨면
 let stage = STAGES.reduce((a, st, i) => (isOpen(i) && !st.endless ? i : a), 0);
+const mode = () => (!STAGES[stage].endless && LEVELS[save.level]) || LEVELS[1];  // 끝없는 영업은 기록을 겨루므로 늘 보통
+const targets = () => STARS.map(m => Math.round(STAGES[stage].goal * mode().goal * m / 100) * 100);  // 별 1, 2, 3개의 매출
 const love = kind => LOVE.filter(n => (save.reg[kind] || 0) >= n).length;
 function freshDay() {  // 날짜가 바뀌면 오늘의 목표 셋을 새로 뽑는다
   const d = new Date().toLocaleDateString('sv'); if (save.day?.d === d) return;
@@ -361,7 +395,7 @@ function newCustomer(others) {  // 줄에 이미 있는 동물은 빼고 뽑는�
 }
 
 function reset() {
-  G = { score: save.carry[stage] || 0, rush: 0, rack: [], charge: 0, on: 0, age: 0, burnt: 0, early: 0, hearts: 3, time: STAGES[stage].endless ? Infinity : 90, money: 0, streak: 0, fever: 0, gold: 0, run: false, pause: false,
+  G = { score: save.carry[stage] || 0, rush: 0, rack: [], charge: 0, on: 0, age: 0, burnt: 0, early: 0, hearts: 3, time: STAGES[stage].endless ? Infinity : 90, money: 0, stars: 0, streak: 0, fever: 0, gold: 0, run: false, pause: false,
     queue: [],
     slots: Array.from({ length: 6 }, () => ({ st: 'empty', fill: null, down: 0, up: 0 })) };
   for (let i = 0; i < 3; i++) G.queue.push(newCustomer(G.queue));
@@ -372,7 +406,7 @@ function reset() {
 }
 function dressStage() {  // 스테이지 이름, 맛 버튼과 그릇, 하늘과 빛
   const st = STAGES[stage];
-  $('stage-n').textContent = st.endless ? 'ENDLESS' : 'STAGE ' + (stage + 1); $('time-l').textContent = st.endless ? '버틴 시간' : '남은 시간'; $('stage-t').textContent = st.name; $('goal').textContent = st.endless ? '최고 ' + save.far.money : st.goal;
+  $('stage-n').textContent = st.endless ? 'ENDLESS' : 'STAGE ' + (stage + 1); $('time-l').textContent = st.endless ? '버틴 시간' : '남은 시간'; $('stage-t').textContent = st.name; if (st.endless) $('goal').textContent = '최고 ' + save.far.money;
   for (const f in FILL) {
     const open = f in st.menu, b = $('t-' + f); b.disabled = !open;
     if (open) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', `${FILL[f].name}, 스테이지 ${STAGES.findIndex(x => f in x.menu) + 1}에서 열림`);
@@ -398,14 +432,24 @@ function dollTex(c) { const t = customerTex(c.kind, c.shirt, c.mood || (c.pat / 
 /* ---------- 2D UI ---------- */
 function drawHud() {
   $('score').textContent = String(G.score).padStart(6, '0');
-  $('money').textContent = G.money; $('goalbar').style.width = Math.min(100, G.money / (STAGES[stage].goal || save.far.money || 1) * 100) + '%';
+  $('money').textContent = G.money; drawGoal();
   const s = STAGES[stage].endless ? Math.floor(G.age) : Math.max(0, Math.ceil(G.time));
+  $('time').classList.toggle('last', G.run && !STAGES[stage].endless && s <= 10);
   $('time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   $('hearts').innerHTML = [0, 1, 2].map(i => i < G.hearts ? FISH('#F0A83C', '#F0A83C') : FISH('none', '#CDB78F', true)).join('');
   $('hearts').setAttribute('aria-label', `목숨 3개 중 ${G.hearts}개 남음`);
   $('dots').innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="${i < G.streak ? 'on' : ''}"></i>`).join('');
   $('fever').classList.toggle('on', G.fever > 0); $('stage').classList.toggle('party', G.fever > 0); $('how').textContent = G.fever > 0 ? '점수 2배!' : '황금 5연속';
   $('fever-t').textContent = G.fever > 0 ? `피버! ${Math.ceil(G.fever)}초` : '피버까지';
+}
+function drawGoal() {  // 별 하나마다 막대의 3분의 1. 채우면 다음 별의 매출을 보여 준다
+  const bar = $('goalbar'), far = !!STAGES[stage].endless, marks = far ? [save.far.money || 1] : targets(), n = marks.filter(m => G.money >= m).length, from = marks[n - 1] || 0;
+  bar.parentNode.classList.toggle('far', far);
+  bar.style.width = (n === marks.length ? 100 : (n + (G.money - from) / (marks[n] - from)) / marks.length * 100) + '%';
+  if (far) return;
+  $('goal').textContent = marks[Math.min(n, 2)];
+  bar.parentNode.querySelectorAll('b').forEach((b, i) => b.classList.toggle('on', i < n));
+  if (G.run && n > G.stars) { notice(n > 2 ? '별 3개! 최고예요!' : `별 ${n}개! ${marks[n]}원이면 별 ${n + 1}개`); cue('coin'); } G.stars = n;
 }
 function drawQueue() {
   const at = [...$('queue').children].findIndex(el => el.contains(document.activeElement));  // 다시 그려도 키보드 위치를 지킨다
@@ -1389,7 +1433,7 @@ function loop(now) {
     G.age += dt; if (st.endless && tools && Math.floor(G.age / 60) % fx.skies.length !== G.look) dressLook(Math.floor(G.age / 60) % fx.skies.length);
     G.time = Math.max(0, G.time - dt); G.fever = Math.max(0, G.fever - dt);
     if (G.on > 0 && (G.on = Math.max(0, G.on - dt)) === 0 && !save.chanced) { save.chanced = true; keep(); }
-    const rate = d => d >= 0.6 ? 1 : using('low') ? 2 : G.fever > 0 ? 1.6 : 1;  // 황금불과 피버는 빨리 익히기만 한다. 황금빛이 된 뒤에는 평소처럼 탄다
+    const rate = d => d >= 0.6 ? mode().burn : using('low') ? 2 : G.fever > 0 ? 1.6 : 1;  // 황금불과 피버는 빨리 익히기만 한다. 황금빛이 된 뒤에는 평소처럼 탄다
     G.slots.forEach((s, i) => { if (s.st === 'filled' && (s.shut -= dt) <= 0) { cue('lid'); s.st = 'baking'; if (slotsVisual) slotsVisual[i].t.lid = 0; } });  // 앙금이 잠깐 보인 뒤 저절로 닫힌다
     // 도구 차례를 기다리는 동안에는 더 익지 않는다
     G.slots.forEach(s => { if (s.st === 'baking' && !s.busy) { 
@@ -1397,7 +1441,7 @@ function loop(now) {
       s.down = grow(s.down, 0.12); s.up = grow(s.up, 0.03);
     } });
     if (using('kid')) G.slots.forEach((s, i) => { if (s.st === 'baking' && !s.busy && s.down >= 0.62 && s.up < 0.6) actOne(i); });
-    G.queue.forEach(c => { if (c.mood) return; c.pat -= dt * st.hurry * (st.endless ? 1 + G.age / 200 : 1) * (1 - 0.1 * lv('calm')); if (c.pat <= 0) { G.rush = 4; cue('angry'); c.mood = 'angry'; G.hearts--; drawQueue(); setTimeout(() => replace(c), 900); } });
+    G.queue.forEach(c => { if (c.mood) return; c.pat -= dt * st.hurry * mode().calm * (st.endless ? 1 + G.age / 200 : 1) * (1 - 0.1 * lv('calm')); if (c.pat <= 0) { G.rush = 4; cue('angry'); c.mood = 'angry'; G.hearts--; drawQueue(); setTimeout(() => replace(c), 900); } });
     // 손님이 화났거나 떠나기 직전, 또는 붕어빵이 타기 직전이면 허둥지둥 음악. 금방 오락가락하지 않게 1초는 이어 간다
     const late = G.queue.some(c => !c.mood && c.pat / c.max < 0.12) || G.slots.some(s => s.st === 'baking' && !s.busy && Math.max(s.down, s.up) > 0.92);
     G.rush = late ? Math.max(G.rush, 1) : Math.max(0, G.rush - dt);
@@ -1413,18 +1457,20 @@ function loop(now) {
 function end() {
   G.run = false; cue('end'); best = Math.max(best, G.score);
   try { localStorage.setItem('bungeo-best', best); } catch (e) {}
-  const { goal, endless } = STAGES[stage], last = STAGES[stage + 1]?.endless, sec = Math.floor(G.age); G.clear = !endless && G.hearts > 0 && G.money >= goal;
+  const { endless } = STAGES[stage], marks = targets(), goal = marks[0], last = STAGES[stage + 1]?.endless, sec = Math.floor(G.age); G.clear = !endless && G.hearts > 0 && G.money >= goal;
   $('end-t').textContent = endless ? `${Math.floor(sec / 60)}분 ${sec % 60}초 버텼어요!` : G.clear ? (last ? '모든 스테이지 성공!' : `스테이지 ${stage + 1} 성공!`) : G.hearts <= 0 ? '손님이 다 떠났어요' : `목표까지 ${goal - G.money}원!`;
-  const stars = G.clear ? STARS.filter(m => G.money >= goal * m).length : 0, next = G.clear && STARS[stars], record = endless && G.money > save.far.money;
+  const stars = G.clear ? marks.filter(m => G.money >= m).length : 0, next = G.clear && marks[stars], record = endless && G.money > save.far.money;
   if (endless) save.far = { money: Math.max(save.far.money, G.money), sec: Math.max(save.far.sec, sec) };
   else save.stars[stage] = Math.max(save.stars[stage] || 0, stars);
-  save.coins += G.money;
+  const got = Math.round(G.money * mode().coin); save.coins += got; fails = G.clear || endless ? 0 : fails + 1;
   if (G.clear && !last) save.carry[stage + 1] = Math.max(save.carry[stage + 1] || 0, G.score);
   if (G.clear && !G.burnt) did('clean');
   keep();
   $('r-stars').innerHTML = endless ? '' : [0, 1, 2].map(i => i < stars ? `<i class="on" style="animation-delay:${0.25 + i * 0.3}s">★</i>` : '<i>☆</i>').join(''); $('r-stars').setAttribute('aria-label', endless ? '' : `별 3개 중 ${stars}개`);
-  $('r-next').textContent = record ? '최고 기록이에요!' : next ? `${goal * next}원을 벌면 별 ${stars + 1}개` : '';
-  $('b-again').textContent = G.clear ? (last ? '끝없는 영업' : '다음 스테이지') : 'CONTINUE?';
+  $('r-next').textContent = record ? '최고 기록이에요!' : next ? `${next}원을 벌면 별 ${stars + 1}개` : '';
+  $('b-again').textContent = G.clear ? (last ? '끝없는 영업' : '다음 스테이지') : '한 판 더!';
+  $('r-lv').textContent = mode() === LEVELS[1] ? '' : mode().name + (mode().coin > 1 ? ` · 모은 돈 +${got}원` : '');
+  $('b-easy').hidden = fails < 2 || !save.level; if (save.level) $('b-easy').textContent = `${LEVELS[save.level - 1].name}으로 바꿔서 하기`;
   $('r-goal-l').textContent = endless ? '최고 매출' : '목표 매출'; $('r-goal').textContent = (endless ? save.far.money : goal) + '원';
   $('r-score').textContent = G.score; $('r-gold').textContent = G.gold; $('r-money').textContent = G.money + '원'; $('r-best').textContent = best;
   const lost = 3 - G.hearts, worst = [[lost * 1200, '떠난 손님이 가장 아까워요. 막대가 빨간 손님을 누르면 먼저 줘요'], [G.burnt * 600, '탄 빵이 많았어요. 버튼이 노래지면 바로 꺼내세요'], [G.early * 300, '일찍 꺼낸 빵이 많았어요. 버튼이 노래질 때까지 기다려 보세요'], [1, '빈 틀이 쉬지 않게 반죽을 계속 쏴 보세요']].sort((a, b) => b[0] - a[0])[0][1];  // 대략 손해 본 돈
@@ -1435,6 +1481,7 @@ function end() {
   $('confetti').innerHTML = G.clear || record ? Array.from({ length: 30 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${hex(SHIRTS[i % 7])};--x:${Math.random() * 80 - 40}px;animation-duration:${2.6 + Math.random() * 2.4}s;animation-delay:-${Math.random() * 4}s"></i>`).join('') : '';
   drawHud(); modal('m-end');
 }
+let fails = 0;  // 이어서 진 판 수. 두 번이면 한 단계 쉬운 난이도를 권한다
 const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 function modal(id) {  // 창 하나만 열고, 열려 있는 동안 뒤쪽은 눌리지 않게 한다. id 가 없으면 모두 닫는다
   document.querySelectorAll('.modal').forEach(m => { m.hidden = m.id !== id; });
@@ -1444,6 +1491,10 @@ function drawMenu() {
   drawArt();
   freshDay(); $('b-day').textContent = `목표 ${save.day.ids.filter((k, i) => save.day.n[i] >= DAILY[k][1]).length}/3`;
   $('stages').innerHTML = STAGES.map((st, i) => `<button class="item" ${isOpen(i) ? '' : 'disabled'} aria-pressed="${i === stage}"><span><small>${st.endless ? 'ENDLESS' : 'STAGE ' + (i + 1)}</small>${st.name}</span><span class="stars">${!isOpen(i) ? (st.endless ? '스테이지 3을 깨면' : '잠김') : st.endless ? `최고 ${save.far.money}원` : starText(save.stars[i] || 0)}</span></button>`).join('');
+  const fixed = STAGES[stage].endless;
+  $('levels').innerHTML = LEVELS.map((l, i) => `<button ${fixed ? 'disabled' : ''} aria-pressed="${LEVELS[i] === mode()}">${l.name}</button>`).join('');
+  $('lv-d').textContent = fixed ? '끝없는 영업은 모두 같은 난이도예요' : mode().desc;
+  [...$('levels').children].forEach((b, i) => { b.onclick = () => { save.level = i; fails = 0; keep(); cue('tick'); reset(); drawMenu(); $('levels').children[i].focus(); }; });
   [...$('stages').children].forEach((b, i) => { b.onclick = () => { stage = i; cue('tick'); reset(); drawMenu(); }; });
 }
 let tab = 0;
@@ -1472,7 +1523,7 @@ function drawBook() {
 function drawDay() {
   freshDay(); $('days').innerHTML = save.day.ids.map((k, i) => { const [t, goal] = DAILY[k], n = save.day.n[i]; return `<div class="item" ${n >= goal ? 'style="background:#E6F6EC"' : ''}><span>${t}</span><span>${n >= goal ? '달성!' : `${n} / ${goal}`}</span></div>`; }).join('');
 }
-const DRAW = { 'm-shop': drawShop, 'm-book': drawBook, 'm-day': drawDay };
+const DRAW = { 'm-how': () => {}, 'm-shop': drawShop, 'm-book': drawBook, 'm-day': drawDay };
 let backTo;
 document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { backTo = b.closest('.modal').id; DRAW[b.dataset.open](); modal(b.dataset.open); }; });
 document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => modal(backTo); });
@@ -1484,6 +1535,8 @@ $('b-start').onclick = begin;
 $('b-again').onclick = () => { if (G.clear) stage++; begin(); };  // 실패하면 같은 스테이지를 시작 점수로 다시
 const rest = on => { if (!G.run) return; G.pause = on; modal(on ? 'm-pause' : ''); };
 $('pause').onclick = () => rest(true); $('b-resume').onclick = () => rest(false);
+$('b-redo').onclick = begin; $('b-quit').onclick = () => { reset(); drawMenu(); modal('m-start'); };
+$('b-easy').onclick = () => { save.level--; fails = 0; keep(); begin(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) rest(true); });  // 앱을 나가면 쉬기
 document.addEventListener('keydown', e => { if (e.key === 'Escape') rest(!G.pause); });
 window.claude?.hot?.snapshot?.(() => ({ best }));
