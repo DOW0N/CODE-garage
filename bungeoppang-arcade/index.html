@@ -889,7 +889,7 @@ const FACE = [-0.30, 0.30, 0.52, 0.94];  // 얼굴 판의 x, y 범위 (만들기
 function loadModels() {  // 못 불러온 캐릭터는 MODELS 에 없으므로 2D 종이 인형이 그대로 대신한다
   if (!THREE.GLTFLoader || !THREE.SkeletonUtils) return;
   const loader = new THREE.GLTFLoader();
-  [...Object.keys(ANIMALS), 'otter'].forEach(id => loader.load(`assets/characters/${id}.glb`, gltf => {
+  [...Object.keys(ANIMALS), 'otter'].forEach(id => loader.load(window.GLB?.[id] || `assets/characters/${id}.glb`, gltf => {
     gltf.scene.traverse(o => {  // 이 게임은 감마 보정 없이 그리므로 선형 정점 색을 화면 색으로 바꿔 둔다
       const src = o.isMesh && o.geometry.attributes.color; if (!src) return;
       const max = src.array instanceof Float32Array ? 1 : src.array instanceof Uint16Array ? 65535 : 255, c = new THREE.Color(), out = new Float32Array(src.count * 3);
