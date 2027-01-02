@@ -132,7 +132,7 @@ button.bub{position:relative;pointer-events:auto;color:inherit;line-height:1.4}
 .tool:disabled .dot,.tool:enabled svg{display:none}
 .tool{position:relative;padding:0;white-space:nowrap}
 @media (max-width:374px){.tool{font-size:13px}}
-.kept{position:absolute;top:-8px;right:-4px;padding:2px 8px;background:var(--mint);border:2px solid var(--cream);border-radius:99px;font-size:13px;line-height:1.3}
+.kept{position:absolute;top:-16px;right:-4px;padding:1px 8px;background:var(--mint);border:2px solid var(--cream);border-radius:99px;font-size:13px;line-height:1.3}
 .kept:empty{display:none}
 .dot{width:14px;height:14px;border-radius:50%}
 .fever{position:relative;white-space:nowrap;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 16px;background:var(--cream);border-radius:99px;box-shadow:0 4px 0 #6DBDA4;font-size:14px}
@@ -222,7 +222,7 @@ h1 b{display:block;font-size:60px;font-weight:400;color:#F0705D;-webkit-text-str
   <div class="card">
     <span style="font-size:15px;color:#80644A">동네 골목 겨울 오락기</span>
     <h1>나 혼자만 <b>붕세권</b></h1>
-    <div id="art"><svg width="190" height="122" viewBox="4 2 100 60" aria-hidden="true"><path d="M14 32 C22 12 50 6 70 14 C78 18 82 24 84 32 C82 40 78 46 70 50 C50 58 22 52 14 32 Z M84 32 L98 18 L96 32 L98 46 Z" fill="#E8A84A" stroke="#5A3E2B" stroke-width="3" stroke-linejoin="round"/><path d="M36 15 Q44 32 36 49 M52 22 q7 5 0 10 M62 22 q7 5 0 10 M52 33 q7 5 0 10 M62 33 q7 5 0 10" fill="none" stroke="#A8692A" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="27" r="2.6" fill="#5A3E2B"/></svg></div>
+    <div id="art"><svg width="190" height="122" viewBox="4 2 100 60" aria-hidden="true"><path d="M12 33 C16 18 30 9 46 9 C50 3 61 4 65 12 C72 15 78 20 82 26 C88 20 94 13 100 14 C103 22 98 27 96 32 C98 38 103 44 99 51 C93 51 87 45 82 38 C77 46 71 50 65 52 C61 59 51 59 47 55 C31 56 16 48 12 33 Z" fill="#E8A84A" stroke="#5A3E2B" stroke-width="3" stroke-linejoin="round"/><path d="M36 15 Q44 32 36 49 M52 22 q7 5 0 10 M62 22 q7 5 0 10 M52 33 q7 5 0 10 M62 33 q7 5 0 10" fill="none" stroke="#A8692A" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="27" r="2.6" fill="#5A3E2B"/></svg></div>
     <div class="stages" id="stages" role="group" aria-label="스테이지 고르기"></div>
     <div class="tabs" id="levels" role="group" aria-label="난이도 고르기"></div>
     <span id="lv-d" style="font-size:13px;margin-top:-6px"></span>
@@ -286,7 +286,8 @@ h1 b{display:block;font-size:60px;font-weight:400;color:#F0705D;-webkit-text-str
 <script>
 {
 const $ = id => document.getElementById(id);
-const FISH = (fill, stroke, dash) => `<svg width="26" height="17" viewBox="0 0 100 64" aria-hidden="true"><path d="M14 32 C22 12 50 6 70 14 C78 18 82 24 84 32 C82 40 78 46 70 50 C50 58 22 52 14 32 Z M84 32 L98 18 L96 32 L98 46 Z" fill="${fill}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round" ${dash ? 'stroke-dasharray="10 8"' : ''}/></svg>`;
+const FISH_D = 'M12 33 C16 18 30 9 46 9 C50 3 61 4 65 12 C72 15 78 20 82 26 C88 20 94 13 100 14 C103 22 98 27 96 32 C98 38 103 44 99 51 C93 51 87 45 82 38 C77 46 71 50 65 52 C61 59 51 59 47 55 C31 56 16 48 12 33 Z';  // 붕어빵 윤곽. 틀, 빵, 아이콘이 함께 쓴다
+const FISH = (fill, stroke, dash) => `<svg width="26" height="17" viewBox="0 0 100 64" aria-hidden="true"><path d="${FISH_D}" fill="${fill}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round" ${dash ? 'stroke-dasharray="10 8"' : ''}/></svg>`;
 const ANIMALS = {
   rabbit: { name: '토끼 학생', max: 24, fur: 0xFFF4E6, pale: 0xFFB8C8 },
   bear: { name: '곰 단골', max: 40, fur: 0xE8B077, pale: 0xFFE9CC },
@@ -296,7 +297,7 @@ const ANIMALS = {
   duck: { name: '오리 꼬마', max: 22, fur: 0xFFF0A0, pale: 0xFFA94D }
 };
 const SHIRTS = [0xFF8FA3, 0x7FD1F0, 0x9BE08A, 0xFFC857, 0xB79CF2, 0xFF9F68, 0x6ED3C1];
-const FILL = { pat: { name: '팥', label: '팥붕', price: 500, color: 0x6B2E22 }, shu: { name: '슈크림', label: '슈붕', price: 600, color: 0xFFE08A }, pizza: { name: '피자', label: '피자붕', price: 800, color: 0xE8622C }, goguma: { name: '고구마', label: '구마붕', price: 1000, color: 0x8E5BB5 }, berry: { name: '딸기', label: '딸붕', price: 1200, color: 0xF0628C } };
+const FILL = { pat: { name: '팥', label: '팥붕', price: 500, color: 0x6B2E22, crust: 0xA85A1C }, shu: { name: '슈크림', label: '슈붕', price: 600, color: 0xFFE08A, crust: 0xFFD660 }, pizza: { name: '피자', label: '피자붕', price: 800, color: 0xE8622C, crust: 0xC23A18 }, goguma: { name: '고구마', label: '구마붕', price: 1000, color: 0x8E5BB5, crust: 0x8450C4 }, berry: { name: '딸기', label: '딸붕', price: 1200, color: 0xF0628C, crust: 0xFF6CA8 } };
 // vip: 특별 손님이 올 확률, leaf·cap·fall: 나뭇잎, 지붕 위, 흩날리는 것의 색
 // menu: 주문 비율, hurry: 손님이 기다림에 지치는 빠르기, sun·hemi: [빛 색, 세기], glow: 전구와 창문 밝기, ground: 눈 쌓인 땅 색, snow: 눈송이 크기
 const STAGES = [
@@ -384,6 +385,7 @@ function css(d) {  // 3D 도구 없이도 익은 정도 색을 계산한다
   return STOPS[STOPS.length - 1][1];
 }
 const shade = d => new THREE.Color(css(d));
+const crust = (d, fill, tone = 1) => shade(d).lerp(new THREE.Color(FILL[fill].crust), 0.42 * Math.max(0, Math.min(1, (1.2 - d) / 0.2))).multiplyScalar(tone);  // 맛마다 조금씩 다른 겉면. 타면 모두 같은 숯색
 
 function newCustomer(others) {  // 줄에 이미 있는 동물은 빼고 뽑는다
   const kinds = Object.keys(ANIMALS).filter(k => !others.some(c => c.kind === k)), kind = kinds[Math.floor(Math.random() * kinds.length)];
@@ -642,11 +644,11 @@ function actOne(i, auto) {
       const p = tools.gun.obj.position, L = p.y - 0.3;
       fx.stream.position.set(p.x, p.y - L / 2, p.z); fx.stream.scale.set(0.05 + Math.sin(t * 90) * 0.01, L, 0.05 + Math.sin(t * 90) * 0.01);
     },
-    apply: () => { cue('pour'); s.st = 'batter'; if (v) v.t.bread = 1; } });
+    apply: () => { cue('pour'); s.st = 'batter'; if (v) { v.t.bread = 1; v.tone = 0.93 + Math.random() * 0.13; } } });
   else if (s.st === 'batter') { const f = s.fill = auto ? wanted() : tool, bowl = dy => () => fx.bowlAt[f].clone().add(V(0, dy, 0)); return queueTask('spoon', i, {
     dur: 1.4, applyAt: 0.68, keys: [[0, home('spoon')], [0.15, bowl(0.9)], [0.25, bowl(0.3)], [0.35, bowl(0.9)], [0.58, over(i, 1.1)], [0.68, over(i, 0.55)], [0.8, over(i, 1.1)], [1, home('spoon')]],
-    each: t => { fx.scoop.visible = t > 0.25 && t < 0.68; fx.scoop.material.color.setHex(FILL[f].color); },  // 그릇에서 떠서 틀에 얹는다
-    apply: () => { cue('scoop'); s.st = 'filled'; s.shut = 0.4; if (v) v.blob.material.color.setHex(FILL[f].color); } }); }
+    each: t => { fx.scoop.visible = t > 0.25 && t < 0.68; fx.scoop.geometry = lump(f); },  // 그릇에서 떠서 틀에 얹는다
+    apply: () => { cue('scoop'); s.st = 'filled'; s.shut = 0.4; if (v) v.blob.geometry = lump(f); } }); }
   else if (s.st === 'baking') { const knob = dy => () => v.knob.getWorldPosition(V(0, 0, 0)).add(V(0, dy, 0)); return queueTask('tongs', i, {
     dur: 1.0, applyAt: 0.45, keys: [[0, home('tongs')], [0.3, knob(0.9)], [0.42, knob(0.2)], [0.75, knob(0.2)], [1, home('tongs')]],
     each: t => { const shut = t > 0.4 && t < 0.78 ? 0 : 1; fx.jaws.forEach((j, d) => j.rotation.z = (d ? -1 : 1) * 0.22 * shut); },  // 손잡이를 집고 돌린다
@@ -670,11 +672,11 @@ function takeOne(i) {
     apply: () => {
       if (v) {
         loaf = new THREE.Group(); fx.loaves.add(loaf);
-        const m = add(loaf, fx.loaf.geo, v.bread.material.clone(), 0, 0, 0, 0.7, 0.7, 0.7 * v.bread.scale.z / 0.86); m.rotation.x = -Math.PI / 2; m.castShadow = false;
+        const m = add(loaf, fx.loaf.geo, v.crust.clone(), 0, 0, 0, 0.7, 0.7, 0.7 * v.bread.scale.z / 0.86); m.rotation.x = -Math.PI / 2; m.castShadow = false;
         v.c.bread = v.t.bread = 0; v.bread.scale.z = 0.001;
       }
       out = sell(i);
-      if (out.item) { out.item.loaf = loaf; out.item.ready = !loaf; if (loaf) { loaf.rotation.y = Math.PI / 2; loaf.scale.setScalar(0.7); add(loaf, BALL, M(FILL[out.item.fill].color), -0.05, 0.2, 0, 0.26, 0.1, 0.2); } }  // 무슨 맛인지 보이게 앙금을 얹는다
+      if (out.item) { out.item.loaf = loaf; out.item.ready = !loaf; if (loaf) { loaf.rotation.y = Math.PI / 2; loaf.scale.setScalar(0.7); add(loaf, lump(out.item.fill), fx.food, -0.05, 0.14, 0, 0.3, 0.16, 0.22).castShadow = false; } }  // 무슨 맛인지 보이게 앙금을 얹는다
       drawRack();
     } });
 }
@@ -762,65 +764,109 @@ function drawHint() {  // 첫 황금 붕어빵을 구울 때까지만, 가장 �
 /* ---------- 3D 틀 ---------- */
 let slotsVisual = null, renderer, scene, camera, ray, fire;
 function fishShape() {
-  const p = (x, y) => [(x - 56) / 40, -(y - 32) / 40];
-  const s = new THREE.Shape(); s.moveTo(...p(14, 32));
-  s.bezierCurveTo(...p(22, 12), ...p(50, 6), ...p(70, 14)); s.bezierCurveTo(...p(78, 18), ...p(82, 24), ...p(84, 32));
-  s.lineTo(...p(98, 18)); s.lineTo(...p(96, 32)); s.lineTo(...p(98, 46)); s.lineTo(...p(84, 32));
-  s.bezierCurveTo(...p(82, 40), ...p(78, 46), ...p(70, 50)); s.bezierCurveTo(...p(50, 58), ...p(22, 52), ...p(14, 32));
+  const n = FISH_D.match(/[\d.]+/g).map(Number), p = i => [(n[i] - 56) / 40, -(n[i + 1] - 32) / 40], s = new THREE.Shape();
+  s.moveTo(...p(0)); for (let i = 2; i < n.length; i += 6) s.bezierCurveTo(...p(i), ...p(i + 2), ...p(i + 4));
   return s;
 }
-function breadMesh() {  // 실제 붕어빵처럼 가운데가 통통하고 비늘·지느러미가 도드라진 몸통을 높이 지도로 만든다
-  const W = 230, H = 150, U = 100;  // 1단위 = 100px, 몸통 범위 x ±1.15, y ±0.75
-  const fishPath = x => {
-    x.setTransform(2.5, 0, 0, 2.5, -25, -5); x.beginPath(); x.moveTo(14, 32);
-    x.bezierCurveTo(22, 12, 50, 6, 70, 14); x.bezierCurveTo(78, 18, 82, 24, 84, 32);
-    x.lineTo(98, 18); x.lineTo(96, 32); x.lineTo(98, 46); x.lineTo(84, 32);
-    x.bezierCurveTo(82, 40, 78, 46, 70, 50); x.bezierCurveTo(50, 58, 22, 52, 14, 32);
+function breadMesh() {  // 높이 지도로 만든다. raw: 틀에 고인 매끈한 반죽, geo: 비늘과 지느러미가 도드라진 구운 빵
+  const W = 460, H = 300, U = 200;  // 1단위 = 200px, 몸통 범위 x ±1.15, y ±0.75
+  const fishy = x => x.setTransform(5, 0, 0, 5, -50, -10);
+  const read = draw => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillRect(0, 0, W, H); fishy(x); x.fillStyle = x.strokeStyle = '#fff'; x.lineCap = 'round'; draw(x); const d = x.getImageData(0, 0, W, H).data, f = new Float32Array(W * H); for (let i = 0; i < f.length; i++) f[i] = d[i * 4] / 255; return f; };
+  const blur = (f, r, n) => {  // 미끄러지는 합이라 반경이 커도 빠르다
+    for (let k = 0; k < n; k++) for (const [step, len, lines, next] of [[1, W, H, W], [W, H, W, 1]]) { const o = new Float32Array(f.length); for (let l = 0; l < lines; l++) { const at = t => f[l * next + Math.max(0, Math.min(len - 1, t)) * step]; let sum = 0; for (let t = -r; t <= r; t++) sum += at(t); for (let t = 0; t < len; t++) { o[l * next + t * step] = sum / (2 * r + 1); sum += at(t + r + 1) - at(t - r); } } f.set(o); }
+    return f;
   };
-  const read = draw => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); draw(x); const d = x.getImageData(0, 0, W, H).data, f = new Float32Array(W * H); for (let i = 0; i < f.length; i++) f[i] = d[i * 4] / 255; return f; };
-  const blur = (f, r, n) => { for (let k = 0; k < n; k++) for (const [dx, dy] of [[1, 0], [0, 1]]) { const o = new Float32Array(f.length); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let sum = 0, c = 0; for (let t = -r; t <= r; t++) { const xx = x + dx * t, yy = y + dy * t; if (xx >= 0 && yy >= 0 && xx < W && yy < H) { sum += f[yy * W + xx]; c++; } } o[y * W + x] = sum / c; } f.set(o); } return f; };
-  const mask = blur(read(x => { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); fishPath(x); x.fillStyle = '#fff'; x.fill(); }), 6, 3);
+  const mask = blur(read(x => x.fill(new Path2D(FISH_D))), 11, 3);
+  const line = (x, w, d) => { x.lineWidth = w; x.stroke(new Path2D(d)); };
   const relief = blur(read(x => {
-    x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.setTransform(2.5, 0, 0, 2.5, -25, -5);
-    x.strokeStyle = '#fff'; x.lineCap = 'round'; x.lineWidth = 2.6;
-    for (let k = 0; k < 4; k++) for (let r = 0; r < 3; r++) { x.beginPath(); x.arc(44 + k * 9, 23 + r * 9, 5, -1.2, 1.2); x.stroke(); }  // 비늘
-    x.lineWidth = 1.6; [[86, 32, 95, 22], [86, 32, 95, 42], [87, 32, 96, 32]].forEach(([a, b, c, d]) => { x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); });  // 꼬리 결
-    x.beginPath(); x.moveTo(52, 44); x.quadraticCurveTo(58, 52, 66, 47); x.stroke();  // 배지느러미
-    x.lineWidth = 2; x.beginPath(); x.arc(24, 38, 6, 0.3, 2.2); x.stroke();  // 아가미
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(22, 29, 2.6, 0, 7); x.fill();  // 눈
+    for (let k = 0; k < 4; k++) for (let j = 0; j < 4; j++) { const a = 45 + k * 9 + (j % 2) * 4.5, b = 18 + j * 9.4; if (a < 77) line(x, 2.4, `M${a} ${b - 5} q7 5 0 10`); }  // 비늘
+    line(x, 2.6, 'M36 15 Q45 32 35 50');  // 아가미
+    line(x, 1.8, 'M14 36 Q19 39 23 37 M50 8 L53 13 M56 7 L58 13 M52 52 L54 56 M58 52 L59 56');  // 입, 등과 배의 지느러미 결
+    line(x, 2, 'M86 30 L97 18 M87 32 L94 32 M86 35 L97 47 M86 27 L94 17 M86 38 L93 48');  // 꼬리 결
+    x.beginPath(); x.arc(26, 27, 4.6, 0, 7); x.fill();  // 눈
   }), 1, 2);
-  const hgt = new Float32Array(W * H), tone = document.createElement('canvas'); tone.width = W; tone.height = H;
-  const tx = tone.getContext('2d'), img = tx.createImageData(W, H);
-  for (let i = 0; i < W * H; i++) {
-    const inside = Math.max(0, Math.min(1, (mask[i] - 0.5) * 2)), dome = Math.pow(inside, 0.55);
-    hgt[i] = dome * 0.24 + relief[i] * 0.035 * Math.min(1, inside * 3);
-    // 가장자리일수록 더 진하게 구워진 색, 비늘 홈은 살짝 어둡게, 겉면엔 잔 기공
-    let t = 0.68 + 0.32 * dome + relief[i] * 0.06 + (Math.random() - 0.5) * 0.07;
-    const v = Math.max(0, Math.min(255, t * 255));
-    img.data.set([v, v * 0.97, v * 0.93, Math.max(0, Math.min(255, (mask[i] - 0.5) * 2000 + 128))], i * 4);
-  }
-  tx.putImageData(img, 0, 0);
-  // 눈은 진하게 찍는다
-  tx.setTransform(2.5, 0, 0, 2.5, -25, -5); tx.fillStyle = 'rgba(70,40,22,.85)'; tx.beginPath(); tx.arc(22, 29, 1.6, 0, 7); tx.fill();
-  const tex = new THREE.CanvasTexture(tone);
-  // 윗면(통통)과 아랫면(조금 덜 통통)을 한 몸으로 붙인다. 가장자리 바깥은 투명 처리
-  const NX = 60, NY = 40, pos = [], uv = [], idx = [];
-  for (const side of [1, -1]) {
-    const base = pos.length / 3;
-    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
-      const u = i / NX, v = j / NY, px = Math.min(W - 1, Math.round(u * (W - 1))), py = Math.min(H - 1, Math.round((1 - v) * (H - 1)));
-      pos.push(u * W / U - W / U / 2, v * H / U - H / U / 2, hgt[py * W + px] * (side > 0 ? 1 : 0.72) * side); uv.push(u, v);
+  const spots = blur(Float32Array.from({ length: W * H }, Math.random), 9, 2);  // 불이 고르지 않아 생기는 얼룩
+  const m = (x, y) => mask[Math.max(0, Math.min(H - 1, Math.round(y))) * W + Math.max(0, Math.min(W - 1, Math.round(x)))];
+  const rim = (x, y) => { const k0 = m(x, y);  // 윤곽 바로 바깥의 점을 윤곽선 위로 당겨, 가장자리가 톱니처럼 깨지지 않게 한다
+    for (let k = 0; k < 16 && m(x, y) < 0.5 && m(x, y) > 0.02; k++) { const a = m(x + 2, y) - m(x - 2, y), b = m(x, y + 2) - m(x, y - 2), d = Math.hypot(a, b) || 1; x += a / d; y += b / d; }
+    return [x, y, k0 < 0.5];
+  };
+  const sheet = (high, paint, over) => {
+    const hgt = new Float32Array(W * H), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), img = x.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const inside = Math.max(0, Math.min(1, (mask[i] - 0.5) * 2));
+      hgt[i] = high(inside, i); img.data.set([...paint(inside, i).map(v => v * 255), (mask[i] - 0.4) * 2000 + 128], i * 4);
     }
-    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
-      const a = base + j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1;
-      if (!(pos[a * 3 + 2] || pos[b * 3 + 2] || pos[c * 3 + 2] || pos[d * 3 + 2])) continue;  // 붕어빵 바깥의 투명한 칸
-      side > 0 ? idx.push(a, b, d, a, d, c) : idx.push(a, d, b, a, c, d);
+    x.putImageData(img, 0, 0); fishy(x); over(x);
+    const NX = 60, NY = 40, pos = [], uv = [], idx = [];  // 윗면(통통)과 아랫면(조금 덜 통통)을 한 몸으로 붙인다. 가장자리 바깥은 투명 처리
+    for (const side of [1, -1]) {
+      const base = pos.length / 3;
+      for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+        const u = i / NX, v = j / NY, [px, py, edge] = rim(u * (W - 1), (1 - v) * (H - 1)), a = px / (W - 1), b = 1 - py / (H - 1);
+        pos.push((a - 0.5) * W / U, (b - 0.5) * H / U, (edge ? 0 : hgt[Math.round(py) * W + Math.round(px)]) * (side > 0 ? 1 : 0.72) * side); uv.push(a, b);
+      }
+      for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+        const a = base + j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1;
+        if (!(pos[a * 3 + 2] || pos[b * 3 + 2] || pos[c * 3 + 2] || pos[d * 3 + 2])) continue;  // 붕어빵 바깥의 투명한 칸
+        side > 0 ? idx.push(a, b, d, a, d, c) : idx.push(a, d, b, a, c, d);
+      }
     }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    return { geo, tex: new THREE.CanvasTexture(c) };
+  };
+  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, k)));
+  const baked = sheet((n, i) => Math.pow(n, 0.5) * 0.27 + relief[i] * 0.05 * Math.min(1, n * 3),
+    // 쇠에 닿은 무늬와 가장자리는 갈색으로, 볼록한 배는 노릇하게
+    (n, i) => mix([1, 0.98, 0.9], [0.56, 0.36, 0.22], relief[i] * 0.72 + Math.pow(1 - n, 3) * 0.75 + (spots[i] - 0.5) * 5 + (Math.random() - 0.5) * 0.09),
+    x => { x.fillStyle = '#4A2A18'; x.beginPath(); x.arc(26, 27, 2.3, 0, 7); x.fill(); });
+  const raw = sheet((n, i) => Math.pow(n, 0.3) * 0.25 + (spots[i] - 0.5) * 0.12 * n,
+    (n, i) => mix([1, 0.95, 0.82], [0.93, 0.8, 0.58], Math.pow(1 - n, 2) * 0.9 + (spots[i] - 0.5) * 3),
+    x => { for (let k = 0; k < 16; k++) { x.beginPath(); x.arc(24 + Math.random() * 54, 18 + Math.random() * 28, 0.6 + Math.random() * 1.3, 0, 7); x.fillStyle = 'rgba(255,255,255,.75)'; x.fill(); x.lineWidth = 0.6; x.strokeStyle = 'rgba(178,132,76,.8)'; x.stroke(); } });  // 기포
+  return { ...baked, raw };
+}
+const wet = (shine, o = {}) => new THREE.MeshPhongMaterial({ color: 0xffffff, specular: 0x3A3630, shininess: shine, ...o });  // 촉촉하게 윤이 나는 음식
+const LUMPS = {};
+function lump(kind) {  // 재료 한 덩이를 한 물체로 합친다. 반지름 1, 바닥 y 0
+  if (LUMPS[kind]) return LUMPS[kind];
+  const at = [], nor = [], col = [], R = Math.random, O = new THREE.Object3D(), C = new THREE.Color();
+  const put = (geo, c, [x, y, z], [a, b, d], [p, q, w] = [0, 0, 0], jitter = 0.05) => {
+    O.position.set(x, y, z); O.scale.set(a, b, d); O.rotation.set(p, q, w); O.updateMatrix();
+    const g = geo.clone().applyMatrix4(O.matrix).toNonIndexed(); at.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
+    for (let i = 0; i < g.attributes.position.count; i++) { C.setHex(c).offsetHSL(0, 0, (R() - 0.5) * jitter); col.push(C.r, C.g, C.b); }
+  };
+  const ball = (w, h) => new THREE.SphereGeometry(1, w, h);
+  const mash = (rough, f) => { const g = ball(20, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], k = 1 + rough * (Math.sin(x * f + 1) * Math.sin(y * f * 1.3) + Math.sin(z * f + y * 4) * 0.7); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; };
+  const on = (i, n, top = 0.78, spread = 0.72) => { const a = i * 2.4, d = Math.sqrt((i + 0.4) / n) * spread; return [Math.cos(a) * d, top * Math.sqrt(1 - d * d), Math.sin(a) * d]; };  // 덩이 윗면에 고루 흩는다
+  const turn = () => [R() * 3, R() * 3, R() * 3], bead = ball(7, 5), small = ball(4, 3);
+  if (kind === 'pat') {  // 으깬 팥과 통팥
+    put(mash(0.09, 7), 0x5B2219, [0, 0, 0], [1, 0.75, 1]);
+    for (let i = 0; i < 15; i++) put(bead, [0x7E2F22, 0x6A251C, 0x95493A][i % 3], on(i, 15, 0.74, 0.85), [0.24, 0.16, 0.17], turn(), 0.03);
+  } else if (kind === 'shu') {  // 짤주머니로 짜 올린 커스터드와 바닐라 씨
+    const pts = Array.from({ length: 40 }, (_, i) => { const t = i / 39, a = t * 17, d = 0.72 * (1 - t); return new THREE.Vector3(Math.cos(a) * d, 0.16 + t * 0.85, Math.sin(a) * d); });
+    put(ball(20, 10), 0xFFD257, [0, 0, 0], [0.98, 0.4, 0.98], undefined, 0.02);
+    put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.27, 7), 0xFFDD70, [0, 0, 0], [1, 1, 1], undefined, 0.02); put(bead, 0xFFDD70, [0, 1.06, 0], [0.22, 0.28, 0.22], undefined, 0.02);
+    for (let i = 0; i < 12; i++) put(small, 0x5A3A1E, [Math.cos(i * 2.4) * (0.5 + i % 3 * 0.17), 0.62 - i % 3 * 0.17, Math.sin(i * 2.4) * (0.5 + i % 3 * 0.17)], [0.035, 0.035, 0.035]);
+  } else if (kind === 'pizza') {  // 토마토 소스, 녹은 치즈, 페퍼로니, 피망, 옥수수
+    put(mash(0.06, 6), 0xC8321A, [0, 0, 0], [1, 0.55, 1]);
+    for (let i = 0; i < 7; i++) put(ball(10, 6), i % 2 ? 0xFFE08A : 0xFFF0BE, on(i, 7, 0.52, 0.8), [0.36, 0.13, 0.25], [0, i * 1.3, 0], 0.03);
+    const disc = new THREE.CylinderGeometry(1, 1, 1, 14);
+    [[-0.42, 0.56, 0.3], [0.45, 0.56, 0.22], [0.02, 0.64, -0.42]].forEach(([x, y, z]) => { put(disc, 0x8E2418, [x, y, z], [0.31, 0.09, 0.31], [z * 0.5, 0, -x * 0.5]); put(disc, 0xC4452E, [x, y + 0.03, z], [0.26, 0.09, 0.26], [z * 0.5, 0, -x * 0.5], 0.12); });
+    for (let i = 0; i < 5; i++) { const [x, y, z] = on(i, 5, 0.66, 0.66); put(new THREE.TorusGeometry(0.15, 0.045, 5, 8, 3.6), 0x4C9A36, [z, y, x], [1, 1, 1], [1.5, 0, i]); put(bead, 0xFFC928, [-x, y, z * 0.8], [0.1, 0.09, 0.08]); }
+  } else if (kind === 'goguma') {  // 자색고구마 무스와 껍질 붙은 노란 고구마 조각
+    put(mash(0.13, 5), 0x8648AE, [0, 0, 0], [1, 0.75, 1], undefined, 0.08);
+    const cube = new THREE.BoxGeometry(1, 1, 1);
+    for (let i = 0; i < 7; i++) { const [x, y, z] = on(i, 7, 0.78, 0.75), t = [i * 0.7, i * 1.9, i]; put(cube, 0xFFC84A, [x, y, z], [0.25, 0.25, 0.25], t); O.translateY(0.14); put(cube, 0x6E2458, O.position.toArray(), [0.26, 0.05, 0.26], t); }
+  } else {  // 딸기잼과 반 자른 딸기
+    put(mash(0.05, 5), 0xD3163F, [0, 0, 0], [1, 0.6, 1], undefined, 0.03);
+    const half = ball(12, 8), p = half.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 - Math.max(0, p.getX(i)) * 0.45; p.setZ(i, p.getZ(i) * k); } half.computeVertexNormals();  // 한쪽이 뾰족한 딸기
+    [[-0.38, 0.55, 0.24, 2.6], [0.42, 0.55, 0.2, 0.4], [0, 0.6, -0.42, 1.5]].forEach(([x, y, z, a]) => { put(half, 0xE8203F, [x, y, z], [0.4, 0.17, 0.33], [0, a, 0], 0.02); put(half, 0xFF9AA2, [x, y + 0.075, z], [0.32, 0.13, 0.25], [0, a, 0], 0.03); put(half, 0xFFEDE6, [x, y + 0.14, z], [0.16, 0.08, 0.1], [0, a, 0], 0.02); });
+    for (let i = 0; i < 16; i++) { const a = i * 2.4, d = 0.82 + i % 2 * 0.1; put(small, 0xFFD97A, [Math.cos(a) * d, 0.62 * Math.sqrt(1 - d * d), Math.sin(a) * d], [0.045, 0.03, 0.03], [0, -a, 0]); }
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setIndex(idx); geo.computeVertexNormals();
-  return { geo, tex };
+  const geo = new THREE.BufferGeometry(); [['position', at], ['normal', nor], ['color', col]].forEach(([n, a]) => geo.setAttribute(n, new THREE.Float32BufferAttribute(a, 3)));
+  return LUMPS[kind] = geo;
 }
 function steamTex() {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
@@ -1030,7 +1076,7 @@ function leave(v, i) {  // 기쁘면 붕어빵을 들고, 화나면 빈손으로
   const u = v.g.userData; v.t = 0; v.dir = i === 1 ? (Math.random() < 0.5 ? -1 : 1) : i - 1; leavers.push(v);
   if (!u.mixer || v.mood === 'angry') return;
   u.play('idle', 'happy');
-  const b = add(v.g, fx.loaf.geo, M(0xE8A84A, { map: fx.loaf.tex, alphaTest: 0.5 }), 0, u.h * 0.32, u.h * 0.27, 0.5, 0.5, 0.5); b.castShadow = false;
+  const b = add(v.g, fx.loaf.geo, M(crust(0.85, v.ref.type), { map: fx.loaf.tex, alphaTest: 0.5 }), 0, u.h * 0.32, u.h * 0.27, 0.5, 0.5, 0.5); b.castShadow = false;
 }
 function walkOff(v, dt) {  // 줄 뒤쪽으로 비켜서서 옆으로 걸어 나간다. 화면 밖이면 false
   const u = v.g.userData, mad = v.mood === 'angry', p = v.g.position; v.t += dt;
@@ -1056,12 +1102,13 @@ function setOwner() {  // 우리 쪽에서 등을 보이며 원판을 마주본�
   owner.userData.cheer = cheer; owner.position.set(0, -1.0, 4.6); scene.add(owner);
 }
 const PHOTO = {};
-function photo(key, w, h, [cy, tall], cast) {  // 3D 동물을 투명 배경으로 따로 찍어 그림 주소로 준다. 아직 모델이 없으면 빈 값
+function photo(key, w, h, [cy, tall], cast) {  // 3D 동물이나 재료를 투명 배경으로 따로 찍어 그림 주소로 준다. 아직 모델이 없으면 빈 값
   if (PHOTO[key]) return PHOTO[key];
-  if (!renderer || cast.some(c => !MODELS[c.id])) return '';
+  if (!renderer || cast.some(c => !c.food && !MODELS[c.id])) return '';
   const set = new THREE.Scene(), W = w * 4, H = h * 4, half = tall / 2, wide = half * w / h, cam = new THREE.OrthographicCamera(-wide, wide, half, -half, 0.1, 20), sun = new THREE.DirectionalLight(0xFFF1DA, 0.62);
   cam.position.set(0, cy, 8); sun.position.set(3, 6, 8); set.add(sun, new THREE.HemisphereLight(0xFFF6EA, 0xEADBC6, 0.66));
   const all = cast.map(c => {
+    if (c.food) { const g = new THREE.Group(); add(g, lump(c.food), fx.food); g.rotation.x = 0.8; set.add(g); return g; }
     const g = actor(c.id, c.h || 1, c.shirt || SHIRTS[0], c.pattern || 0), u = g.userData; if (c.hood) dye(g, c.hood);
     g.position.set(c.x || 0, 0, c.z || 0); g.rotation.y = c.turn || 0; u.play(c.pose || 'idle', c.mood || 'normal'); u.mixer.update(c.at || 0.1);
     if (c.bread) {
@@ -1072,7 +1119,7 @@ function photo(key, w, h, [cy, tall], cast) {  // 3D 동물을 투명 배경으�
   });
   const rt = new THREE.WebGLRenderTarget(W, H), px = new Uint8Array(W * H * 4), big = document.createElement('canvas'), out = document.createElement('canvas');
   renderer.setClearColor(0, 0); renderer.setRenderTarget(rt); renderer.render(set, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); renderer.setRenderTarget(null);
-  rt.dispose(); all.forEach(g => g.userData.free());
+  rt.dispose(); all.forEach(g => g.userData.free?.());
   big.width = W; big.height = H; out.width = W / 2; out.height = H / 2;
   big.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px.buffer), W, H), 0, 0);
   const x = out.getContext('2d'); x.translate(0, H / 2); x.scale(1, -1); x.drawImage(big, 0, 0, W / 2, H / 2);  // 위아래가 뒤집혀 읽힌다. 절반으로 줄여 가장자리를 매끈하게 한다
@@ -1182,8 +1229,9 @@ function init3d() {
   const flameGeo = new THREE.ConeGeometry(0.07, 0.3, 8), flameO = new THREE.MeshBasicMaterial({ color: 0xFF9A3C, transparent: true, opacity: 0.85 }), flameB = new THREE.MeshBasicMaterial({ color: 0x5AA8FF, transparent: true, opacity: 0.8 });
   for (let k = 0; k < 36; k++) { const ang = k / 36 * Math.PI * 2, f = new THREE.Mesh(flameGeo, k % 2 ? flameO : flameB); f.position.set(Math.sin(ang) * 3.45, -0.12, Math.cos(ang) * 3.45); scene.add(f); flames.push(f); }
   const shape = fishShape(), loaf = breadMesh(), sTex = steamTex();
-  const halfGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.06, bevelSegments: 3 });
+  const halfGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.06, bevelSegments: 2, curveSegments: 5 });
   ray = new THREE.Raycaster(); const hits = [];
+  fx.food = wet(60, { vertexColors: true }); fx.batter = wet(90, { map: loaf.raw.tex, alphaTest: 0.5 });
   slotsVisual = G.slots.map((s, i) => {
     const ang = Math.PI / 6 + i * Math.PI / 3;
     const unit = new THREE.Group(); unit.position.set(Math.sin(ang) * 2.3, 0, Math.cos(ang) * 2.3); unit.rotation.y = ang; unit.scale.setScalar(0.88); wheel.add(unit);
@@ -1193,7 +1241,7 @@ function init3d() {
     const bread = add(fish, loaf.geo, M(0xFFF3DC, { map: loaf.tex, alphaTest: 0.5 }), 0, 0.2, 0, 0.86, 0.86, 0.001);
     bread.rotation.x = -Math.PI / 2; bread.castShadow = false;  // 투명 가장자리 때문에 그림자는 끈다
     const hollow = add(fish, new THREE.ShapeGeometry(shape), M(0x14100F), 0, 0.19, 0, 0.84, 0.84, 1); hollow.rotation.x = -Math.PI / 2; hollow.castShadow = false;  // 빈 틀의 움푹한 자리
-    const blob = add(fish, new THREE.SphereGeometry(0.28, 16, 12), M(0x6B2E22, { roughness: 0.6 }), -0.1, 0.38, 0, 1.3, 0.4, 0.9); blob.visible = false;
+    const blob = add(fish, lump('pat'), fx.food, -0.12, 0.28, 0, 0.5, 0.27, 0.36); blob.visible = blob.castShadow = false;
     const hinge = new THREE.Group(); hinge.position.set(0, 0.42, -0.62); fish.add(hinge);
     const lid = add(hinge, halfGeo, iron, 0, 0, 0.62, 0.95, 0.95, 1); lid.rotation.x = -Math.PI / 2;
     const wood = M(0x9a6640, { roughness: 0.6 });
@@ -1201,7 +1249,7 @@ function init3d() {
     add(hinge, new THREE.CylinderGeometry(0.07, 0.07, 0.6, 10), wood, 1.4, 0.2, 0.62).rotation.z = Math.PI / 2;
     const steam = [0, 1, 2].map(k => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: sTex, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(0.8, 0.8, 1); sp.userData.t = k / 3; unit.add(sp); return sp; });
     [bottom, lid, bread, knob].forEach(m => { m.userData.slot = i; hits.push(m); });
-    const v = { unit, flip, bread, blob, hinge, knob, steam, sx: 0, sy: 0, flipping: false,
+    const v = { unit, flip, bread, crust: bread.material, tone: 1, blob, hinge, knob, steam, sx: 0, sy: 0, flipping: false,
       t: { lid: OPEN, flip: 0, bread: 0 }, c: { lid: OPEN, flip: 0, bread: 0 } };
     hinge.rotation.x = v.c.lid; return v;
   });
@@ -1210,22 +1258,22 @@ function init3d() {
   const steel = M(0xC9CED4, { metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide }), dark = M(0x2E2E33), woodM = M(0x9A6640);
   const potAt = new THREE.Vector3(3.95, -0.35, 3.0);
   add(scene, new THREE.CylinderGeometry(0.62, 0.55, 0.85, 28, 1, true), steel, potAt.x, potAt.y + 0.42, potAt.z);
-  add(scene, new THREE.CylinderGeometry(0.58, 0.58, 0.04, 28), M(0xFFF3DC, { roughness: 0.35 }), potAt.x, potAt.y + 0.7, potAt.z);
+  add(scene, new THREE.CylinderGeometry(0.58, 0.58, 0.04, 28), wet(90, { color: 0xFFF0CF }), potAt.x, potAt.y + 0.7, potAt.z);
   const gun = new THREE.Group(); scene.add(gun);  // 기준점 = 노즐 끝
   add(gun, new THREE.ConeGeometry(0.1, 0.3, 14), steel, 0, 0.15, 0).rotation.x = Math.PI;
   add(gun, cyl, steel, 0, 0.62, 0, 0.27, 0.65, 0.27); add(gun, BALL, steel, 0, 0.95, 0, 0.27, 0.12, 0.27);
   add(gun, soft(0.18, 0.58, 0.2, 0.08), dark, 0.34, 0.7, 0).rotation.z = -0.25; add(gun, box, M(0xE2574C), 0.24, 0.45, 0, 0.06, 0.2, 0.1);
-  fx.stream = add(scene, cyl, M(0xFFF3DC, { roughness: 0.3 }), 0, 0, 0, 0.05, 1, 0.05); fx.stream.visible = false;
+  fx.stream = add(scene, cyl, wet(90, { color: 0xFFF0CF }), 0, 0, 0, 0.05, 1, 0.05); fx.stream.visible = false;
   fx.bowlAt = { pat: new THREE.Vector3(-4.25, -0.35, -1.0), shu: new THREE.Vector3(-4.25, -0.35, 0.2), pizza: new THREE.Vector3(-4.25, -0.35, -2.05), goguma: new THREE.Vector3(-4.25, -0.35, 1.4), berry: new THREE.Vector3(-4.25, -0.35, 2.6) };
   fx.bowls = {};
   Object.entries(fx.bowlAt).forEach(([k, p]) => {
     const to = fx.bowls[k] = new THREE.Group(); scene.add(to);
     add(to, new THREE.CylinderGeometry(0.5, 0.32, 0.36, 24, 1, true), M(0xFFFFFF, { roughness: 0.3, side: THREE.DoubleSide }), p.x, p.y + 0.18, p.z);
-    add(to, new THREE.CylinderGeometry(0.46, 0.46, 0.05, 24), M(FILL[k].color, { roughness: 0.5 }), p.x, p.y + 0.3, p.z);
+    add(to, new THREE.CylinderGeometry(0.46, 0.46, 0.05, 24), M(FILL[k].color), p.x, p.y + 0.27, p.z); add(to, lump(k), fx.food, p.x, p.y + 0.26, p.z, 0.45, 0.26, 0.45).castShadow = false;
   });
   const spoon = new THREE.Group(); scene.add(spoon);
   add(spoon, BALL, steel, 0, 0.05, 0, 0.17, 0.07, 0.13); add(spoon, cyl, woodM, 0.35, 0.35, 0, 0.035, 0.85, 0.035).rotation.z = -0.8;
-  fx.scoop = add(spoon, BALL, M(0x6B2E22, { roughness: 0.6 }), 0, 0.1, 0, 0.14, 0.09, 0.12); fx.scoop.visible = false;
+  fx.scoop = add(spoon, lump('pat'), fx.food, 0, 0.07, 0, 0.17, 0.13, 0.15); fx.scoop.visible = fx.scoop.castShadow = false;
   const tongs = new THREE.Group(); scene.add(tongs); fx.jaws = [];  // 기준점 = 집게 끝
   [-1, 1].forEach(d => { const j = new THREE.Group(); j.position.y = 0.9; tongs.add(j); fx.jaws.push(j); add(j, box, steel, d * 0.08, -0.45, 0, 0.04, 0.9, 0.08); add(j, box, dark, d * 0.08, -0.05, 0, 0.06, 0.3, 0.1); });
   add(scene, cyl, steel, -3.95, -0.1, -2.9, 0.2, 0.5, 0.2);  // 집게 꽂이
@@ -1243,6 +1291,7 @@ function init3d() {
     skewer: { obj: skewer, home: new THREE.Vector3(4.6, -0.3, -2.0), q: [], cur: null } };
   Object.values(tools).forEach(t => t.obj.position.copy(t.home));
   setOwner(); loadModels();
+  for (const k in FILL) $('t-' + k).querySelector('.dot').style.cssText = `width:36px;height:25px;margin:-4px 0 -1px;border-radius:0;background:url(${photo('food-' + k, 36, 25, [0.22, 2.15], [{ food: k }])}) center/contain no-repeat`;  // 색 점 대신 실제 재료 그림
   $('spin-l').hidden = $('spin-r').hidden = false;
 
   /* 내리는 눈 */
@@ -1332,7 +1381,8 @@ function render3d(dt, now) {
     v.bread.scale.z = Math.max(0.001, v.c.bread * rise); v.bread.visible = v.c.bread > 0.02;  // 얇게 눌린 빵이 남으면 빈 틀이 하얗게 보인다
     v.blob.visible = s.st === 'filled';
     const shown = s.st === 'out' ? s.shown : s.st === 'baking' ? s.up : 0;
-    v.bread.material.color.copy(shade(shown));
+    const cooked = s.st === 'baking' || s.st === 'out'; v.bread.geometry = cooked ? fx.loaf.geo : fx.loaf.raw.geo; v.bread.material = cooked ? v.crust : fx.batter;
+    if (cooked) v.crust.color.copy(crust(shown, s.fill, v.tone));
     const burning = s.st === 'baking' && Math.max(s.down, s.up) > 1.0;
     v.steam.forEach(sp => {
       sp.userData.t = (sp.userData.t + dt * 0.6) % 1; const t = sp.userData.t;
