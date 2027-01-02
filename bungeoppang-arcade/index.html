@@ -785,7 +785,7 @@ function steamTex() {
 }
 let TOON, FLAT;  // TOON: 3단 명암(배경·도구), FLAT: 거의 평평한 2단 명암(웹툰 캐릭터)
 const M = (c, o = {}) => {
-  if (!TOON) { TOON = new THREE.DataTexture(new Uint8Array([105, 105, 105, 180, 180, 180, 245, 245, 245]), 3, 1, THREE.RGBFormat); TOON.minFilter = TOON.magFilter = THREE.NearestFilter; TOON.generateMipmaps = false; TOON.needsUpdate = true; }
+  if (!TOON) { TOON = new THREE.DataTexture(new Uint8Array([105, 105, 105, 180, 180, 180, 245, 245, 245]), 3, 1, THREE.RGBFormat); TOON.minFilter = TOON.magFilter = THREE.LinearFilter; TOON.generateMipmaps = false; TOON.needsUpdate = true; }
   if (!FLAT) { FLAT = new THREE.DataTexture(new Uint8Array([225, 225, 225, 255, 255, 255]), 2, 1, THREE.RGBFormat); FLAT.minFilter = FLAT.magFilter = THREE.NearestFilter; FLAT.generateMipmaps = false; FLAT.needsUpdate = true; }
   const { roughness, metalness, clearcoat, clearcoatRoughness, flat, ...rest } = o;  // 툰 재질에는 광택 설정이 없다
   return new THREE.MeshToonMaterial({ color: c, gradientMap: flat ? FLAT : TOON, ...rest });
@@ -793,6 +793,15 @@ const M = (c, o = {}) => {
 function add(parent, geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz);
   m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+function soft(w, h, d, r) {  // 모서리가 둥근 상자. 공을 여덟 조각으로 갈라 벌린 모양이라 면도 살짝 볼록하다
+  const g = new THREE.BoxGeometry(1, 1, 1, 7, 7, 7), { position: p, normal: n, uv } = g.attributes, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); const [a, b, c] = [v.x, v.y, v.z].map(Math.sign); v.normalize(); n.setXYZ(i, v.x, v.y, v.z);
+    p.setXYZ(i, v.x * r + a * (w / 2 - r), v.y * r + b * (h / 2 - r), v.z * r + c * (d / 2 - r));
+    uv.setXY(i, p.getX(i) / w + 0.5, Math.abs(v.y) > 0.7 ? p.getZ(i) / d + 0.5 : p.getY(i) / h + 0.5);
+  }
+  return g;
 }
 let BALL, owner = null;
 /* ---------- 2D 손그림 캐릭터 (웹툰풍 종이 인형) ---------- */
@@ -1083,50 +1092,53 @@ function init3d() {
   /* 마을: 눈 덮인 바닥, 집, 나무, 가로등 */
   fx.ground = add(scene, new THREE.PlaneGeometry(80, 60), M(0xF4F8FB), 0, -2.4, -10); fx.ground.rotation.x = -Math.PI / 2;
   add(scene, new THREE.PlaneGeometry(9, 14), M(0xE8D6C2), 0, -2.38, -11).rotation.x = -Math.PI / 2;
-  [[-7.5, 0xF2C9A0, 0xD9574A], [-2.8, 0xCFE3F2, 0x4F8CC9], [2.6, 0xF6E7B0, 0x6BAE6E], [7.4, 0xE8CFE0, 0xC97A4F]].forEach(([x, wall, roof], i) => {
-    const h = new THREE.Group(); h.position.set(x, -2.4, -14 - (i % 2)); scene.add(h);
-    add(h, box, M(wall), 0, 1.2, 0, 3, 2.4, 2.2);
-    const r = add(h, new THREE.ConeGeometry(2.4, 1.5, 4), M(roof), 0, 3.15, 0, 1, 1, 0.78); r.rotation.y = Math.PI / 4;
-    const cap = M(0xFFFFFF); fx.caps.push(cap); add(h, new THREE.ConeGeometry(1.3, 0.8, 4), cap, 0, 3.55, 0, 1, 1, 0.78).rotation.y = Math.PI / 4;
-    const win = M(0xFFD98A, { emissive: 0xFFC860, emissiveIntensity: 0.6 });
-    add(h, box, win, -0.75, 1.5, 1.11, 0.6, 0.6, 0.02); add(h, box, win, 0.75, 1.5, 1.11, 0.6, 0.6, 0.02);
-    add(h, box, M(0x8A5A3C), 0, 0.5, 1.11, 0.6, 1, 0.02);
+  const PUFF = new THREE.SphereGeometry(1, 20, 14);  // 먼 배경용 가벼운 공
+  const wallGeo = soft(3, 2.6, 2.3, 0.7), chimney = soft(0.5, 1.1, 0.5, 0.18);
+  [[-7.5, 0xFBDDBB, 0xF0806E], [-2.8, 0xDCEDF8, 0x74B4E0], [2.6, 0xFBEFC4, 0x86CB94], [7.4, 0xF3DDEC, 0xF2AC78]].forEach(([x, wall, roof], i) => {
+    const h = new THREE.Group(), top = M(roof), cap = M(0xFFFFFF), win = M(0xFFD98A, { emissive: 0xFFC860, emissiveIntensity: 0.6 }); h.position.set(x, -2.4, -14 - (i % 2)); scene.add(h); fx.caps.push(cap);
+    add(h, wallGeo, M(wall), 0, 1.2, 0);
+    add(h, PUFF, top, 0, 2.3, 0, 2.05, 1.45, 1.65); add(h, PUFF, cap, 0, 2.95, 0, 1.4, 0.92, 1.12);  // 버섯 같은 지붕과 그 위의 눈
+    add(h, chimney, top, 1.2, 3.55, -0.2);
+    [-0.85, 0.85].forEach(d => add(h, PUFF, win, d, 1.35, 1.12, 0.34, 0.36, 0.08)); add(h, PUFF, M(0xA8764E), 0, 0.45, 1.1, 0.42, 0.85, 0.1);
   });
+  const bark = M(0xA8764E);
   [[-8.6, -9.5], [-5.2, -10.5], [5.4, -10], [8.8, -9]].forEach(([x, z]) => {
-    const t = new THREE.Group(); t.position.set(x, -2.4, z); scene.add(t);
-    add(t, cyl, M(0x8A5A3C), 0, 0.6, 0, 0.22, 1.2, 0.22);
-    const leaf = M(0x5FA86A), top = M(0xFFFFFF); fx.leaves.push(leaf); fx.caps.push(top); add(t, BALL, leaf, 0, 1.8, 0, 1.15, 1, 1.15); add(t, BALL, leaf, 0, 2.8, 0, 0.8, 0.75, 0.8);
-    add(t, BALL, top, 0, 3.35, 0, 0.55, 0.3, 0.55);
+    const t = new THREE.Group(), leaf = M(0x5FA86A), top = M(0xFFFFFF); t.position.set(x, -2.4, z); scene.add(t); fx.leaves.push(leaf); fx.caps.push(top);
+    add(t, cyl, bark, 0, 0.6, 0, 0.27, 1.3, 0.27);
+    [[0, 2.1, 0, 1.15], [-0.75, 1.65, 0.25, 0.78], [0.8, 1.7, 0.2, 0.74], [0.1, 2.95, 0, 0.8]].forEach(([a, b, c, k]) => add(t, PUFF, leaf, a, b, c, k, k * 0.92, k));  // 뭉게구름 같은 잎
+    add(t, PUFF, top, 0.1, 3.35, 0, 0.6, 0.36, 0.6);
+    add(t, PUFF, leaf, x < 0 ? 1.5 : -1.5, 0.25, 0.9, 0.62, 0.5, 0.55);  // 발치의 덤불
   });
   const glow = M(0xFFE7A8, { emissive: 0xFFD36B, emissiveIntensity: 0.9 });
-  [-6.3, 6.3].forEach(x => { add(scene, cyl, M(0x4A5A6A), x, -0.4, -8, 0.08, 4, 0.08); add(scene, BALL, glow, x, 1.75, -8, 0.3, 0.3, 0.3); });
+  [-6.3, 6.3].forEach(x => { add(scene, cyl, M(0x7C6A5C), x, -0.4, -8, 0.11, 4, 0.11); add(scene, BALL, glow, x, 1.75, -8, 0.4, 0.4, 0.4); });
 
-  add(scene, box, M(0xE3D5C3), 0, -1.7, -6.3, 12, 1.4, 3.2);  // 손님이 서는 돌계단 (윗면 y -1)
-  add(scene, box, M(0x8E6A4E), 0, -1.7, 5.2, 3.6, 1.4, 2.1);  // 사장님이 서는 디딤돌 (윗면 y -1)
+  add(scene, soft(12, 1.4, 3.2, 0.4), M(0xEFE2CF), 0, -1.7, -6.3);  // 손님이 서는 돌계단 (윗면 y -1)
+  add(scene, soft(3.6, 1.4, 2.1, 0.4), M(0xB98A62), 0, -1.7, 5.2);  // 사장님이 서는 디딤돌 (윗면 y -1)
   /* 노점: 나무 매대, 줄무늬 천막, 꼬마전구 */
-  const plank = canvasTex(256, 128, x => { x.fillStyle = '#B9855A'; x.fillRect(0, 0, 256, 128); x.strokeStyle = '#8E6040'; x.lineWidth = 3; for (let y = 16; y < 128; y += 32) { x.beginPath(); x.moveTo(0, y); x.lineTo(256, y); x.stroke(); } });
-  add(scene, box, M(0xffffff, { map: plank }), 0, -1.375, 0, 9.6, 2.05, 8.2);
-  add(scene, box, M(0x7A5234), 0, -0.33, -4.15, 9.8, 0.12, 0.22);
-  [-5, 5].forEach(x => add(scene, cyl, M(0x7A5234), x, 2.2, -4.4, 0.12, 5.1, 0.12).castShadow = false);
-  add(scene, box, M(0x7A5234), 0, 4.78, -4.4, 10.6, 0.25, 0.3).castShadow = false;  // 천막 그림자가 손님 얼굴을 가르지 않게 한다
+  const plank = canvasTex(256, 128, x => { x.fillStyle = '#C9966B'; x.fillRect(0, 0, 256, 128); x.strokeStyle = '#B17F55'; x.lineWidth = 3; for (let y = 16; y < 128; y += 32) { x.beginPath(); x.moveTo(0, y); x.lineTo(256, y); x.stroke(); } });
+  add(scene, soft(9.9, 2.05, 8.4, 0.3), M(0xffffff, { map: plank }), 0, -1.375, 0);
+  add(scene, soft(9.8, 0.24, 0.3, 0.12), M(0xB98A62), 0, -0.36, -4.15);
+  [-5, 5].forEach(x => add(scene, cyl, M(0xB98A62), x, 2.2, -4.4, 0.16, 5.1, 0.16).castShadow = false);
+  add(scene, soft(10.7, 0.4, 0.44, 0.2), M(0xB98A62), 0, 4.8, -4.4).castShadow = false;  // 천막 그림자가 손님 얼굴을 가르지 않게 한다
+  const flap = soft(1.02, 0.65, 0.36, 0.18);
   for (let i = 0; i < 10; i++) {
     const col = M(i % 2 ? 0xFFF8EC : 0xE2574C), x = -4.5 + i; if (!(i % 2)) fx.awn.push(col);
-    add(scene, box, col, x, 4.42, -4.4, 1.0, 0.5, 0.14).castShadow = false;
-    add(scene, BALL, col, x, 4.18, -4.4, 0.5, 0.24, 0.07).castShadow = false;
+    add(scene, flap, col, x, 4.5, -4.4).castShadow = false;
+    add(scene, BALL, col, x, 4.22, -4.4, 0.5, 0.26, 0.18).castShadow = false;
     const bulb = M(0xFFD36B, { emissive: 0xFFD36B, emissiveIntensity: 0.6 }); fx.bulbs.push(bulb);
-    add(scene, BALL, bulb, x + 0.5, 3.92, -4.3, 0.08, 0.1, 0.08).castShadow = false;
+    add(scene, BALL, bulb, x + 0.5, 3.97, -4.25, 0.1, 0.12, 0.1).castShadow = false;
   }
 
   /* 원판: 돌아가는 무쇠 원판 위에 틀 6칸이 바퀴살처럼 놓이고, 둘레에 가스 불꽃 */
   const iron = M(0x302A2A);  // 무쇠는 진하게
   wheel = new THREE.Group(); scene.add(wheel);
-  add(wheel, new THREE.CylinderGeometry(3.35, 3.35, 0.3, 64), iron, 0, -0.18, 0);
-  add(wheel, new THREE.CylinderGeometry(0.45, 0.5, 0.5, 24), M(0xC9A14A, { metalness: 0.6, roughness: 0.35 }), 0, 0.05, 0);
+  add(wheel, new THREE.CylinderGeometry(3.24, 3.24, 0.3, 64), iron, 0, -0.18, 0); add(wheel, new THREE.TorusGeometry(3.23, 0.15, 12, 64), iron, 0, -0.18, 0).rotation.x = Math.PI / 2;  // 둥근 테두리
+  add(wheel, BALL, M(0xE0B455), 0, 0.02, 0, 0.5, 0.36, 0.5);
   add(scene, new THREE.TorusGeometry(3.45, 0.06, 8, 64), M(0x55585E, { metalness: 0.6, roughness: 0.4 }), 0, -0.3, 0).rotation.x = Math.PI / 2;
   const flameGeo = new THREE.ConeGeometry(0.07, 0.3, 8), flameO = new THREE.MeshBasicMaterial({ color: 0xFF9A3C, transparent: true, opacity: 0.85 }), flameB = new THREE.MeshBasicMaterial({ color: 0x5AA8FF, transparent: true, opacity: 0.8 });
   for (let k = 0; k < 36; k++) { const ang = k / 36 * Math.PI * 2, f = new THREE.Mesh(flameGeo, k % 2 ? flameO : flameB); f.position.set(Math.sin(ang) * 3.45, -0.12, Math.cos(ang) * 3.45); scene.add(f); flames.push(f); }
   const shape = fishShape(), loaf = breadMesh(), sTex = steamTex();
-  const halfGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.06, bevelSegments: 2 });
+  const halfGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.06, bevelSegments: 3 });
   ray = new THREE.Raycaster(); const hits = [];
   slotsVisual = G.slots.map((s, i) => {
     const ang = Math.PI / 6 + i * Math.PI / 3;
@@ -1158,7 +1170,7 @@ function init3d() {
   const gun = new THREE.Group(); scene.add(gun);  // 기준점 = 노즐 끝
   add(gun, new THREE.ConeGeometry(0.1, 0.3, 14), steel, 0, 0.15, 0).rotation.x = Math.PI;
   add(gun, cyl, steel, 0, 0.62, 0, 0.27, 0.65, 0.27); add(gun, BALL, steel, 0, 0.95, 0, 0.27, 0.12, 0.27);
-  add(gun, box, dark, 0.34, 0.7, 0, 0.14, 0.55, 0.16).rotation.z = -0.25; add(gun, box, M(0xE2574C), 0.24, 0.45, 0, 0.06, 0.2, 0.1);
+  add(gun, soft(0.18, 0.58, 0.2, 0.08), dark, 0.34, 0.7, 0).rotation.z = -0.25; add(gun, box, M(0xE2574C), 0.24, 0.45, 0, 0.06, 0.2, 0.1);
   fx.stream = add(scene, cyl, M(0xFFF3DC, { roughness: 0.3 }), 0, 0, 0, 0.05, 1, 0.05); fx.stream.visible = false;
   fx.bowlAt = { pat: new THREE.Vector3(-4.25, -0.35, -1.0), shu: new THREE.Vector3(-4.25, -0.35, 0.2), pizza: new THREE.Vector3(-4.25, -0.35, -2.05), goguma: new THREE.Vector3(-4.25, -0.35, 1.4), berry: new THREE.Vector3(-4.25, -0.35, 2.6) };
   fx.bowls = {};
@@ -1176,7 +1188,7 @@ function init3d() {
   const skewer = new THREE.Group(); scene.add(skewer);
   add(skewer, cyl, steel, 0, 0.45, 0, 0.025, 0.9, 0.025); add(skewer, cyl, woodM, 0, 1.05, 0, 0.06, 0.35, 0.06); skewer.rotation.z = 0.25;
   fx.rackAt = new THREE.Vector3(3.95, -0.05, -2.9);
-  add(scene, box, steel, fx.rackAt.x, fx.rackAt.y, fx.rackAt.z, 1.5, 0.04, 1.1);
+  add(scene, soft(1.55, 0.1, 1.15, 0.05), steel, fx.rackAt.x, fx.rackAt.y - 0.03, fx.rackAt.z);
   for (let k = -3; k <= 3; k++) add(scene, box, steel, fx.rackAt.x + k * 0.2, fx.rackAt.y + 0.03, fx.rackAt.z, 0.02, 0.02, 1.1);
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dz]) => add(scene, box, steel, fx.rackAt.x + dx * 0.7, -0.2, fx.rackAt.z + dz * 0.5, 0.04, 0.3, 0.04));
   fx.loaf = loaf; fx.loaves = new THREE.Group(); scene.add(fx.loaves);
